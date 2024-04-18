@@ -4,7 +4,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { OAuth2Client } from 'google-auth-library';
+import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 import { SocialInterface } from '../social/interfaces/social.interface';
 import { AuthGoogleLoginDto } from './dto/auth-google-login.dto';
 import { AllConfigType } from '../config/config.type';
@@ -18,6 +18,21 @@ export class AuthGoogleService {
       configService.get('google.clientId', { infer: true }),
       configService.get('google.clientSecret', { infer: true }),
     );
+  }
+  async getIdTokenFromMetadataServer() {
+    const googleAuth = new GoogleAuth();
+
+    const client = await googleAuth.getIdTokenClient(
+      process.env.BACKEND_DOMAIN ?? 'http://localhost',
+    );
+
+    // Get the ID token.
+    // Once you've obtained the ID token, you can use it to make an authenticated call
+    // to the target audience.
+    const token = await client.idTokenProvider.fetchIdToken(
+      process.env.BACKEND_DOMAIN ?? 'http://localhost',
+    );
+    console.log(`Generated ID token. ${token}`);
   }
 
   async getProfileByToken(

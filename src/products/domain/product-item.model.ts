@@ -1,0 +1,54 @@
+import { Brand } from './brand.model';
+import { FileType } from '../../files/domain/file';
+
+export class ProductItem {
+  id: number | string;
+  productDisplayName: string;
+  shortDescription: string | null;
+  merchantId: number | null;
+  brand: Brand | null;
+  gender: string | null;
+  masterCategory: string; // Footwear
+  subCategory: string; // Shoes
+  articleType: string | null; // Casual Shoes
+  baseColour: string;
+  season: string | null; //Summer, Winter, Fall
+  year: number;
+  usage: string | null; // Casual, Sport
+  photo: FileType | null;
+  priceInfo: ProductItemPriceInfo;
+  merchandiseLabel?: string; // NewSeason or null
+  isCustomizable: boolean;
+  availableSizes: ProductItemAvailableSizes[];
+  stockTotal: number;
+  url: string | null;
+  isForMembers: boolean;
+  outOfStock: boolean;
+  dateOfExpiration: Date;
+  type: string;
+  properties: ProductItemProperties;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date;
+}
+
+export class ProductItemPriceInfo {
+  formattedFinalPrice: string;
+  formattedInitialPrice: string;
+  finalPrice: number;
+  initialPrice: number;
+  currencyCode: string;
+  isOnSale: boolean;
+}
+
+/**
+ *@description example: { "scaleId": 34061, "size": "S" },
+ */
+export class ProductItemAvailableSizes {
+  scaleId: number;
+  size: string;
+}
+
+export class ProductItemProperties {
+  rankingTrackingId: string;
+}

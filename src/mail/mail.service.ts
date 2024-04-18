@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { I18nContext } from 'nestjs-i18n';
 import { MailData } from './interfaces/mail-data.interface';
@@ -38,29 +38,34 @@ export class MailService {
     );
     url.searchParams.set('hash', mailData.data.hash);
 
-    await this.mailerService.sendMail({
-      to: mailData.to,
-      subject: emailConfirmTitle,
-      text: `${url.toString()} ${emailConfirmTitle}`,
-      templatePath: path.join(
-        this.configService.getOrThrow('app.workingDirectory', {
-          infer: true,
-        }),
-        'src',
-        'mail',
-        'mail-templates',
-        'activation.hbs',
-      ),
-      context: {
-        title: emailConfirmTitle,
-        url: url.toString(),
-        actionTitle: emailConfirmTitle,
-        app_name: this.configService.get('app.name', { infer: true }),
-        text1,
-        text2,
-        text3,
-      },
-    });
+    await this.mailerService
+      .sendMail({
+        to: mailData.to,
+        subject: emailConfirmTitle,
+        text: `${url.toString()} ${emailConfirmTitle}`,
+        templatePath: path.join(
+          this.configService.getOrThrow('app.workingDirectory', {
+            infer: true,
+          }),
+          'src',
+          'mail',
+          'mail-templates',
+          'activation.hbs',
+        ),
+        context: {
+          title: emailConfirmTitle,
+          url: url.toString(),
+          actionTitle: emailConfirmTitle,
+          app_name: this.configService.get('app.name', { infer: true }),
+          text1,
+          text2,
+          text3,
+        },
+      })
+      .catch((ex) => {
+        console.log('');
+        Logger.debug('MAIL:  ' + ex.toString());
+      });
   }
 
   async forgotPassword(
