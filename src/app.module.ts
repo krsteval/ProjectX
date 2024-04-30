@@ -24,6 +24,7 @@ import { SessionModule } from './session/session.module';
 import { MailerModule } from './mailer/mailer.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MongooseConfigService } from './database/mongoose-config.service';
+import { ProductModule } from './products/product.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { MongooseConfigService } from './database/mongoose-config.service';
     MailModule,
     MailerModule,
     HomeModule,
+    ProductModule,
   ],
 })
 export class AppModule {}

@@ -1,7 +1,9 @@
 import { FileType } from '../../files/domain/file';
 import { IsNumber } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class Brand {
+  @ApiProperty()
   @IsNumber()
   id: number | string;
   suggestionType: string;

@@ -28,7 +28,7 @@ export class SortProductDto {
   order: string;
 }
 
-export class QueryUserDto {
+export class QueryProductDto {
   @ApiPropertyOptional()
   @Transform(({ value }) => (value ? Number(value) : 1))
   @IsNumber()

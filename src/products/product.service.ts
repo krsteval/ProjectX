@@ -1,13 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import {
+  HttpStatus,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 
 import { ProductRepository } from './infrastructure/persistence/product.repository';
 import { IPaginationOptions } from '../utils/types/pagination-options';
 import { FilterProductsDto, SortProductDto } from './dto/query-products.dto';
 import { ProductItem } from './domain/product-item.model';
+import { RoleEnum } from '../roles/roles.enum';
+import { CreateProductDto } from './dto/create-product.dto';
+import { FilesService } from '../files/files.service';
 
 @Injectable()
 export class ProductService {
-  constructor(private readonly productRepository: ProductRepository) {}
+  constructor(
+    private readonly productRepository: ProductRepository,
+    private readonly filesService: FilesService,
+  ) {}
 
   findAll({
     filterOptions,
@@ -23,5 +33,70 @@ export class ProductService {
       sortOptions,
       paginationOptions,
     });
+  }
+
+  async create(createProfileDto: CreateProductDto): Promise<ProductItem> {
+    const clonedPayload = {
+      ...createProfileDto,
+    };
+
+    // if (clonedPayload.email) {
+    //   const userObject = await this.usersRepository.findOne({
+    //     email: clonedPayload.email,
+    //   });
+    //   if (userObject) {
+    //     throw new UnprocessableEntityException({
+    //       status: HttpStatus.UNPROCESSABLE_ENTITY,
+    //       errors: {
+    //         email: 'Email already exist. Try with new one!',
+    //       },
+    //     });
+    //   }
+    // }
+
+    if (clonedPayload.photo?.id) {
+      const fileObject = await this.filesService.findOne({
+        id: clonedPayload.photo.id,
+      });
+      if (!fileObject) {
+        throw new UnprocessableEntityException({
+          status: HttpStatus.UNPROCESSABLE_ENTITY,
+          errors: {
+            photo: 'Image does not exist!',
+          },
+        });
+      }
+      clonedPayload.photo = fileObject;
+    }
+
+    if (clonedPayload.brand?.id) {
+      const roleObject = Object.values(RoleEnum).includes(
+        clonedPayload.brand.id,
+      );
+      if (!roleObject) {
+        throw new UnprocessableEntityException({
+          status: HttpStatus.UNPROCESSABLE_ENTITY,
+          errors: {
+            role: 'Brand does not exist!',
+          },
+        });
+      }
+    }
+
+    // if (clonedPayload.availableSizes?.scaleId) {
+    //   const statusObject = Object.values(StatusEnum).includes(
+    //     clonedPayload.availableSizes.scaleId
+    //   );
+    //   if (!statusObject) {
+    //     throw new UnprocessableEntityException({
+    //       status: HttpStatus.UNPROCESSABLE_ENTITY,
+    //       errors: {
+    //         status: 'Size does not exist!'
+    //       }
+    //     });
+    //   }
+    // }
+
+    return this.productRepository.create(clonedPayload);
   }
 }

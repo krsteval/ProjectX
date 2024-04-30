@@ -1,5 +1,7 @@
 import { Brand } from './brand.model';
 import { FileType } from '../../files/domain/file';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumber } from 'class-validator';
 
 export class ProductItem {
   id: number | string;
@@ -15,9 +17,10 @@ export class ProductItem {
   season: string | null; //Summer, Winter, Fall
   year: number;
   usage: string | null; // Casual, Sport
-  photo: FileType | null;
+  photo?: FileType | null;
+
   priceInfo: ProductItemPriceInfo;
-  merchandiseLabel?: string; // NewSeason or null
+  merchandiseLabel: string | null; // NewSeason or null
   isCustomizable: boolean;
   availableSizes: ProductItemAvailableSizes[];
   stockTotal: number;
@@ -33,6 +36,9 @@ export class ProductItem {
 }
 
 export class ProductItemPriceInfo {
+  @ApiProperty()
+  @IsNumber()
+  id: number;
   formattedFinalPrice: string;
   formattedInitialPrice: string;
   finalPrice: number;
