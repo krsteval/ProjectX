@@ -10,10 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { Roles } from '../roles/roles.decorator';
-import { RoleEnum } from '../roles/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
-
 import { InfinityPaginationResultType } from '../utils/types/infinity-pagination-result.type';
 import { RolesGuard } from '../roles/roles.guard';
 import { infinityPagination } from '../utils/infinity-pagination';
@@ -21,10 +18,10 @@ import { ProductService } from './product.service';
 import { ProductItem } from './domain/product-item.model';
 import { QueryProductDto } from './dto/query-products.dto';
 import { CreateProductDto } from './dto/create-product.dto';
+import { RoleEnum } from '../roles/roles.enum';
+import { Roles } from '../roles/roles.decorator';
 
 @ApiBearerAuth()
-@Roles(RoleEnum.user)
-@UseGuards(AuthGuard('jwt'), RolesGuard)
 @ApiTags('Products')
 @Controller({
   path: 'products',
@@ -33,6 +30,9 @@ import { CreateProductDto } from './dto/create-product.dto';
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
+  @ApiBearerAuth()
+  @Roles(RoleEnum.admin)
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @SerializeOptions({
     groups: ['admin'],
   })
@@ -42,8 +42,10 @@ export class ProductController {
     return this.productService.create(createProfileDto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
-    groups: ['user'],
+    groups: ['user', 'admin'],
   })
   @Get()
   @HttpCode(HttpStatus.OK)

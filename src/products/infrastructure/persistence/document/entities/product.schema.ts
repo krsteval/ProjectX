@@ -21,7 +21,6 @@ export type ProductSchemaDocument = HydratedDocument<ProductSchemaClass>;
 export class ProductSchemaClass extends EntityDocumentHelper {
   @Prop({
     type: String,
-    unique: true,
   })
   productDisplayName: string;
   @Prop({
@@ -66,6 +65,11 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   articleType: string | null;
 
   @Prop({
+    type: Number,
+  })
+  stockTotal: number;
+
+  @Prop({
     type: String,
   })
   baseColour: string;
@@ -95,6 +99,8 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   })
   brand: Brand | null;
 
+  @Prop({ default: now })
+  dateOfExpiration: Date;
   @Prop({ default: now })
   createdAt: Date;
 

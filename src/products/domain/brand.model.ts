@@ -6,7 +6,6 @@ export class Brand {
   @ApiProperty()
   @IsNumber()
   id: number | string;
-  suggestionType: string;
   name: string;
   description: string;
   link?: BrandLink;

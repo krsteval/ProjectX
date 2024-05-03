@@ -1,12 +1,6 @@
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsDate,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 import {
   ProductItemAvailableSizes,
@@ -78,6 +72,7 @@ export class CreateProductDto {
 
   isCustomizable: boolean;
 
+  @ApiProperty({ example: 150 })
   @IsNotEmpty()
   @IsNumber()
   stockTotal: number;
@@ -86,16 +81,20 @@ export class CreateProductDto {
 
   isForMembers: boolean;
 
+  @ApiProperty({ example: false })
   outOfStock: boolean;
 
+  @ApiProperty({ example: '2024-05-02T23:33:23.971Z' })
   @IsNotEmpty()
-  @IsDate()
+  // @IsDate()
   dateOfExpiration: Date;
 
+  @ApiProperty({ example: 'Shirt' })
   @IsNotEmpty()
   @IsString()
   type: string;
 
+  @ApiProperty({ example: 'Blue' })
   @IsNotEmpty()
   @IsString()
   baseColour: string;
