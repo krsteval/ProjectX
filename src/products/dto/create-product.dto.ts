@@ -19,6 +19,8 @@ export class CreateProductDto {
   shortDescription: string | null;
 
   merchantId: number | null;
+
+  @ApiProperty({ example: 2024 })
   @IsNotEmpty()
   @IsNumber()
   year: number;
@@ -47,23 +49,71 @@ export class CreateProductDto {
   @IsNotEmpty()
   usage: string | null;
 
-  @ApiPropertyOptional({ type: () => FileDto })
+  @ApiPropertyOptional({
+    type: () => FileDto,
+    example: { id: '66356edb3ed145c34053fccb' },
+  })
   @IsOptional()
   photo?: FileDto | null;
 
-  @ApiPropertyOptional({ type: () => ProductItemProperties })
+  @ApiPropertyOptional({
+    type: () => ProductItemProperties,
+    example: { rankingTrackingId: 'something' },
+  })
   @Type(() => ProductItemProperties)
   properties: ProductItemProperties;
 
-  @ApiPropertyOptional({ type: ProductItemPriceInfo })
+  @ApiPropertyOptional({
+    type: ProductItemPriceInfo,
+    example: {
+      formattedFinalPrice: '695 €',
+      formattedInitialPrice: '695 €',
+      finalPrice: 695,
+      initialPrice: 695,
+      currencyCode: 'EUR',
+      isOnSale: false,
+      discountLabel: null,
+      installmentsLabel: null,
+    },
+  })
   @Type(() => ProductItemPriceInfo)
   priceInfo: ProductItemPriceInfo;
 
-  @ApiPropertyOptional({ type: Brand })
+  @ApiPropertyOptional({
+    type: Brand,
+    example: {
+      id: 8350357,
+      name: 'BODE',
+    },
+  })
   @Type(() => Brand)
   brand: Brand;
 
-  @ApiPropertyOptional({ type: ProductItemAvailableSizes })
+  @ApiPropertyOptional({
+    type: ProductItemAvailableSizes,
+    example: [
+      {
+        scaleId: 34061,
+        size: 'S',
+      },
+      {
+        scaleId: 34061,
+        size: 'M',
+      },
+      {
+        scaleId: 34061,
+        size: 'L',
+      },
+      {
+        scaleId: 34061,
+        size: 'XL',
+      },
+      {
+        scaleId: 34061,
+        size: 'XXL',
+      },
+    ],
+  })
   @Type(() => ProductItemAvailableSizes)
   availableSizes: ProductItemAvailableSizes[];
 

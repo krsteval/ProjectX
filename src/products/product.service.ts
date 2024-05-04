@@ -8,14 +8,15 @@ import { ProductRepository } from './infrastructure/persistence/product.reposito
 import { IPaginationOptions } from '../utils/types/pagination-options';
 import { FilterProductsDto, SortProductDto } from './dto/query-products.dto';
 import { ProductItem } from './domain/product-item.model';
-import { RoleEnum } from '../roles/roles.enum';
 import { CreateProductDto } from './dto/create-product.dto';
 import { FilesService } from '../files/files.service';
+import { BrandRepository } from '../brands/infrastructure/persistence/brand.repository';
 
 @Injectable()
 export class ProductService {
   constructor(
     private readonly productRepository: ProductRepository,
+    private readonly brandRepository: BrandRepository,
     private readonly filesService: FilesService,
   ) {}
 
@@ -70,9 +71,9 @@ export class ProductService {
     }
 
     if (clonedPayload.brand?.id) {
-      const roleObject = Object.values(RoleEnum).includes(
-        clonedPayload.brand.id,
-      );
+      const roleObject = await this.brandRepository.findOne({
+        id: clonedPayload.brand.id,
+      });
       if (!roleObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,

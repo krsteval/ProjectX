@@ -26,6 +26,16 @@ export class ProductMapper {
       product.photo = null;
     }
     product.brand = raw.brand;
+
+    product.priceInfo = raw.priceInfo;
+    product.merchandiseLabel = raw.merchandiseLabel;
+    product.isCustomizable = raw.isCustomizable;
+    product.availableSizes = raw.availableSizes;
+    product.stockTotal = raw.stockTotal;
+    product.isForMembers = raw.isForMembers;
+    product.outOfStock = raw.outOfStock;
+    product.dateOfExpiration = raw.dateOfExpiration;
+
     product.createdAt = raw.createdAt;
     product.updatedAt = raw.updatedAt;
     product.deletedAt = raw.deletedAt;
@@ -67,6 +77,15 @@ export class ProductMapper {
 
     productEntity.brand = product.brand;
     productEntity.photo = photo;
+
+    productEntity.priceInfo = product.priceInfo;
+    productEntity.merchandiseLabel = product.merchandiseLabel;
+    productEntity.isCustomizable = product.isCustomizable;
+    productEntity.availableSizes = product.availableSizes;
+    productEntity.stockTotal = product.stockTotal;
+    productEntity.isForMembers = product.isForMembers;
+    productEntity.outOfStock = product.outOfStock;
+    productEntity.dateOfExpiration = product.dateOfExpiration;
     productEntity.createdAt = product.createdAt;
     productEntity.updatedAt = product.updatedAt;
     productEntity.deletedAt = product.deletedAt;

@@ -3,11 +3,15 @@ import { HydratedDocument, now } from 'mongoose';
 
 // We use class-transformer in schema and domain entity.
 // We duplicate these rules because you can choose not to use adapters
-// in your project and return an schema entity directly in response.
+// in your project and return a schema entity directly in response.
 import { Type } from 'class-transformer';
 import { FileSchemaClass } from '../../../../../files/infrastructure/persistence/document/entities/file.schema';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
 import { Brand } from '../../../../domain/brand.model';
+import {
+  ProductItemAvailableSizes,
+  ProductItemPriceInfo,
+} from '../../../../domain/product-item.model';
 
 export type ProductSchemaDocument = HydratedDocument<ProductSchemaClass>;
 
@@ -85,6 +89,21 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   year: number;
 
   @Prop({
+    type: Boolean,
+  })
+  isCustomizable: boolean;
+
+  @Prop({
+    type: Boolean,
+  })
+  isForMembers: boolean;
+
+  @Prop({
+    type: Boolean,
+  })
+  outOfStock: boolean;
+
+  @Prop({
     type: String,
   })
   usage: string | null;
@@ -98,6 +117,16 @@ export class ProductSchemaClass extends EntityDocumentHelper {
     type: Brand,
   })
   brand: Brand | null;
+
+  @Prop({
+    type: ProductItemAvailableSizes,
+  })
+  availableSizes: ProductItemAvailableSizes[] | [];
+
+  @Prop({
+    type: ProductItemPriceInfo,
+  })
+  priceInfo: ProductItemPriceInfo;
 
   @Prop({ default: now })
   dateOfExpiration: Date;

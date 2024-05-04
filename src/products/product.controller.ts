@@ -17,7 +17,6 @@ import { infinityPagination } from '../utils/infinity-pagination';
 import { ProductService } from './product.service';
 import { ProductItem } from './domain/product-item.model';
 import { QueryProductDto } from './dto/query-products.dto';
-import { CreateProductDto } from './dto/create-product.dto';
 import { RoleEnum } from '../roles/roles.enum';
 import { Roles } from '../roles/roles.decorator';
 
@@ -38,7 +37,7 @@ export class ProductController {
   })
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() createProfileDto: CreateProductDto): Promise<ProductItem> {
+  create(@Body() createProfileDto: any): Promise<ProductItem> {
     return this.productService.create(createProfileDto);
   }
 

@@ -1,0 +1,38 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+
+import { BrandMapper } from '../mappers/brand.mapper';
+import { EntityCondition } from '../../../../../utils/types/entity-condition.type';
+import { NullableType } from '../../../../../utils/types/nullable.type';
+import { BrandSchemaClass } from '../entities/brand.schema';
+import { Brand } from '../../../../domain/brand';
+import { BrandRepository } from '../../brand.repository';
+
+@Injectable()
+export class BrandDocumentRepository implements BrandRepository {
+  constructor(
+    @InjectModel(BrandSchemaClass.name)
+    private brandModel: Model<BrandSchemaClass>,
+  ) {}
+
+  async create(data: Omit<Brand, 'id'>): Promise<Brand> {
+    const createdFile = new this.brandModel(data);
+    const fileObject = await createdFile.save();
+    return BrandMapper.toDomain(fileObject);
+  }
+
+  async findOne(fields: EntityCondition<Brand>): Promise<NullableType<Brand>> {
+    if (fields.id) {
+      const fileObject = await this.brandModel.findById(fields.id);
+      return fileObject ? BrandMapper.toDomain(fileObject) : null;
+    }
+
+    const fileObject = await this.brandModel.findOne(fields);
+    return fileObject ? BrandMapper.toDomain(fileObject) : null;
+  }
+
+  async findAll(): Promise<NullableType<Brand[]>> {
+    return await this.brandModel.find();
+  }
+}

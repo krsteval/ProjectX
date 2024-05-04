@@ -5,7 +5,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class Brand {
   @ApiProperty()
   @IsNumber()
-  id: number | string;
+  id: string;
   name: string;
   description: string;
   link?: BrandLink;
