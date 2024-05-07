@@ -9,7 +9,7 @@ import {
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../roles/roles.guard';
 import { RoleEnum } from '../roles/roles.enum';
@@ -33,6 +33,7 @@ export class BrandController {
   @SerializeOptions({
     groups: ['admin'],
   })
+  @ApiBody({ type: Brand })
   @Post()
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createProfileDto: any): Promise<Brand> {

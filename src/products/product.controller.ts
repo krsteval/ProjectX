@@ -9,7 +9,7 @@ import {
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { InfinityPaginationResultType } from '../utils/types/infinity-pagination-result.type';
 import { RolesGuard } from '../roles/roles.guard';
@@ -19,6 +19,7 @@ import { ProductItem } from './domain/product-item.model';
 import { QueryProductDto } from './dto/query-products.dto';
 import { RoleEnum } from '../roles/roles.enum';
 import { Roles } from '../roles/roles.decorator';
+import { CreateProductDto } from './dto/create-product.dto';
 
 @ApiBearerAuth()
 @ApiTags('Products')
@@ -36,6 +37,7 @@ export class ProductController {
     groups: ['admin'],
   })
   @Post()
+  @ApiBody({ type: CreateProductDto })
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createProfileDto: any): Promise<ProductItem> {
     return this.productService.create(createProfileDto);
