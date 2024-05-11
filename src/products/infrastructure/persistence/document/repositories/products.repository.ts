@@ -29,19 +29,24 @@ export class ProductsDocumentRepository implements ProductRepository {
   }
 
   async findManyWithPagination({
+    gender,
     filterOptions,
     sortOptions,
     paginationOptions,
   }: {
+    gender?: string;
     filterOptions?: FilterProductsDto | null;
     sortOptions?: SortProductDto[] | null;
     paginationOptions: IPaginationOptions;
   }): Promise<ProductItem[]> {
     const where: EntityCondition<ProductItem> = {};
     if (filterOptions?.brands?.length) {
-      where['role.id'] = {
+      where['brand.id'] = {
         $in: filterOptions.brands.map((brand) => brand.id),
       };
+    }
+    if (gender) {
+      where['gender'] = gender;
     }
 
     const userObjects = await this.usersModel

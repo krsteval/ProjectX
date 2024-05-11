@@ -21,15 +21,18 @@ export class ProductService {
   ) {}
 
   findAll({
+    gender,
     filterOptions,
     sortOptions,
     paginationOptions,
   }: {
+    gender?: string;
     filterOptions?: FilterProductsDto | null;
     sortOptions?: SortProductDto[] | null;
     paginationOptions: IPaginationOptions;
   }): Promise<ProductItem[]> {
     return this.productRepository.findManyWithPagination({
+      gender,
       filterOptions,
       sortOptions,
       paginationOptions,

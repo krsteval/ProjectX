@@ -40,8 +40,8 @@ export class BrandController {
     return this.brandService.create(createProfileDto);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(AuthGuard('jwt'))
+  // @ApiBearerAuth()
+  // @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
     groups: ['user', 'admin'],
   })

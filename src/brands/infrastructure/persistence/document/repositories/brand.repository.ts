@@ -33,6 +33,8 @@ export class BrandDocumentRepository implements BrandRepository {
   }
 
   async findAll(): Promise<NullableType<Brand[]>> {
-    return await this.brandModel.find({}, { _id: 0, name: 1 });
+    const brandObjects = await this.brandModel.find({});
+
+    return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
   }
 }

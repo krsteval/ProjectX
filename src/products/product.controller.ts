@@ -43,8 +43,8 @@ export class ProductController {
     return this.productService.create(createProfileDto);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(AuthGuard('jwt'))
+  // @ApiBearerAuth()
+  // @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
@@ -61,6 +61,7 @@ export class ProductController {
 
     return infinityPagination(
       await this.productService.findAll({
+        gender: query?.gender,
         filterOptions: query?.filters,
         sortOptions: query?.sort,
         paginationOptions: {

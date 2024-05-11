@@ -14,10 +14,12 @@ export abstract class ProductRepository {
   ): Promise<ProductItem>;
 
   abstract findManyWithPagination({
+    gender,
     filterOptions,
     sortOptions,
     paginationOptions,
   }: {
+    gender?: string;
     filterOptions?: FilterProductsDto | null;
     sortOptions?: SortProductDto[] | null;
     paginationOptions: IPaginationOptions;

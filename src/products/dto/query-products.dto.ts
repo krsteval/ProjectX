@@ -30,6 +30,12 @@ export class SortProductDto {
 
 export class QueryProductDto {
   @ApiPropertyOptional()
+  @Type(() => String)
+  @IsString()
+  @IsOptional()
+  gender?: string;
+
+  @ApiPropertyOptional()
   @Transform(({ value }) => (value ? Number(value) : 1))
   @IsNumber()
   @IsOptional()
