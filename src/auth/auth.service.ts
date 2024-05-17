@@ -305,13 +305,22 @@ export class AuthService {
       },
     );
 
-    await this.mailService.forgotPassword({
-      to: email,
-      data: {
-        hash,
-        tokenExpires,
-      },
-    });
+    await this.mailService
+      .forgotPassword({
+        to: email,
+        data: {
+          hash,
+          tokenExpires,
+        },
+      })
+      .catch((err) => {
+        throw new UnprocessableEntityException({
+          status: HttpStatus.INTERNAL_SERVER_ERROR,
+          errors: {
+            email: err.toString(),
+          },
+        });
+      });
   }
 
   async resetPassword(hash: string, password: string): Promise<void> {
