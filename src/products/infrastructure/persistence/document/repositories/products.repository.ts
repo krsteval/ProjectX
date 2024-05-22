@@ -45,6 +45,15 @@ export class ProductsDocumentRepository implements ProductRepository {
         $in: filterOptions.brands.map((brand) => brand.id),
       };
     }
+    if (filterOptions?.color && filterOptions?.color?.length) {
+      // where['baseColour'] = {
+      //   $regex: filterOptions.color,
+      // };
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
+      where['baseColour'] = { $regex: filterOptions.color, $options: 'i' };
+      // where['baseColour'] = new RegExp(filterOptions.color, 'i');
+    }
     if (gender) {
       where['gender'] = gender;
     }

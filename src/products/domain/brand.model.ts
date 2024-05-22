@@ -1,10 +1,10 @@
 import { FileType } from '../../files/domain/file';
-import { IsNumber } from 'class-validator';
+import { IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class Brand {
   @ApiProperty()
-  @IsNumber()
+  @IsString()
   id: string;
   name: string;
   description: string;

@@ -15,6 +15,11 @@ export class FilterProductsDto {
   @ValidateNested({ each: true })
   @Type(() => Brand)
   brands?: Brand[] | null;
+
+  @ApiProperty()
+  @Type(() => String)
+  @IsString()
+  color: string;
 }
 
 export class SortProductDto {
