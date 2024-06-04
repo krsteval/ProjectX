@@ -9,7 +9,7 @@ import {
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { InfinityPaginationResultType } from '../utils/types/infinity-pagination-result.type';
 import { RolesGuard } from '../roles/roles.guard';
@@ -20,6 +20,7 @@ import { QueryProductDto } from './dto/query-products.dto';
 import { RoleEnum } from '../roles/roles.enum';
 import { Roles } from '../roles/roles.decorator';
 import { CreateProductDto } from './dto/create-product.dto';
+import { InfinityPaginationProducts } from './dto/products.swagger.response';
 
 @ApiBearerAuth()
 @ApiTags('Products')
@@ -38,6 +39,11 @@ export class ProductController {
   })
   @Post()
   @ApiBody({ type: CreateProductDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Return product item.',
+    type: CreateProductDto,
+  })
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createProfileDto: any): Promise<ProductItem> {
     return this.productService.create(createProfileDto);
@@ -50,6 +56,11 @@ export class ProductController {
   })
   @Get()
   @HttpCode(HttpStatus.OK)
+  @ApiResponse({
+    status: 200,
+    description: 'Return list of Product items.',
+    type: InfinityPaginationProducts,
+  })
   async findAll(
     @Query() query: QueryProductDto,
   ): Promise<InfinityPaginationResultType<ProductItem>> {
