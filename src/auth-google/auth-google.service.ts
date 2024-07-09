@@ -50,9 +50,7 @@ export class AuthGoogleService {
     if (!data) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          user: 'wrongToken',
-        },
+        message: 'Wrong token',
       });
     }
 

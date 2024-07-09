@@ -2,6 +2,7 @@ import { Exclude, Expose } from 'class-transformer';
 import { FileType } from '../../files/domain/file';
 import { Role } from '../../roles/domain/role';
 import { Status } from '../../statuses/domain/status';
+import { ProductItem } from '../../products/domain/product-item.model';
 
 export class User {
   id: number | string;
@@ -20,6 +21,10 @@ export class User {
 
   @Expose({ groups: ['me', 'admin'] })
   socialId?: string | null;
+
+  @Expose({ groups: ['me', 'admin'] })
+  favProducts?: ProductItem[] | null | [];
+
   firstName: string | null;
   lastName: string | null;
   photo?: FileType | null;

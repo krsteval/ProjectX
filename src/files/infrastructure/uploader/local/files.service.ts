@@ -20,9 +20,7 @@ export class FilesLocalService {
     if (!file) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          file: 'selectFile',
-        },
+        message: 'Selected file',
       });
     }
 

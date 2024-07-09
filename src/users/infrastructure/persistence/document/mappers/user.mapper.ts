@@ -26,6 +26,7 @@ export class UserMapper {
     user.createdAt = raw.createdAt;
     user.updatedAt = raw.updatedAt;
     user.deletedAt = raw.deletedAt;
+    user.favProducts = raw.favProducts;
     return user;
   }
 
@@ -69,6 +70,7 @@ export class UserMapper {
     userEntity.createdAt = user.createdAt;
     userEntity.updatedAt = user.updatedAt;
     userEntity.deletedAt = user.deletedAt;
+    userEntity.favProducts = user.favProducts;
     return userEntity;
   }
 }

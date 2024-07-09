@@ -47,27 +47,21 @@ export class AuthService {
     if (!user) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          email: 'notFound',
-        },
+        message: 'Email already exist. Try with new one!',
       });
     }
 
     if (user.provider !== AuthProvidersEnum.email) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          email: `needLoginViaProvider:${user.provider}`,
-        },
+        errors: `needLoginViaProvider:${user.provider}`,
       });
     }
 
     if (!user.password) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          password: 'incorrectPassword',
-        },
+        message: 'Incorrect password',
       });
     }
 
@@ -79,9 +73,7 @@ export class AuthService {
     if (!isValidPassword) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          password: 'incorrectPassword',
-        },
+        message: 'Invalid password, please try again.',
       });
     }
 
@@ -164,9 +156,7 @@ export class AuthService {
     if (!user) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          user: 'userNotFound',
-        },
+        message: 'User not found',
       });
     }
 
@@ -249,9 +239,7 @@ export class AuthService {
     } catch {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          hash: `invalidHash`,
-        },
+        message: 'Invalid hash',
       });
     }
 
@@ -262,7 +250,7 @@ export class AuthService {
     if (!user || user?.status?.id !== StatusEnum.inactive) {
       throw new NotFoundException({
         status: HttpStatus.NOT_FOUND,
-        error: `notFound`,
+        error: `User not found. Try with new one!`,
       });
     }
 
@@ -281,9 +269,7 @@ export class AuthService {
     if (!user) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          email: 'emailNotExists',
-        },
+        message: 'Email already exist. Try with new one!',
       });
     }
 
@@ -316,9 +302,7 @@ export class AuthService {
       .catch((err) => {
         throw new UnprocessableEntityException({
           status: HttpStatus.INTERNAL_SERVER_ERROR,
-          errors: {
-            email: err.toString(),
-          },
+          errors: err.toString(),
         });
       });
   }
@@ -339,9 +323,7 @@ export class AuthService {
     } catch {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          hash: `invalidHash`,
-        },
+        message: 'Invalid hash',
       });
     }
 
@@ -352,9 +334,7 @@ export class AuthService {
     if (!user) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          hash: `notFound`,
-        },
+        message: 'Not found. Try with new one!',
       });
     }
 
@@ -383,9 +363,7 @@ export class AuthService {
       if (!userDto.oldPassword) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            oldPassword: 'missingOldPassword',
-          },
+          message: 'Missing old password',
         });
       }
 
@@ -396,18 +374,14 @@ export class AuthService {
       if (!currentUser) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            user: 'userNotFound',
-          },
+          message: 'User not found. Try with new one!',
         });
       }
 
       if (!currentUser.password) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            oldPassword: 'incorrectOldPassword',
-          },
+          message: 'Incorrect old password. Try with new one!',
         });
       }
 
@@ -419,9 +393,7 @@ export class AuthService {
       if (!isValidOldPassword) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            oldPassword: 'incorrectOldPassword',
-          },
+          message: 'Incorrect old password. Try with new one!',
         });
       } else {
         await this.sessionService.softDelete({

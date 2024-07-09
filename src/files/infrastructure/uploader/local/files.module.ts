@@ -26,9 +26,7 @@ import { DocumentFilePersistenceModule } from '../../persistence/document/docume
               return callback(
                 new UnprocessableEntityException({
                   status: HttpStatus.UNPROCESSABLE_ENTITY,
-                  errors: {
-                    file: `cantUploadFileType`,
-                  },
+                  message: 'Cant Upload File Type',
                 }),
                 false,
               );

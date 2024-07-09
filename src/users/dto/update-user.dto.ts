@@ -7,6 +7,7 @@ import { FileDto } from '../../files/dto/file.dto';
 import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
+import { CreateProductDto } from '../../products/dto/create-product.dto';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional({ example: 'test1@example.com' })
@@ -45,6 +46,11 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsOptional()
   @Type(() => StatusDto)
   status?: StatusDto;
+
+  @ApiPropertyOptional({ type: CreateProductDto })
+  @IsOptional()
+  @Type(() => CreateProductDto)
+  favProducts?: CreateProductDto[];
 
   hash?: string | null;
 }

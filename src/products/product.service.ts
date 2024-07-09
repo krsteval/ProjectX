@@ -11,6 +11,8 @@ import { ProductItem } from './domain/product-item.model';
 import { CreateProductDto } from './dto/create-product.dto';
 import { FilesService } from '../files/files.service';
 import { BrandRepository } from '../brands/infrastructure/persistence/brand.repository';
+import { NullableType } from '../utils/types/nullable.type';
+import { EntityCondition } from '../utils/types/entity-condition.type';
 
 @Injectable()
 export class ProductService {
@@ -39,6 +41,12 @@ export class ProductService {
     });
   }
 
+  findOne(
+    fields: EntityCondition<ProductItem>,
+  ): Promise<NullableType<ProductItem>> {
+    return this.productRepository.findOne(fields);
+  }
+
   async create(createProfileDto: CreateProductDto): Promise<ProductItem> {
     const clonedPayload = {
       ...createProfileDto,
@@ -51,9 +59,7 @@ export class ProductService {
     //   if (userObject) {
     //     throw new UnprocessableEntityException({
     //       status: HttpStatus.UNPROCESSABLE_ENTITY,
-    //       errors: {
-    //         email: 'Email already exist. Try with new one!',
-    //       },
+    //       message: 'Email already exist. Try with new one!',
     //     });
     //   }
     // }
@@ -65,9 +71,7 @@ export class ProductService {
       if (!fileObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            photo: 'Image does not exist!',
-          },
+          message: 'Image does not exist!',
         });
       }
       clonedPayload.photo = fileObject;
@@ -80,9 +84,7 @@ export class ProductService {
       if (!roleObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            role: 'Brand does not exist!',
-          },
+          message: 'Brand does not exist!',
         });
       }
     }
@@ -94,13 +96,33 @@ export class ProductService {
     //   if (!statusObject) {
     //     throw new UnprocessableEntityException({
     //       status: HttpStatus.UNPROCESSABLE_ENTITY,
-    //       errors: {
-    //         status: 'Size does not exist!'
-    //       }
+    //       message: 'Size does not exist!'
     //     });
     //   }
     // }
 
     return this.productRepository.create(clonedPayload);
+  }
+
+  async update(
+    id: string | number,
+    productDto: CreateProductDto,
+  ): Promise<NullableType<ProductItem>> {
+    const currentProduct = await this.productRepository.findOne({
+      id: id,
+    });
+
+    if (!currentProduct) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product not found.',
+      });
+    }
+
+    await this.productRepository.update(id, productDto);
+
+    return this.productRepository.findOne({
+      id: id,
+    });
   }
 }

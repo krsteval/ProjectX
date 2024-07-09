@@ -42,9 +42,7 @@ export class UsersService {
       if (userObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            email: 'Email already exist. Try with new one!',
-          },
+          message: 'Email already exist. Try with new one!',
         });
       }
     }
@@ -56,9 +54,7 @@ export class UsersService {
       if (!fileObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            photo: 'Image does not exist!',
-          },
+          message: 'Image does not exist!',
         });
       }
       clonedPayload.photo = fileObject;
@@ -71,9 +67,7 @@ export class UsersService {
       if (!roleObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            role: 'Role does not exist!',
-          },
+          message: 'Role does not exist!',
         });
       }
     }
@@ -85,9 +79,7 @@ export class UsersService {
       if (!statusObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            status: 'Status does not exist!',
-          },
+          message: 'Status does not exist!',
         });
       }
     }
@@ -137,9 +129,7 @@ export class UsersService {
       if (userObject && userObject.id !== id) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            email: 'Email already exist. Try with new one!',
-          },
+          message: 'Email already exist. Try with new one!',
         });
       }
     }
@@ -151,9 +141,7 @@ export class UsersService {
       if (!fileObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            photo: 'Image does not exist!',
-          },
+          message: 'Image does not exist!',
         });
       }
       clonedPayload.photo = fileObject;
@@ -166,9 +154,7 @@ export class UsersService {
       if (!roleObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            role: 'Role does not exist!',
-          },
+          message: 'Role does not exist!',
         });
       }
     }
@@ -180,9 +166,7 @@ export class UsersService {
       if (!statusObject) {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
-          errors: {
-            status: 'Status does not exist!',
-          },
+          message: 'Status does not exist!',
         });
       }
     }

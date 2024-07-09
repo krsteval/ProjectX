@@ -14,9 +14,7 @@ export class FilesS3Service {
     if (!file) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          file: 'selectFile',
-        },
+        message: 'Selected file',
       });
     }
 

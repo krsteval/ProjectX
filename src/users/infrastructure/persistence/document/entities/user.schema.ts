@@ -10,6 +10,7 @@ import { FileSchemaClass } from '../../../../../files/infrastructure/persistence
 import { Role } from '../../../../../roles/domain/role';
 import { Status } from '../../../../../statuses/domain/status';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
+import { ProductItem } from '../../../../../products/domain/product-item.model';
 
 export type UserSchemaDocument = HydratedDocument<UserSchemaClass>;
 
@@ -82,6 +83,12 @@ export class UserSchemaClass extends EntityDocumentHelper {
 
   @Prop()
   deletedAt: Date;
+
+  @Prop({
+    type: ProductItem,
+  })
+  @Type(() => ProductItem)
+  favProducts?: ProductItem[] | null | [];
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

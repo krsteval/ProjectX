@@ -9,12 +9,12 @@ export class AuthUpdateDto {
 
   @ApiPropertyOptional({ example: 'John' })
   @IsOptional()
-  @IsNotEmpty({ message: 'mustBeNotEmpty' })
+  @IsNotEmpty({ message: 'Must not be empty' })
   firstName?: string;
 
   @ApiPropertyOptional({ example: 'Doe' })
   @IsOptional()
-  @IsNotEmpty({ message: 'mustBeNotEmpty' })
+  @IsNotEmpty({ message: 'Must not be empty' })
   lastName?: string;
 
   @ApiPropertyOptional()
@@ -25,6 +25,6 @@ export class AuthUpdateDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsNotEmpty({ message: 'mustBeNotEmpty' })
+  @IsNotEmpty({ message: 'Must not be empty' })
   oldPassword?: string;
 }
