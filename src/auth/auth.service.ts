@@ -47,7 +47,7 @@ export class AuthService {
     if (!user) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Email already exist. Try with new one!',
+        message: 'Email not found. Try with new one!',
       });
     }
 
