@@ -43,7 +43,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            email: 'emailAlreadyExists',
+            email: 'Email already exist. Try with new one!',
           },
         });
       }
@@ -57,7 +57,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            photo: 'imageNotExists',
+            photo: 'Image does not exist!',
           },
         });
       }
@@ -72,7 +72,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            role: 'roleNotExists',
+            role: 'Role does not exist!',
           },
         });
       }
@@ -86,7 +86,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            status: 'statusNotExists',
+            status: 'Status does not exist!',
           },
         });
       }
@@ -138,7 +138,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            email: 'emailAlreadyExists',
+            email: 'Email already exist. Try with new one!',
           },
         });
       }
@@ -152,7 +152,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            photo: 'imageNotExists',
+            photo: 'Image does not exist!',
           },
         });
       }
@@ -167,7 +167,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            role: 'roleNotExists',
+            role: 'Role does not exist!',
           },
         });
       }
@@ -181,7 +181,7 @@ export class UsersService {
         throw new UnprocessableEntityException({
           status: HttpStatus.UNPROCESSABLE_ENTITY,
           errors: {
-            status: 'statusNotExists',
+            status: 'Status does not exist!',
           },
         });
       }

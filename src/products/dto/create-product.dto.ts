@@ -1,0 +1,151 @@
+import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { FileDto } from '../../files/dto/file.dto';
+import {
+  ProductItemAvailableSizes,
+  ProductItemPriceInfo,
+  ProductItemProperties,
+} from '../domain/product-item.model';
+import { Brand } from '../domain/brand.model';
+
+export class CreateProductDto {
+  @ApiProperty({ example: 'test' })
+  @IsNotEmpty()
+  productDisplayName: string;
+
+  @ApiProperty({ example: 'bra bra bra' })
+  @IsNotEmpty()
+  shortDescription: string | null;
+
+  merchantId: number | null;
+
+  @ApiProperty({ example: 2024 })
+  @IsNotEmpty()
+  @IsNumber()
+  year: number;
+
+  @ApiProperty({ example: 'Footwear' })
+  @IsNotEmpty()
+  masterCategory: string;
+
+  @ApiProperty({ example: 'Shoes' })
+  @IsNotEmpty()
+  subCategory: string;
+
+  @ApiProperty({ example: 'Casual Shoes' })
+  @IsNotEmpty()
+  articleType: string;
+
+  @ApiProperty({ example: 'Summer' })
+  @IsNotEmpty()
+  season: string;
+
+  @ApiProperty({ example: 'Male' })
+  @IsNotEmpty()
+  gender: string | null;
+
+  @ApiProperty({ example: 'Sport' })
+  @IsNotEmpty()
+  usage: string | null;
+
+  @ApiPropertyOptional({
+    type: () => FileDto,
+    example: { id: '66356edb3ed145c34053fccb' },
+  })
+  @IsOptional()
+  photo?: FileDto | null;
+
+  @ApiPropertyOptional({
+    type: () => ProductItemProperties,
+    example: { rankingTrackingId: 'something' },
+  })
+  @Type(() => ProductItemProperties)
+  properties: ProductItemProperties;
+
+  @ApiPropertyOptional({
+    type: ProductItemPriceInfo,
+    example: {
+      formattedFinalPrice: '695 €',
+      formattedInitialPrice: '695 €',
+      finalPrice: 695,
+      initialPrice: 695,
+      currencyCode: 'EUR',
+      isOnSale: false,
+      discountLabel: null,
+      installmentsLabel: null,
+    },
+  })
+  @Type(() => ProductItemPriceInfo)
+  priceInfo: ProductItemPriceInfo;
+
+  @ApiPropertyOptional({
+    type: Brand,
+    example: {
+      id: 8350357,
+      name: 'BODE',
+    },
+  })
+  @Type(() => Brand)
+  brand: Brand;
+
+  @ApiPropertyOptional({
+    type: ProductItemAvailableSizes,
+    example: [
+      {
+        scaleId: 34061,
+        size: 'S',
+      },
+      {
+        scaleId: 34061,
+        size: 'M',
+      },
+      {
+        scaleId: 34061,
+        size: 'L',
+      },
+      {
+        scaleId: 34061,
+        size: 'XL',
+      },
+      {
+        scaleId: 34061,
+        size: 'XXL',
+      },
+    ],
+  })
+  @Type(() => ProductItemAvailableSizes)
+  availableSizes: ProductItemAvailableSizes[];
+
+  @ApiProperty({ example: 'NewSeason' })
+  merchandiseLabel: string | null;
+
+  isCustomizable: boolean;
+
+  @ApiProperty({ example: 150 })
+  @IsNotEmpty()
+  @IsNumber()
+  stockTotal: number;
+
+  url: string | null;
+
+  isForMembers: boolean;
+
+  @ApiProperty({ example: false })
+  outOfStock: boolean;
+
+  @ApiProperty({ example: '2024-05-02T23:33:23.971Z' })
+  @IsNotEmpty()
+  // @IsDate()
+  dateOfExpiration: Date;
+
+  @ApiProperty({ example: 'Shirt' })
+  @IsNotEmpty()
+  @IsString()
+  type: string;
+
+  @ApiProperty({ example: 'Blue' })
+  @IsNotEmpty()
+  @IsString()
+  baseColour: string;
+}

@@ -1,0 +1,23 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+// We use class-transformer in schema and domain entity.
+// We duplicate these rules because you can choose not to use adapters
+// in your project and return an schema entity directly in response.
+import { HydratedDocument } from 'mongoose';
+import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
+
+export type BrandSchemaDocument = HydratedDocument<BrandSchemaClass>;
+
+@Schema({
+  toJSON: {
+    virtuals: true,
+    getters: true,
+  },
+})
+export class BrandSchemaClass extends EntityDocumentHelper {
+  @Prop({
+    type: String,
+  })
+  name: string;
+}
+
+export const BrandSchema = SchemaFactory.createForClass(BrandSchemaClass);

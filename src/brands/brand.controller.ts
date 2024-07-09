@@ -1,0 +1,111 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  SerializeOptions,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
+import { RolesGuard } from '../roles/roles.guard';
+import { RoleEnum } from '../roles/roles.enum';
+import { Roles } from '../roles/roles.decorator';
+import { BrandService } from './brand.service';
+import { Brand } from './domain/brand';
+import { NullableType } from '../utils/types/nullable.type';
+
+@ApiBearerAuth()
+@ApiTags('Brands')
+@Controller({
+  path: 'brands',
+  version: '1',
+})
+export class BrandController {
+  constructor(private readonly brandService: BrandService) {}
+
+  @ApiBearerAuth()
+  @Roles(RoleEnum.admin)
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @SerializeOptions({
+    groups: ['admin'],
+  })
+  @ApiBody({ type: Brand })
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  create(@Body() createProfileDto: any): Promise<Brand> {
+    return this.brandService.create(createProfileDto);
+  }
+
+  // @ApiBearerAuth()
+  // @UseGuards(AuthGuard('jwt'))
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async findAll(): Promise<NullableType<Brand[]>> {
+    return await this.brandService.findAll();
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+  })
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  async findOne(@Param('id') id: Brand['id']): Promise<NullableType<Brand>> {
+    return await this.brandService.findOne({ id });
+  }
+
+  // @SerializeOptions({
+  //   groups: ['admin'],
+  // })
+  // @Get(':id')
+  // @HttpCode(HttpStatus.OK)
+  // @ApiParam({
+  //   name: 'id',
+  //   type: String,
+  //   required: true,
+  // })
+  // findOne(@Param('id') id: ProductItem['id']): Promise<NullableType<ProductItem>> {
+  //   return this.productService.findOne({ id });
+  // }
+  //
+  // @SerializeOptions({
+  //   groups: ['admin'],
+  // })
+  // @Patch(':id')
+  // @HttpCode(HttpStatus.OK)
+  // @ApiParam({
+  //   name: 'id',
+  //   type: String,
+  //   required: true,
+  // })
+  // update(
+  //   @Param('id') id: User['id'],
+  //   @Body() updateProfileDto: UpdateUserDto,
+  // ): Promise<User | null> {
+  //   return this.usersService.update(id, updateProfileDto);
+  // }
+  //
+  // @Delete(':id')
+  // @ApiParam({
+  //   name: 'id',
+  //   type: String,
+  //   required: true,
+  // })
+  // @HttpCode(HttpStatus.NO_CONTENT)
+  // remove(@Param('id') id: User['id']): Promise<void> {
+  //   return this.usersService.softDelete(id);
+  // }
+}
