@@ -46,7 +46,7 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @Type(() => StatusDto)
   status?: StatusDto;
 
-  @ApiPropertyOptional({ type: CreateProductDto })
+  @ApiPropertyOptional({ type: [CreateProductDto] })
   @IsOptional()
   @Type(() => CreateProductDto)
   favProducts?: CreateProductDto[];

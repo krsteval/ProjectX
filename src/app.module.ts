@@ -26,6 +26,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { MongooseConfigService } from './database/mongoose-config.service';
 import { ProductModule } from './products/product.module';
 import { BrandModule } from './brands/brand.module';
+import { FavProductModule } from './fav-products/fav-product.module';
 
 @Module({
   imports: [
@@ -81,6 +82,7 @@ import { BrandModule } from './brands/brand.module';
     HomeModule,
     ProductModule,
     BrandModule,
+    FavProductModule,
   ],
 })
 export class AppModule {}

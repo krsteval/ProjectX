@@ -85,7 +85,7 @@ export class UserSchemaClass extends EntityDocumentHelper {
   deletedAt: Date;
 
   @Prop({
-    type: ProductItem,
+    type: [ProductItem],
   })
   @Type(() => ProductItem)
   favProducts?: ProductItem[] | null | [];
