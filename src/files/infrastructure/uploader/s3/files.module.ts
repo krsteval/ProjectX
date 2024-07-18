@@ -40,9 +40,7 @@ import { AllConfigType } from '../../../../config/config.type';
               return callback(
                 new UnprocessableEntityException({
                   status: HttpStatus.UNPROCESSABLE_ENTITY,
-                  errors: {
-                    file: `cantUploadFileType`,
-                  },
+                  message: 'Cant Upload File Type',
                 }),
                 false,
               );

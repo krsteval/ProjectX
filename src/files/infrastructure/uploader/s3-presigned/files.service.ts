@@ -40,18 +40,14 @@ export class FilesS3PresignedService {
     if (!file) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          file: 'selectFile',
-        },
+        message: 'Selected file',
       });
     }
 
     if (!file.fileName.match(/\.(jpg|jpeg|png|gif)$/i)) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: {
-          file: `cantUploadFileType`,
-        },
+        message: 'Cant Upload File Type',
       });
     }
 

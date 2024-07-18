@@ -9,6 +9,7 @@ import { FileSchemaClass } from '../../../../../files/infrastructure/persistence
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
 import { Brand } from '../../../../domain/brand.model';
 import {
+  ProductItem,
   ProductItemAvailableSizes,
   ProductItemPriceInfo,
 } from '../../../../domain/product-item.model';
@@ -122,6 +123,11 @@ export class ProductSchemaClass extends EntityDocumentHelper {
     type: ProductItemAvailableSizes,
   })
   availableSizes: ProductItemAvailableSizes[] | [];
+
+  @Prop({
+    type: [ProductItem],
+  })
+  similarItems: ProductItem[] | [];
 
   @Prop({
     type: ProductItemPriceInfo,

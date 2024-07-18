@@ -4,12 +4,20 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Query,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { InfinityPaginationResultType } from '../utils/types/infinity-pagination-result.type';
 import { RolesGuard } from '../roles/roles.guard';
@@ -21,6 +29,7 @@ import { RoleEnum } from '../roles/roles.enum';
 import { Roles } from '../roles/roles.decorator';
 import { CreateProductDto } from './dto/create-product.dto';
 import { InfinityPaginationProducts } from './dto/products.swagger.response';
+import { NullableType } from '../utils/types/nullable.type';
 
 @ApiBearerAuth()
 @ApiTags('Products')
@@ -65,7 +74,7 @@ export class ProductController {
     @Query() query: QueryProductDto,
   ): Promise<InfinityPaginationResultType<ProductItem>> {
     const page = query?.page ?? 1;
-    let limit = query?.limit ?? 10;
+    let limit = query?.limit ?? 25;
     if (limit > 50) {
       limit = 50;
     }
@@ -84,36 +93,35 @@ export class ProductController {
     );
   }
 
-  // @SerializeOptions({
-  //   groups: ['admin'],
-  // })
-  // @Get(':id')
-  // @HttpCode(HttpStatus.OK)
-  // @ApiParam({
-  //   name: 'id',
-  //   type: String,
-  //   required: true,
-  // })
-  // findOne(@Param('id') id: ProductItem['id']): Promise<NullableType<ProductItem>> {
-  //   return this.productService.findOne({ id });
-  // }
-  //
-  // @SerializeOptions({
-  //   groups: ['admin'],
-  // })
-  // @Patch(':id')
-  // @HttpCode(HttpStatus.OK)
-  // @ApiParam({
-  //   name: 'id',
-  //   type: String,
-  //   required: true,
-  // })
-  // update(
-  //   @Param('id') id: User['id'],
-  //   @Body() updateProfileDto: UpdateUserDto,
-  // ): Promise<User | null> {
-  //   return this.usersService.update(id, updateProfileDto);
-  // }
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+  })
+  findOne(
+    @Param('id') id: ProductItem['id'],
+  ): Promise<NullableType<ProductItem>> {
+    return this.productService.findOne({ id });
+  }
+
+  @SerializeOptions({
+    groups: ['admin'],
+  })
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+  })
+  update(
+    @Param('id') id: ProductItem['id'],
+    @Body() updateProductDto: any,
+  ): Promise<ProductItem | null> {
+    return this.productService.update(id, updateProductDto);
+  }
   //
   // @Delete(':id')
   // @ApiParam({

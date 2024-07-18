@@ -3,6 +3,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 import {
+  ProductItem,
   ProductItemAvailableSizes,
   ProductItemPriceInfo,
   ProductItemProperties,
@@ -148,4 +149,7 @@ export class CreateProductDto {
   @IsNotEmpty()
   @IsString()
   baseColour: string;
+
+  @Type(() => ProductItem)
+  similarItems: ProductItem[];
 }
