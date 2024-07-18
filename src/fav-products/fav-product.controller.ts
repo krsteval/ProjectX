@@ -18,18 +18,15 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthGuard } from '@nestjs/passport';
 import { InfinityPaginationResultType } from '../utils/types/infinity-pagination-result.type';
-import { RolesGuard } from '../roles/roles.guard';
 import { infinityPagination } from '../utils/infinity-pagination';
 import { FavProductService } from './fav-product.service';
 import { QueryProductDto } from './dto/query-fav-products.dto';
-import { RoleEnum } from '../roles/roles.enum';
-import { Roles } from '../roles/roles.decorator';
 import { CreateFavProductDto } from './dto/create-fav-product.dto';
 import { InfinityPaginationProducts } from './dto/products.swagger.response';
 import { NullableType } from '../utils/types/nullable.type';
 import { FavProductItem } from './domain/fav-product-item.model';
+import { AuthGuard } from '@nestjs/passport';
 
 @ApiBearerAuth()
 @ApiTags('FavProducts')
@@ -41,10 +38,9 @@ export class FavProductController {
   constructor(private readonly productService: FavProductService) {}
 
   @ApiBearerAuth()
-  @Roles(RoleEnum.admin)
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
-    groups: ['admin'],
+    groups: ['user', 'admin'],
   })
   @Post()
   @ApiBody({ type: CreateFavProductDto })

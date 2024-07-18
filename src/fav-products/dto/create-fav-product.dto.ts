@@ -8,7 +8,7 @@ export class CreateFavProductDto {
   products: ProductItem[] | null;
 
   @ApiPropertyOptional({
-    example: { userId: '66356edb3ed145c34053fccb' },
+    example: '66356edb3ed145c34053fccb',
   })
   userId: number | string;
 }

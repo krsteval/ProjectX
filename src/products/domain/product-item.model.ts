@@ -30,6 +30,7 @@ export class ProductItem {
   dateOfExpiration: Date;
   type: string;
   properties: ProductItemProperties;
+  similarItems: ProductItem[] | [];
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
