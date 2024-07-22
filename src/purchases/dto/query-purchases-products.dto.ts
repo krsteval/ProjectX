@@ -17,6 +17,10 @@ export class SortPurchasesProductDto {
   @ApiProperty()
   @IsString()
   order: string;
+
+  @ApiProperty()
+  @IsString()
+  userId: string;
 }
 
 export class QueryProductDto {

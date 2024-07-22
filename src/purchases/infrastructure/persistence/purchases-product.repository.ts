@@ -16,9 +16,11 @@ export abstract class PurchasesProductRepository {
   abstract findManyWithPagination({
     sortOptions,
     paginationOptions,
+    userId,
   }: {
     sortOptions?: SortPurchasesProductDto[] | null;
     paginationOptions: IPaginationOptions;
+    userId: string;
   }): Promise<PurchasesProductItem[]>;
 
   abstract findOne(

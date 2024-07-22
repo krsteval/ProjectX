@@ -28,11 +28,16 @@ export class FavProductsDocumentRepository implements FavProductRepository {
   async findManyWithPagination({
     sortOptions,
     paginationOptions,
+    userId,
   }: {
     sortOptions?: SortFavProductDto[] | null;
     paginationOptions: IPaginationOptions;
+    userId: string;
   }): Promise<FavProductItem[]> {
     const where: EntityCondition<FavProductItem> = {};
+    if (userId) {
+      where['userId'] = userId;
+    }
     // if (filterOptions?.color && filterOptions?.color?.length) {
     //   where['baseColour'] = { $regex: filterOptions.color, $options: 'i' };
     // }

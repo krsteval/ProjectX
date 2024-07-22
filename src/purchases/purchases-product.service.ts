@@ -20,13 +20,16 @@ export class PurchasesProductService {
   findAll({
     sortOptions,
     paginationOptions,
+    userId,
   }: {
     sortOptions?: SortPurchasesProductDto[] | null;
     paginationOptions: IPaginationOptions;
+    userId: string;
   }): Promise<PurchasesProductItem[]> {
     return this.purchasesProductRepository.findManyWithPagination({
       sortOptions,
       paginationOptions,
+      userId,
     });
   }
 

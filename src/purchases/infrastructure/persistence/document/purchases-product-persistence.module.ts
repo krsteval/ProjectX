@@ -5,7 +5,7 @@ import {
   PurchasesProductSchemaClass,
 } from './entities/purchases-product.schema';
 import { PurchasesProductRepository } from '../purchases-product.repository';
-import { FavProductsDocumentRepository } from './repositories/purchases-products.repository';
+import { PurchasesProductsDocumentRepository } from './repositories/purchases-products.repository';
 
 @Module({
   imports: [
@@ -19,7 +19,7 @@ import { FavProductsDocumentRepository } from './repositories/purchases-products
   providers: [
     {
       provide: PurchasesProductRepository,
-      useClass: FavProductsDocumentRepository,
+      useClass: PurchasesProductsDocumentRepository,
     },
   ],
   exports: [PurchasesProductRepository],

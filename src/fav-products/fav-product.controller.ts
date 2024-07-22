@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Request,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
@@ -54,8 +55,8 @@ export class FavProductController {
     return this.productService.create(createProfileDto);
   }
 
-  // @ApiBearerAuth()
-  // @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
@@ -67,6 +68,7 @@ export class FavProductController {
     type: InfinityPaginationProducts,
   })
   async findAll(
+    @Request() request,
     @Query() query: QueryProductDto,
   ): Promise<InfinityPaginationResultType<FavProductItem>> {
     const page = query?.page ?? 1;
@@ -82,11 +84,17 @@ export class FavProductController {
           page,
           limit,
         },
+        userId: request.user.id,
       }),
       { page, limit },
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiParam({
@@ -100,8 +108,10 @@ export class FavProductController {
     return this.productService.findOne({ id });
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
-    groups: ['admin'],
+    groups: ['user', 'admin'],
   })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)

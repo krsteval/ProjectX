@@ -18,13 +18,16 @@ export class FavProductService {
   findAll({
     sortOptions,
     paginationOptions,
+    userId,
   }: {
     sortOptions?: SortFavProductDto[] | null;
     paginationOptions: IPaginationOptions;
+    userId: string;
   }): Promise<FavProductItem[]> {
     return this.favProductRepository.findManyWithPagination({
       sortOptions,
       paginationOptions,
+      userId,
     });
   }
 

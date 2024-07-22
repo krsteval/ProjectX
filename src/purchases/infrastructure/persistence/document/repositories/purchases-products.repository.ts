@@ -12,17 +12,17 @@ import { PurchasesProductItem } from '../../../../domain/purchases-product-item.
 import { PurchasesProductSchemaClass } from '../entities/purchases-product.schema';
 
 @Injectable()
-export class FavProductsDocumentRepository
+export class PurchasesProductsDocumentRepository
   implements PurchasesProductRepository
 {
   constructor(
     @InjectModel(PurchasesProductSchemaClass.name)
-    private readonly usersModel: Model<PurchasesProductSchemaClass>,
+    private readonly purchasesModel: Model<PurchasesProductSchemaClass>,
   ) {}
 
   async create(data: PurchasesProductItem): Promise<PurchasesProductItem> {
     const persistenceModel = PurchasesProductMapper.toPersistence(data);
-    const createdUser = new this.usersModel(persistenceModel);
+    const createdUser = new this.purchasesModel(persistenceModel);
     const userObject = await createdUser.save();
     return PurchasesProductMapper.toDomain(userObject);
   }
@@ -30,16 +30,18 @@ export class FavProductsDocumentRepository
   async findManyWithPagination({
     sortOptions,
     paginationOptions,
+    userId,
   }: {
     sortOptions?: SortPurchasesProductDto[] | null;
     paginationOptions: IPaginationOptions;
+    userId: string;
   }): Promise<PurchasesProductItem[]> {
     const where: EntityCondition<PurchasesProductItem> = {};
-    // if (filterOptions?.color && filterOptions?.color?.length) {
-    //   where['baseColour'] = { $regex: filterOptions.color, $options: 'i' };
-    // }
+    if (userId) {
+      where['userId'] = userId;
+    }
 
-    const userObjects = await this.usersModel
+    const userObjects = await this.purchasesModel
       .find(where)
       .sort(
         sortOptions?.reduce(
@@ -63,11 +65,11 @@ export class FavProductsDocumentRepository
     fields: EntityCondition<PurchasesProductItem>,
   ): Promise<NullableType<PurchasesProductItem>> {
     if (fields.id) {
-      const userObject = await this.usersModel.findById(fields.id);
+      const userObject = await this.purchasesModel.findById(fields.id);
       return userObject ? PurchasesProductMapper.toDomain(userObject) : null;
     }
 
-    const userObject = await this.usersModel.findOne(fields);
+    const userObject = await this.purchasesModel.findOne(fields);
     return userObject ? PurchasesProductMapper.toDomain(userObject) : null;
   }
 
@@ -79,7 +81,7 @@ export class FavProductsDocumentRepository
     delete clonedPayload.id;
 
     const filter = { _id: id };
-    const userObject = await this.usersModel.findOneAndUpdate(
+    const userObject = await this.purchasesModel.findOneAndUpdate(
       filter,
       clonedPayload,
     );
@@ -88,7 +90,7 @@ export class FavProductsDocumentRepository
   }
 
   async softDelete(id: PurchasesProductItem['id']): Promise<void> {
-    await this.usersModel.deleteOne({
+    await this.purchasesModel.deleteOne({
       _id: id,
     });
   }

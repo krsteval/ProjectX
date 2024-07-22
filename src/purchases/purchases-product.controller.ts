@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Request,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
@@ -56,10 +57,10 @@ export class PurchasesProductController {
     return this.purchasesProductService.create(createProfileDto);
   }
 
-  // @ApiBearerAuth()
-  // @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
-    groups: ['user', 'admin'],
+    groups: ['user', 'admin', 'me'],
   })
   @Get()
   @HttpCode(HttpStatus.OK)
@@ -69,6 +70,7 @@ export class PurchasesProductController {
     type: InfinityPaginationProducts,
   })
   async findAll(
+    @Request() request,
     @Query() query: QueryProductDto,
   ): Promise<InfinityPaginationResultType<PurchasesProductItem>> {
     const page = query?.page ?? 1;
@@ -76,7 +78,7 @@ export class PurchasesProductController {
     if (limit > 50) {
       limit = 50;
     }
-
+    // get user id from token
     return infinityPagination(
       await this.purchasesProductService.findAll({
         sortOptions: query?.sort,
@@ -84,11 +86,17 @@ export class PurchasesProductController {
           page,
           limit,
         },
+        userId: request.user.id,
       }),
       { page, limit },
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiParam({
@@ -102,8 +110,10 @@ export class PurchasesProductController {
     return this.purchasesProductService.findOne({ id });
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
-    groups: ['admin'],
+    groups: ['user', 'admin'],
   })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)

@@ -16,7 +16,4 @@ export class CreatePurchasesProductDto {
   @ApiProperty({ example: '2024-05-02T23:33:23.971Z' })
   @IsNotEmpty()
   dateOfExpiration: Date;
-
-  @ApiProperty({ example: 1200 })
-  totalAmount: number;
 }
