@@ -27,6 +27,7 @@ import { MongooseConfigService } from './database/mongoose-config.service';
 import { ProductModule } from './products/product.module';
 import { BrandModule } from './brands/brand.module';
 import { FavProductModule } from './fav-products/fav-product.module';
+import { PurchasesProductModule } from './purchases/purchases-product.module';
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { FavProductModule } from './fav-products/fav-product.module';
     ProductModule,
     BrandModule,
     FavProductModule,
+    PurchasesProductModule,
   ],
 })
 export class AppModule {}
