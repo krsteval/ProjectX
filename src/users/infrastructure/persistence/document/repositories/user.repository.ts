@@ -10,12 +10,17 @@ import { Model } from 'mongoose';
 import { UserMapper } from '../mappers/user.mapper';
 import { EntityCondition } from '../../../../../utils/types/entity-condition.type';
 import { IPaginationOptions } from '../../../../../utils/types/pagination-options';
+import { MarketingUser } from '../../../../domain/marketing-user';
+import { MarketingUserSchemaClass } from '../entities/marketing.user.schema';
+import { MarketingUserMapper } from '../mappers/marketing.user.mapper';
 
 @Injectable()
 export class UsersDocumentRepository implements UserRepository {
   constructor(
     @InjectModel(UserSchemaClass.name)
     private readonly usersModel: Model<UserSchemaClass>,
+    @InjectModel(MarketingUserSchemaClass.name)
+    private readonly marketingModel: Model<MarketingUserSchemaClass>,
   ) {}
 
   async create(data: User): Promise<User> {
@@ -25,6 +30,20 @@ export class UsersDocumentRepository implements UserRepository {
     return UserMapper.toDomain(userObject);
   }
 
+  async createMarketing(data: MarketingUser): Promise<MarketingUser> {
+    const persistenceModel = MarketingUserMapper.toPersistence(data);
+    const createdUser = new this.marketingModel(persistenceModel);
+    const userObject = await createdUser.save();
+    return MarketingUserMapper.toDomain(userObject);
+  }
+
+  async findMarketingUsers(): Promise<MarketingUser[]> {
+    const userObjects = await this.marketingModel.find({}).sort({});
+
+    return userObjects.map((userObject) =>
+      MarketingUserMapper.toDomain(userObject),
+    );
+  }
   async findManyWithPagination({
     filterOptions,
     sortOptions,
