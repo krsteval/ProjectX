@@ -9,7 +9,6 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
-import { CreateMarketingUserDto } from './dto/create-marketing-user.dto';
 import { MarketingUser } from './domain/marketing-user';
 
 @ApiBearerAuth()
@@ -23,9 +22,7 @@ export class MarketingUsersController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  createMarketingUser(
-    @Body() createProfileDto: CreateMarketingUserDto,
-  ): Promise<MarketingUser> {
+  createMarketingUser(@Body() createProfileDto: any): Promise<MarketingUser> {
     return this.usersService.createMarketingUser(createProfileDto);
   }
 
