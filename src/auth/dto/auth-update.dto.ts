@@ -34,10 +34,13 @@ export class AuthUpdateDto {
   @ApiProperty({ example: 'Address Line 2' })
   address2?: string | null;
 
+  @ApiPropertyOptional({ example: 'London' })
   city?: string | null;
 
+  @ApiPropertyOptional({ example: 'UK' })
   state?: string | null;
 
+  @ApiPropertyOptional({ example: '123' })
   postalCode?: string | null;
 
   @ApiProperty({ example: '+389211111' })
