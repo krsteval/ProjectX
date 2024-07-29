@@ -27,6 +27,14 @@ export class UserMapper {
     user.updatedAt = raw.updatedAt;
     user.deletedAt = raw.deletedAt;
     user.favProducts = raw.favProducts;
+
+    user.address = raw.address;
+    user.address2 = raw.address2;
+    user.phone = raw.phone;
+    user.city = raw.city;
+    user.state = raw.state;
+    user.postalCode = raw.postalCode;
+
     return user;
   }
 
@@ -71,6 +79,14 @@ export class UserMapper {
     userEntity.updatedAt = user.updatedAt;
     userEntity.deletedAt = user.deletedAt;
     userEntity.favProducts = user.favProducts;
+
+    userEntity.address = user.address;
+    userEntity.address2 = user.address2;
+    userEntity.phone = user.phone;
+    userEntity.city = user.city;
+    userEntity.state = user.state;
+    userEntity.postalCode = user.postalCode;
+
     return userEntity;
   }
 }

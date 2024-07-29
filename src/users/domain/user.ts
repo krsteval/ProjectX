@@ -33,4 +33,11 @@ export class User {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
+
+  address?: string | null;
+  address2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  phone?: string | null;
 }

@@ -75,6 +75,36 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   status?: Status;
 
+  @Prop({
+    type: String,
+  })
+  address?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  address2?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  city?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  state?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  postalCode?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  phone?: string | null;
+
   @Prop({ default: now })
   createdAt: Date;
 

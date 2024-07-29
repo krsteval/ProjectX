@@ -1,4 +1,4 @@
-import { PartialType, ApiPropertyOptional } from '@nestjs/swagger';
+import { PartialType, ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto';
 import { Transform, Type } from 'class-transformer';
 import { IsEmail, IsOptional, MinLength } from 'class-validator';
@@ -50,6 +50,21 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsOptional()
   @Type(() => CreateProductDto)
   favProducts?: CreateProductDto[];
+
+  @ApiProperty({ example: 'Address Line 1' })
+  address?: string | null;
+
+  @ApiProperty({ example: 'Address Line 2' })
+  address2?: string | null;
+
+  city?: string | null;
+
+  state?: string | null;
+
+  postalCode?: string | null;
+
+  @ApiProperty({ example: '+389211111' })
+  phone?: string | null;
 
   hash?: string | null;
 }

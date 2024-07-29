@@ -13,7 +13,6 @@ import {
   SerializeOptions,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../roles/roles.decorator';
 import { RoleEnum } from '../roles/roles.enum';
@@ -100,7 +99,7 @@ export class UsersController {
   })
   update(
     @Param('id') id: User['id'],
-    @Body() updateProfileDto: UpdateUserDto,
+    @Body() updateProfileDto: any,
   ): Promise<User | null> {
     return this.usersService.update(id, updateProfileDto);
   }
