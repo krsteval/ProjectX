@@ -28,12 +28,12 @@ export class UserMapper {
     user.deletedAt = raw.deletedAt;
     user.favProducts = raw.favProducts;
 
-    user.address = raw.address;
-    user.address2 = raw.address2;
-    user.phone = raw.phone;
-    user.city = raw.city;
-    user.state = raw.state;
-    user.postalCode = raw.postalCode;
+    user.address = raw.address ? raw.address : '';
+    user.address2 = raw.address2 ? raw.address2 : '';
+    user.phone = raw.phone ? raw.phone : '';
+    user.city = raw.city ? raw.city : '';
+    user.state = raw.state ? raw.state : '';
+    user.postalCode = raw.postalCode ? raw.postalCode : '';
 
     return user;
   }
