@@ -405,6 +405,9 @@ export class AuthService {
       }
     }
 
+    if (userDto.dateOfBirthday) {
+      userDto.dateOfBirthday = new Date(userDto.dateOfBirthday);
+    }
     await this.usersService.update(userJwtPayload.id, userDto);
 
     return this.usersService.findOne({

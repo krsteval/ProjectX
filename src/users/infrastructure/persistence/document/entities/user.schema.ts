@@ -105,8 +105,17 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   phone?: string | null;
 
-  @Prop({ default: now })
   createdAt: Date;
+
+  @Prop({
+    type: String,
+  })
+  country?: string | null;
+
+  @Prop({
+    type: Date,
+  })
+  dateOfBirthday: Date | null;
 
   @Prop({ default: now })
   updatedAt: Date;

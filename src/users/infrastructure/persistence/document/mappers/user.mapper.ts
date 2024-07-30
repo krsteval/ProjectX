@@ -34,6 +34,8 @@ export class UserMapper {
     user.city = raw.city ? raw.city : '';
     user.state = raw.state ? raw.state : '';
     user.postalCode = raw.postalCode ? raw.postalCode : '';
+    user.country = raw.country ? raw.country : '';
+    user.dateOfBirthday = raw.dateOfBirthday ? raw.dateOfBirthday : null;
 
     return user;
   }
@@ -86,6 +88,10 @@ export class UserMapper {
     userEntity.city = user.city;
     userEntity.state = user.state;
     userEntity.postalCode = user.postalCode;
+    userEntity.country = user.country ? user.country : '';
+    userEntity.dateOfBirthday = user.dateOfBirthday
+      ? user.dateOfBirthday
+      : null;
 
     return userEntity;
   }

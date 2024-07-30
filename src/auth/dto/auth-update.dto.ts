@@ -45,4 +45,9 @@ export class AuthUpdateDto {
 
   @ApiProperty({ example: '+389211111' })
   phone?: string | null;
+
+  @ApiProperty({ example: 'Macedonia' })
+  country?: string | null;
+
+  dateOfBirthday?: Date | null;
 }

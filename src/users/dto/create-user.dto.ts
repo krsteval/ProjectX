@@ -49,6 +49,9 @@ export class CreateUserDto {
   @ApiProperty({ example: 'Address Line 2' })
   address2?: string | null;
 
+  @ApiProperty({ example: 'Macedonia' })
+  country?: string | null;
+
   city?: string | null;
 
   state?: string | null;
@@ -57,6 +60,8 @@ export class CreateUserDto {
 
   @ApiProperty({ example: '+389211111' })
   phone?: string | null;
+
+  dateOfBirthday?: Date | null;
 
   hash?: string | null;
 }

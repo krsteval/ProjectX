@@ -40,4 +40,7 @@ export class User {
   state?: string | null;
   postalCode?: string | null;
   phone?: string | null;
+
+  country?: string | null;
+  dateOfBirthday?: Date | null;
 }

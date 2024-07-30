@@ -66,5 +66,10 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiProperty({ example: '+389211111' })
   phone?: string | null;
 
+  @ApiProperty({ example: 'Macedonia' })
+  country?: string | null;
+
+  dateOfBirthday?: Date | null;
+
   hash?: string | null;
 }
