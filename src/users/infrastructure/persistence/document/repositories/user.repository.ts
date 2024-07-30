@@ -83,7 +83,6 @@ export class UsersDocumentRepository implements UserRepository {
       const userObject = await this.usersModel.findById(fields.id);
       return userObject ? UserMapper.toDomain(userObject) : null;
     }
-
     const userObject = await this.usersModel.findOne(fields);
     return userObject ? UserMapper.toDomain(userObject) : null;
   }
