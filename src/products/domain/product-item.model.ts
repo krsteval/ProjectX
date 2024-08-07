@@ -28,7 +28,6 @@ export class ProductItem {
   isForMembers: boolean;
   outOfStock: boolean;
   dateOfExpiration: Date;
-  type: string;
   properties: ProductItemProperties;
   similarItems: ProductItem[] | [];
   createdAt: Date;
