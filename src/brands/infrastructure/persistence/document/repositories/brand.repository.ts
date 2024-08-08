@@ -37,4 +37,10 @@ export class BrandDocumentRepository implements BrandRepository {
 
     return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
   }
+
+  async softDelete(id: Brand['id']): Promise<void> {
+    await this.brandModel.deleteOne({
+      _id: id,
+    });
+  }
 }
