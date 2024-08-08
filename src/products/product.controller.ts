@@ -116,6 +116,7 @@ export class ProductController {
     type: String,
     required: true,
   })
+  @ApiBody({ type: CreateProductDto })
   update(
     @Param('id') id: ProductItem['id'],
     @Body() updateProductDto: any,
