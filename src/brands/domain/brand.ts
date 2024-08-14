@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
-import { FileType } from '../../files/domain/file';
+import { FileDto } from '../../files/dto/file.dto';
 
 export class Brand {
   @ApiProperty()
@@ -9,10 +9,21 @@ export class Brand {
 
   @ApiProperty({ example: 'HUGO' })
   name: string;
+
+  @ApiPropertyOptional({
+    type: () => String,
+    example: 'bla bla',
+  })
   description?: string;
-  link?: BrandLink;
-  photo?: FileType | null;
-  metadata?: BrandMetadata;
+
+  @ApiProperty({
+    type: () => FileDto,
+    example: { id: '66356edb3ed145c34053fccb' },
+  })
+  photo?: FileDto | null;
+
+  @ApiPropertyOptional()
+  priority: number;
 }
 
 export class BrandLink {

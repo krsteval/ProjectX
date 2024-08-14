@@ -37,8 +37,8 @@ export class BrandController {
   @ApiBody({ type: Brand })
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() createProfileDto: any): Promise<Brand> {
-    return this.brandService.create(createProfileDto);
+  create(@Body() createBrandDto: any): Promise<Brand> {
+    return this.brandService.create(createBrandDto);
   }
 
   // @ApiBearerAuth()

@@ -3,9 +3,11 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   SerializeOptions,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { HomeService } from './home.service';
 import { ProductService } from '../products/product.service';
@@ -34,8 +36,14 @@ export class HomeController {
     type: HomeResponse,
     status: HttpStatus.OK,
   })
+  @Patch(':gender')
+  @ApiParam({
+    name: 'gender',
+    type: String,
+    required: true,
+  })
   @HttpCode(HttpStatus.OK)
-  async topRecentItems() {
+  async topRecentItems(@Param('gender') gender: string) {
     const sort: any = [
       {
         order: 'desc',
@@ -45,7 +53,7 @@ export class HomeController {
     const page = 1;
     const limit = 5;
     const products = await this.productService.findAll({
-      gender: undefined,
+      gender: gender,
       filterOptions: undefined,
       sortOptions: sort,
       paginationOptions: {

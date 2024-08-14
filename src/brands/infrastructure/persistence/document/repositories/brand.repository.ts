@@ -17,8 +17,9 @@ export class BrandDocumentRepository implements BrandRepository {
   ) {}
 
   async create(data: Omit<Brand, 'id'>): Promise<Brand> {
-    const createdFile = new this.brandModel(data);
-    const fileObject = await createdFile.save();
+    const persistenceModel = BrandMapper.toPersistence(data);
+    const createdBrand = new this.brandModel(persistenceModel);
+    const fileObject = await createdBrand.save();
     return BrandMapper.toDomain(fileObject);
   }
 
