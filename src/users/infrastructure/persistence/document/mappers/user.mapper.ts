@@ -21,6 +21,7 @@ export class UserMapper {
     } else if (raw.photo === null) {
       user.photo = null;
     }
+    user.gender = raw.gender;
     user.role = raw.role;
     user.status = raw.status;
     user.createdAt = raw.createdAt;
@@ -77,6 +78,7 @@ export class UserMapper {
     userEntity.photo = photo;
     userEntity.role = role;
     userEntity.status = status;
+    userEntity.gender = user.gender;
     userEntity.createdAt = user.createdAt;
     userEntity.updatedAt = user.updatedAt;
     userEntity.deletedAt = user.deletedAt;

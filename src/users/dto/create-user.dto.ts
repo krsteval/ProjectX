@@ -52,6 +52,7 @@ export class CreateUserDto {
   @ApiProperty({ example: 'Macedonia' })
   country?: string | null;
 
+  gender?: string | null;
   city?: string | null;
 
   state?: string | null;

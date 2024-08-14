@@ -8,7 +8,7 @@ import {
   ProductItemPriceInfo,
   ProductItemProperties,
 } from '../domain/product-item.model';
-import { Brand } from '../domain/brand.model';
+import { Brand } from '../../brands/domain/brand';
 
 export class CreateProductDto {
   @ApiProperty({ example: 'test' })

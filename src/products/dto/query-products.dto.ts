@@ -6,8 +6,8 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Transform, Type, plainToInstance } from 'class-transformer';
-import { Brand } from '../domain/brand.model';
 import { ProductItem } from '../domain/product-item.model';
+import { Brand } from '../../brands/domain/brand';
 
 export class FilterProductsDto {
   @ApiPropertyOptional({ type: Brand })

@@ -105,6 +105,11 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   phone?: string | null;
 
+  @Prop({
+    type: String,
+  })
+  gender?: string | null;
+
   createdAt: Date;
 
   @Prop({

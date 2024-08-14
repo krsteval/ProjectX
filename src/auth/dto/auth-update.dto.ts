@@ -50,4 +50,8 @@ export class AuthUpdateDto {
   country?: string | null;
 
   dateOfBirthday?: Date | null;
+
+  @ApiProperty({ example: 'Male/Female/Unisex' })
+  @IsNotEmpty()
+  gender: string;
 }

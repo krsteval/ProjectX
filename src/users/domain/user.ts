@@ -33,7 +33,7 @@ export class User {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
-
+  gender?: string | null;
   address?: string | null;
   address2?: string | null;
   city?: string | null;

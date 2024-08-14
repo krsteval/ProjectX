@@ -1,7 +1,7 @@
-import { Brand } from './brand.model';
 import { FileType } from '../../files/domain/file';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNumber } from 'class-validator';
+import { Brand } from '../../brands/domain/brand';
 
 export class ProductItem {
   id: number | string;
@@ -53,6 +53,7 @@ export class ProductItemPriceInfo {
 export class ProductItemAvailableSizes {
   scaleId: number;
   size: string;
+  priceInfo?: ProductItemPriceInfo | null;
 }
 
 export class ProductItemProperties {

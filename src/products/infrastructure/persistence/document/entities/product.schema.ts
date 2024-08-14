@@ -7,12 +7,12 @@ import { HydratedDocument, now } from 'mongoose';
 import { Type } from 'class-transformer';
 import { FileSchemaClass } from '../../../../../files/infrastructure/persistence/document/entities/file.schema';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
-import { Brand } from '../../../../domain/brand.model';
 import {
   ProductItem,
   ProductItemAvailableSizes,
   ProductItemPriceInfo,
 } from '../../../../domain/product-item.model';
+import { Brand } from '../../../../../brands/domain/brand';
 
 export type ProductSchemaDocument = HydratedDocument<ProductSchemaClass>;
 

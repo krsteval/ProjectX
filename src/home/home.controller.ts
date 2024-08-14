@@ -56,6 +56,26 @@ export class HomeController {
 
     const brands = await this.brandService.findAllHome();
 
-    return { products, brands };
+    const lastSizeLeft = await this.productService.findAll({
+      gender: undefined,
+      filterOptions: undefined,
+      sortOptions: sort,
+      paginationOptions: {
+        page,
+        limit,
+      },
+    });
+
+    const arrivingSoon = await this.productService.findAll({
+      gender: undefined,
+      filterOptions: undefined,
+      sortOptions: sort,
+      paginationOptions: {
+        page,
+        limit,
+      },
+    });
+
+    return { products, brands, lastSizeLeft, arrivingSoon };
   }
 }

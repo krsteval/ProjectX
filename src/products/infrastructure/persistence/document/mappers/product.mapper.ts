@@ -2,7 +2,7 @@ import { FileSchemaClass } from '../../../../../files/infrastructure/persistence
 import { FileMapper } from '../../../../../files/infrastructure/persistence/document/mappers/file.mapper';
 import { ProductSchemaClass } from '../entities/product.schema';
 import { ProductItem } from '../../../../domain/product-item.model';
-import { Brand } from '../../../../domain/brand.model';
+import { Brand } from '../../../../../brands/domain/brand';
 
 export class ProductMapper {
   static toDomain(raw: ProductSchemaClass): ProductItem {
