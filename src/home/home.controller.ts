@@ -1,15 +1,61 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  SerializeOptions,
+} from '@nestjs/common';
+import { ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { HomeService } from './home.service';
+import { ProductService } from '../products/product.service';
+import { BrandService } from '../brands/brand.service';
+import { HomeResponse } from './model/home.response.model';
 
 @ApiTags('Home')
 @Controller()
 export class HomeController {
-  constructor(private service: HomeService) {}
+  constructor(
+    private service: HomeService,
+    private readonly productService: ProductService,
+    private readonly brandService: BrandService,
+  ) {}
 
   @Get()
   appInfo() {
     return this.service.appInfo();
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get('/v1/home')
+  @ApiResponse({
+    type: HomeResponse,
+    status: HttpStatus.OK,
+  })
+  @HttpCode(HttpStatus.OK)
+  async topRecentItems() {
+    const sort: any = [
+      {
+        order: 'desc',
+        orderBy: 'id',
+      },
+    ];
+    const page = 1;
+    const limit = 5;
+    const products = await this.productService.findAll({
+      gender: undefined,
+      filterOptions: undefined,
+      sortOptions: sort,
+      paginationOptions: {
+        page,
+        limit,
+      },
+    });
+
+    const brands = await this.brandService.findAllHome();
+
+    return { products, brands };
   }
 }

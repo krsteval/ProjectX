@@ -19,6 +19,9 @@ export class BrandService {
   findAll(): Promise<NullableType<Brand[]>> {
     return this.brandRepository.findAll();
   }
+  findAllHome(): Promise<NullableType<Brand[]>> {
+    return this.brandRepository.findAllHome();
+  }
 
   async softDelete(id: Brand['id']): Promise<void> {
     await this.brandRepository.softDelete(id);
