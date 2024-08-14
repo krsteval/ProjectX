@@ -4,7 +4,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  Patch,
   SerializeOptions,
 } from '@nestjs/common';
 import { ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -31,12 +30,11 @@ export class HomeController {
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
-  @Get('/v1/home')
+  @Get('/v1/home/:gender')
   @ApiResponse({
     type: HomeResponse,
     status: HttpStatus.OK,
   })
-  @Patch(':gender')
   @ApiParam({
     name: 'gender',
     type: String,
