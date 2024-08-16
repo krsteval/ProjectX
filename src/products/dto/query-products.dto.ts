@@ -19,7 +19,16 @@ export class FilterProductsDto {
   @ApiProperty()
   @Type(() => String)
   @IsString()
-  color: string;
+  color?: string | null;
+
+  @ApiProperty()
+  @Type(() => Date)
+  createdAt?: Date | null;
+
+  @ApiProperty()
+  @Type(() => Boolean)
+  @IsString()
+  availableSizes?: boolean;
 }
 
 export class SortProductDto {

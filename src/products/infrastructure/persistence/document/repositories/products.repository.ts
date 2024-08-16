@@ -45,6 +45,20 @@ export class ProductsDocumentRepository implements ProductRepository {
         $in: filterOptions.brands.map((brand) => brand.id),
       };
     }
+    if (filterOptions?.createdAt) {
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
+      where['createdAt'] = { $gte: filterOptions.createdAt };
+    }
+    if (filterOptions?.availableSizes) {
+      where['availableSizes'] = {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        $exists: true,
+        $ne: [],
+        $not: { $size: 4 },
+      };
+    }
     if (filterOptions?.color && filterOptions?.color?.length) {
       // where['baseColour'] = {
       //   $regex: filterOptions.color,

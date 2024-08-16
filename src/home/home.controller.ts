@@ -39,6 +39,7 @@ export class HomeController {
     name: 'gender',
     type: String,
     required: true,
+    example: 'male/woman/unisex',
   })
   @HttpCode(HttpStatus.OK)
   async topRecentItems(@Param('gender') gender: string) {
@@ -63,8 +64,10 @@ export class HomeController {
     const brands = await this.brandService.findAllHome();
 
     const lastSizeLeft = await this.productService.findAll({
-      gender: undefined,
-      filterOptions: undefined,
+      gender: gender,
+      filterOptions: {
+        availableSizes: true,
+      },
       sortOptions: sort,
       paginationOptions: {
         page,
@@ -73,8 +76,10 @@ export class HomeController {
     });
 
     const arrivingSoon = await this.productService.findAll({
-      gender: undefined,
-      filterOptions: undefined,
+      gender: gender,
+      filterOptions: {
+        createdAt: new Date(),
+      },
       sortOptions: sort,
       paginationOptions: {
         page,
