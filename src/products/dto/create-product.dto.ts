@@ -71,6 +71,8 @@ export class CreateProductDto {
       formattedInitialPrice: '695 €',
       finalPrice: 695,
       initialPrice: 695,
+      percentageDiscount: 10,
+      percentageDiscountFormated: '10 %',
       currencyCode: 'EUR',
       isOnSale: false,
       discountLabel: null,

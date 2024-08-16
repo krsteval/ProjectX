@@ -12,6 +12,7 @@ import { HomeService } from './home.service';
 import { ProductService } from '../products/product.service';
 import { BrandService } from '../brands/brand.service';
 import { HomeResponse } from './model/home.response.model';
+import { ProductItem } from '../products/domain/product-item.model';
 
 @ApiTags('Home')
 @Controller()
@@ -39,7 +40,7 @@ export class HomeController {
     name: 'gender',
     type: String,
     required: true,
-    example: 'male/woman/unisex',
+    example: 'male/female/unisex',
   })
   @HttpCode(HttpStatus.OK)
   async topRecentItems(@Param('gender') gender: string) {
@@ -63,7 +64,8 @@ export class HomeController {
 
     const brands = await this.brandService.findAllHome();
 
-    const lastSizeLeft = await this.productService.findAll({
+    const lastSizeLeft: ProductItem[] = [];
+    const lastSizeLeftTmp = await this.productService.findAll({
       gender: gender,
       filterOptions: {
         availableSizes: true,
@@ -74,6 +76,11 @@ export class HomeController {
         limit,
       },
     });
+    for (let i = 0; i < lastSizeLeftTmp.length; i++) {
+      if (lastSizeLeftTmp[i].availableSizes.length == 1) {
+        lastSizeLeft.push(lastSizeLeftTmp[i]);
+      }
+    }
 
     const arrivingSoon = await this.productService.findAll({
       gender: gender,

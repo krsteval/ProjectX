@@ -42,6 +42,8 @@ export class ProductItemPriceInfo {
   formattedFinalPrice: string;
   formattedInitialPrice: string;
   finalPrice: number;
+  percentageDiscount: number;
+  percentageDiscountFormated: string;
   initialPrice: number;
   currencyCode: string;
   isOnSale: boolean;
