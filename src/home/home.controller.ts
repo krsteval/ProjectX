@@ -77,7 +77,10 @@ export class HomeController {
       },
     });
     for (let i = 0; i < lastSizeLeftTmp.length; i++) {
-      if (lastSizeLeftTmp[i].availableSizes.length == 1) {
+      if (
+        lastSizeLeftTmp[i].availableSizes &&
+        lastSizeLeftTmp[i].availableSizes.length == 1
+      ) {
         lastSizeLeft.push(lastSizeLeftTmp[i]);
       }
     }
@@ -94,6 +97,12 @@ export class HomeController {
       },
     });
 
-    return { products, brands, lastSizeLeft, arrivingSoon };
+    return {
+      products,
+      brands,
+      lastSizeLeft,
+      arrivingSoon,
+      sellingFast: products[Math.floor(Math.random() * products.length)],
+    };
   }
 }
