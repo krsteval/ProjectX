@@ -28,6 +28,7 @@ import { Session } from '../session/domain/session';
 import { SessionService } from '../session/session.service';
 import { StatusEnum } from '../statuses/statuses.enum';
 import { User } from '../users/domain/user';
+import { ProductItem } from '../products/domain/product-item.model';
 
 @Injectable()
 export class AuthService {
@@ -353,6 +354,98 @@ export class AuthService {
     return this.usersService.findOne({
       id: userJwtPayload.id,
     });
+  }
+
+  async getUserBag(
+    userJwtPayload: JwtPayloadType,
+  ): Promise<NullableType<ProductItem[]>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    const bags: ProductItem[] = [];
+    if (currentUser.productBag) {
+      for (let i = 0; i < currentUser.productBag?.length; i++) {
+        if (currentUser.productBag[i].dateOfExpiration > new Date()) {
+          bags.push(currentUser.productBag[i]);
+        }
+      }
+    }
+    return bags;
+  }
+
+  async addBagItem(
+    userJwtPayload: JwtPayloadType,
+    productItem: ProductItem,
+  ): Promise<NullableType<User>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    if (currentUser.productBag) {
+      currentUser.productBag.push(productItem);
+    }
+    return await this.usersService.update(userJwtPayload.id, currentUser);
+  }
+
+  async updateBagItem(
+    userJwtPayload: JwtPayloadType,
+    productItem: ProductItem,
+  ): Promise<NullableType<User>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    if (currentUser.productBag) {
+      for (let i = 0; i < currentUser.productBag?.length; i++) {
+        if (currentUser.productBag[i].id > productItem.id) {
+          currentUser.productBag[i] = productItem;
+        }
+      }
+    }
+    return await this.usersService.update(userJwtPayload.id, currentUser);
+  }
+  async removeBagItem(
+    userJwtPayload: JwtPayloadType,
+    productItemId: number,
+  ): Promise<NullableType<User>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    if (currentUser.productBag) {
+      for (let i = 0; i < currentUser.productBag?.length; i++) {
+        if (currentUser.productBag[i].id === productItemId) {
+          currentUser.productBag.splice(i, 1);
+          break;
+        }
+      }
+    }
+    return await this.usersService.update(userJwtPayload.id, currentUser);
   }
 
   async update(

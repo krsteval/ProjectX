@@ -23,6 +23,7 @@ export class ProductItem {
   merchandiseLabel: string | null; // NewSeason or null
   isCustomizable: boolean;
   availableSizes: ProductItemAvailableSizes[] | [];
+  selectedSize: ProductItemAvailableSizes | null;
   stockTotal: number;
   url: string | null;
   isForMembers: boolean;
@@ -55,7 +56,7 @@ export class ProductItemPriceInfo {
 export class ProductItemAvailableSizes {
   scaleId: number;
   size: string;
-  priceInfo?: ProductItemPriceInfo | null;
+  available: number; // if is 0 that's mean all are bought
 }
 
 export class ProductItemProperties {

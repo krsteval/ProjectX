@@ -98,22 +98,27 @@ export class CreateProductDto {
       {
         scaleId: 34061,
         size: 'S',
+        available: 4,
       },
       {
         scaleId: 34061,
         size: 'M',
+        available: 2,
       },
       {
         scaleId: 34061,
         size: 'L',
+        available: 1,
       },
       {
         scaleId: 34061,
         size: 'XL',
+        available: 5,
       },
       {
         scaleId: 34061,
         size: 'XXL',
+        available: 2,
       },
     ],
   })
