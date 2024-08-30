@@ -133,6 +133,12 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => ProductItem)
   favProducts?: ProductItem[] | null | [];
+
+  @Prop({
+    type: [ProductItem],
+  })
+  @Type(() => ProductItem)
+  productBag?: ProductItem[] | null | [];
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

@@ -1,19 +1,25 @@
 import {
+  Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
+  Post,
   Request,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { NullableType } from '../../utils/types/nullable.type';
 import { AuthService } from '../auth.service';
 import { ProductItem } from '../../products/domain/product-item.model';
+import { CreateProductDto } from '../../products/dto/create-product.dto';
 
-@ApiTags('Auth')
+@ApiTags('Profile')
 @Controller({
   path: 'user',
   version: '1',
@@ -25,10 +31,59 @@ export class ProfileController {
   @SerializeOptions({
     groups: ['me'],
   })
-  @Get('me')
+  @Get('bags')
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.OK)
-  public me(@Request() request): Promise<NullableType<ProductItem[]>> {
+  public bags(@Request() request): Promise<NullableType<ProductItem[]>> {
     return this.service.getUserBag(request.user);
+  }
+
+  @ApiBearerAuth()
+  @SerializeOptions({
+    groups: ['me'],
+  })
+  @Post('addBag')
+  @ApiBody({ type: CreateProductDto })
+  @UseGuards(AuthGuard('jwt'))
+  @HttpCode(HttpStatus.OK)
+  public addBag(
+    @Request() request,
+    @Body() product: any,
+  ): Promise<NullableType<ProductItem[]>> {
+    return this.service.addBagItem(request.user, product);
+  }
+
+  @ApiBearerAuth()
+  @SerializeOptions({
+    groups: ['me'],
+  })
+  @Patch('updateBag')
+  @ApiBody({ type: CreateProductDto })
+  @UseGuards(AuthGuard('jwt'))
+  @HttpCode(HttpStatus.OK)
+  public updateBag(
+    @Request() request,
+    @Body() product: any,
+  ): Promise<NullableType<ProductItem[]>> {
+    return this.service.updateBagItem(request.user, product);
+  }
+
+  @ApiBearerAuth()
+  @SerializeOptions({
+    groups: ['me'],
+  })
+  @UseGuards(AuthGuard('jwt'))
+  @Delete('bag/:itemIndex')
+  @ApiParam({
+    name: 'itemIndex',
+    type: Number,
+    required: true,
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  public removeBag(
+    @Request() request,
+    @Param('itemIndex') itemIndex: number,
+  ): Promise<NullableType<ProductItem[]>> {
+    return this.service.removeBagItem(request.user, itemIndex);
   }
 }

@@ -372,7 +372,7 @@ export class AuthService {
     const bags: ProductItem[] = [];
     if (currentUser.productBag) {
       for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (currentUser.productBag[i].dateOfExpiration > new Date()) {
+        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
           bags.push(currentUser.productBag[i]);
         }
       }
@@ -383,7 +383,7 @@ export class AuthService {
   async addBagItem(
     userJwtPayload: JwtPayloadType,
     productItem: ProductItem,
-  ): Promise<NullableType<User>> {
+  ): Promise<NullableType<ProductItem[]>> {
     const currentUser = await this.usersService.findOne({
       id: userJwtPayload.id,
     });
@@ -394,16 +394,20 @@ export class AuthService {
         message: 'User not found. Try with new one!',
       });
     }
-    if (currentUser.productBag) {
-      currentUser.productBag.push(productItem);
+    // initiated empty array
+    if (!currentUser.productBag) {
+      currentUser.productBag = [];
     }
-    return await this.usersService.update(userJwtPayload.id, currentUser);
+    currentUser.productBag.push(productItem);
+
+    const user = await this.usersService.update(userJwtPayload.id, currentUser);
+    return user?.productBag ? user?.productBag : [];
   }
 
   async updateBagItem(
     userJwtPayload: JwtPayloadType,
     productItem: ProductItem,
-  ): Promise<NullableType<User>> {
+  ): Promise<NullableType<ProductItem[]>> {
     const currentUser = await this.usersService.findOne({
       id: userJwtPayload.id,
     });
@@ -416,17 +420,19 @@ export class AuthService {
     }
     if (currentUser.productBag) {
       for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (currentUser.productBag[i].id > productItem.id) {
+        if (currentUser.productBag[i].id == productItem.id) {
           currentUser.productBag[i] = productItem;
         }
       }
     }
-    return await this.usersService.update(userJwtPayload.id, currentUser);
+    const user = await this.usersService.update(userJwtPayload.id, currentUser);
+    return user?.productBag ? user?.productBag : [];
   }
+
   async removeBagItem(
     userJwtPayload: JwtPayloadType,
-    productItemId: number,
-  ): Promise<NullableType<User>> {
+    itemIndex: number,
+  ): Promise<NullableType<ProductItem[]>> {
     const currentUser = await this.usersService.findOne({
       id: userJwtPayload.id,
     });
@@ -438,14 +444,15 @@ export class AuthService {
       });
     }
     if (currentUser.productBag) {
-      for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (currentUser.productBag[i].id === productItemId) {
-          currentUser.productBag.splice(i, 1);
-          break;
-        }
-      }
+      // for (let i = 0; i < currentUser.productBag?.length; i++) {
+      // if (currentUser.productBag[i].id === productItemId) {
+      currentUser.productBag.splice(itemIndex, 1);
+      // break;
+      // }
+      // }
     }
-    return await this.usersService.update(userJwtPayload.id, currentUser);
+    const user = await this.usersService.update(userJwtPayload.id, currentUser);
+    return user?.productBag ? user?.productBag : [];
   }
 
   async update(

@@ -23,7 +23,7 @@ export class ProductItem {
   merchandiseLabel: string | null; // NewSeason or null
   isCustomizable: boolean;
   availableSizes: ProductItemAvailableSizes[] | [];
-  selectedSize: ProductItemAvailableSizes | null;
+  selectedSize?: ProductItemAvailableSizes | null;
   stockTotal: number;
   url: string | null;
   isForMembers: boolean;
