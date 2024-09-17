@@ -51,7 +51,7 @@ export class ProductItemPriceInfo {
 }
 
 /**
- *@description example: { "scaleId": 34061, "size": "S" },
+ *@description example: { "available": 12, "size": "S" },
  */
 export class ProductItemAvailableSizes {
   scaleId: number;
