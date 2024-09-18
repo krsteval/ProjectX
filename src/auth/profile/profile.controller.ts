@@ -17,7 +17,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { NullableType } from '../../utils/types/nullable.type';
 import { AuthService } from '../auth.service';
 import { ProductItem } from '../../products/domain/product-item.model';
-import { CreateProductDto } from '../../products/dto/create-product.dto';
+import { CreateProductBagDto } from '../dto/create-product-bag.dto';
 
 @ApiTags('Profile')
 @Controller({
@@ -43,7 +43,7 @@ export class ProfileController {
     groups: ['me'],
   })
   @Post('addBag')
-  @ApiBody({ type: CreateProductDto })
+  @ApiBody({ type: CreateProductBagDto })
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.OK)
   public addBag(
@@ -58,7 +58,7 @@ export class ProfileController {
     groups: ['me'],
   })
   @Patch('updateBag')
-  @ApiBody({ type: CreateProductDto })
+  @ApiBody({ type: CreateProductBagDto })
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.OK)
   public updateBag(

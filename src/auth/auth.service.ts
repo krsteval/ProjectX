@@ -29,6 +29,8 @@ import { SessionService } from '../session/session.service';
 import { StatusEnum } from '../statuses/statuses.enum';
 import { User } from '../users/domain/user';
 import { ProductItem } from '../products/domain/product-item.model';
+import { CreateProductBagDto } from './dto/create-product-bag.dto';
+import { ProductService } from '../products/product.service';
 
 @Injectable()
 export class AuthService {
@@ -38,6 +40,7 @@ export class AuthService {
     private sessionService: SessionService,
     private mailService: MailService,
     private configService: ConfigService<AllConfigType>,
+    private readonly productService: ProductService,
   ) {}
 
   async validateLogin(loginDto: AuthEmailLoginDto): Promise<LoginResponseType> {
@@ -382,7 +385,7 @@ export class AuthService {
 
   async addBagItem(
     userJwtPayload: JwtPayloadType,
-    productItem: ProductItem,
+    createProductBag: CreateProductBagDto,
   ): Promise<NullableType<ProductItem[]>> {
     const currentUser = await this.usersService.findOne({
       id: userJwtPayload.id,
@@ -394,19 +397,55 @@ export class AuthService {
         message: 'User not found. Try with new one!',
       });
     }
+    const currentProduct = await this.productService.findOne({
+      id: createProductBag.id,
+    });
+
+    // check required params
+    if (
+      !createProductBag ||
+      !createProductBag.id ||
+      !createProductBag.selectedSize ||
+      createProductBag.selectedSize.length === 0 ||
+      createProductBag.selectedSize.length > 1
+    ) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Required params are missing',
+      });
+    }
+    // check if product ID exist
+    if (!currentProduct) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product not found.',
+      });
+    }
+    if (!currentProduct.selectedSize) {
+      currentProduct.selectedSize = [];
+    }
+    currentProduct.selectedSize.push(createProductBag.selectedSize[0]);
     // initiated empty array
     if (!currentUser.productBag) {
       currentUser.productBag = [];
     }
-    currentUser.productBag.push(productItem);
+    currentUser.productBag.push(currentProduct);
 
-    const user = await this.usersService.update(userJwtPayload.id, currentUser);
-    return user?.productBag ? user?.productBag : [];
+    await this.usersService.update(userJwtPayload.id, currentUser);
+    const bags: ProductItem[] = [];
+    if (currentUser.productBag) {
+      for (let i = 0; i < currentUser.productBag?.length; i++) {
+        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
+          bags.push(currentUser.productBag[i]);
+        }
+      }
+    }
+    return bags;
   }
 
   async updateBagItem(
     userJwtPayload: JwtPayloadType,
-    productItem: ProductItem,
+    createProductBag: CreateProductBagDto,
   ): Promise<NullableType<ProductItem[]>> {
     const currentUser = await this.usersService.findOne({
       id: userJwtPayload.id,
@@ -418,15 +457,48 @@ export class AuthService {
         message: 'User not found. Try with new one!',
       });
     }
+
+    const currentProduct = await this.productService.findOne({
+      id: createProductBag.id,
+    });
+
+    // check required params
+    if (
+      !createProductBag ||
+      !createProductBag.id ||
+      !createProductBag.selectedSize ||
+      createProductBag.selectedSize.length === 0 ||
+      createProductBag.selectedSize.length > 1
+    ) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Required params are missing',
+      });
+    }
+    // check if product ID exist
+    if (!currentProduct) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product not found.',
+      });
+    }
     if (currentUser.productBag) {
       for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (currentUser.productBag[i].id == productItem.id) {
-          currentUser.productBag[i] = productItem;
+        if (currentUser.productBag[i].id == currentProduct.id) {
+          currentUser.productBag[i] = currentProduct;
         }
       }
     }
-    const user = await this.usersService.update(userJwtPayload.id, currentUser);
-    return user?.productBag ? user?.productBag : [];
+    await this.usersService.update(userJwtPayload.id, currentUser);
+    const bags: ProductItem[] = [];
+    if (currentUser.productBag) {
+      for (let i = 0; i < currentUser.productBag?.length; i++) {
+        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
+          bags.push(currentUser.productBag[i]);
+        }
+      }
+    }
+    return bags;
   }
 
   async removeBagItem(

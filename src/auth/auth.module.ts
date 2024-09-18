@@ -10,6 +10,7 @@ import { MailModule } from '../mail/mail.module';
 import { SessionModule } from '../session/session.module';
 import { UsersModule } from '../users/users.module';
 import { ProfileController } from './profile/profile.controller';
+import { ProductModule } from '../products/product.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ProfileController } from './profile/profile.controller';
     PassportModule,
     MailModule,
     JwtModule.register({}),
+    ProductModule,
   ],
   controllers: [AuthController, ProfileController],
   providers: [AuthService, JwtStrategy, JwtRefreshStrategy, AnonymousStrategy],
