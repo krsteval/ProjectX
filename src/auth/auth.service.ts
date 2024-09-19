@@ -32,6 +32,8 @@ import { ProductItem } from '../products/domain/product-item.model';
 import { CreateProductBagDto } from './dto/create-product-bag.dto';
 import { ProductService } from '../products/product.service';
 import { Types } from 'mongoose';
+import { FileMapper } from '../files/infrastructure/persistence/document/mappers/file.mapper';
+import { FileSchemaClass } from '../files/infrastructure/persistence/document/entities/file.schema';
 
 @Injectable()
 export class AuthService {
@@ -373,15 +375,9 @@ export class AuthService {
         message: 'User not found. Try with new one!',
       });
     }
-    const bags: ProductItem[] = [];
-    if (currentUser.productBag) {
-      for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
-          bags.push(currentUser.productBag[i]);
-        }
-      }
-    }
-    return bags;
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    return this.userBagsFormated(currentUser.productBag);
   }
 
   async addBagItem(
@@ -445,15 +441,9 @@ export class AuthService {
     currentUser.productBag.push(currentProduct);
 
     await this.usersService.update(userJwtPayload.id, currentUser);
-    const bags: ProductItem[] = [];
-    if (currentUser.productBag) {
-      for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
-          bags.push(currentUser.productBag[i]);
-        }
-      }
-    }
-    return bags;
+
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    return this.userBagsFormated(currentUser.productBag);
   }
 
   async updateBagItem(
@@ -540,15 +530,9 @@ export class AuthService {
       }
     }
     await this.usersService.update(userJwtPayload.id, currentUser);
-    const bags: ProductItem[] = [];
-    if (currentUser.productBag) {
-      for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
-          bags.push(currentUser.productBag[i]);
-        }
-      }
-    }
-    return bags;
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    return this.userBagsFormated(currentUser.productBag);
   }
 
   async removeBagItem(
@@ -578,11 +562,33 @@ export class AuthService {
       );
     }
     await this.usersService.update(userJwtPayload.id, currentUser);
+
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    return this.userBagsFormated(currentUser.productBag);
+  }
+
+  /**
+   *
+   * @param productBag
+   * @description format products to user bag products formated with expiration date
+   */
+  private userBagsFormated(productBag: ProductItem[]): ProductItem[] {
     const bags: ProductItem[] = [];
-    if (currentUser.productBag) {
-      for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (new Date(currentUser.productBag[i].dateOfExpiration) > new Date()) {
-          bags.push(currentUser.productBag[i]);
+    if (productBag) {
+      for (let i = 0; i < productBag?.length; i++) {
+        if (new Date(productBag[i].dateOfExpiration) > new Date()) {
+          const photo = new FileSchemaClass();
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-expect-error
+          photo._id = productBag[i].photo.id;
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-expect-error
+          photo.path = productBag[i].photo.path;
+
+          productBag[i].photo = FileMapper.toDomain(photo);
+
+          bags.push(productBag[i]);
         }
       }
     }
