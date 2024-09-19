@@ -18,7 +18,8 @@ export class ProductItem {
   year: number;
   usage: string | null; // Casual, Sport
   photo?: FileType | null;
-
+  numberLeftToConfirmDeal?: number;
+  bucketItemId?: string;
   priceInfo: ProductItemPriceInfo;
   merchandiseLabel: string | null; // NewSeason or null
   isCustomizable: boolean;
@@ -55,6 +56,7 @@ export class ProductItemPriceInfo {
  */
 export class ProductItemAvailableSizes {
   scaleId?: number;
+  bucketItemId?: string;
   size: string;
   available: number; // if is 0 that's mean all are bought
 }

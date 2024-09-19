@@ -34,6 +34,11 @@ export class PurchasesProductSchemaClass extends EntityDocumentHelper {
   completed: boolean;
 
   @Prop({
+    type: Number,
+  })
+  numberLeftToConfirmDeal: number;
+
+  @Prop({
     type: [PurchasesProducts],
   })
   purchasesProducts: PurchasesProducts[] | null;

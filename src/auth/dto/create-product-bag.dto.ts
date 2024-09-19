@@ -4,11 +4,14 @@ import { IsNotEmpty } from 'class-validator';
 import { ProductItemAvailableSizes } from '../../products/domain/product-item.model';
 
 export class CreateProductBagDto {
-  @ApiProperty({ example: 'test' })
+  @ApiProperty({ example: '66ebe50b9c7f0d26303c194a' })
   @IsNotEmpty()
   id: string;
 
-  @ApiPropertyOptional({
+  @ApiPropertyOptional({ example: '66ebe50b9c7f0d26303c194a' })
+  bucketItemId: string;
+
+  @ApiProperty({
     type: ProductItemAvailableSizes,
     example: [
       {

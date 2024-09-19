@@ -137,6 +137,11 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   @Prop({ default: now })
   dateOfExpiration: Date;
 
+  @Prop({
+    type: Number,
+  })
+  numberLeftToConfirmDeal: number;
+
   @Prop({ default: now })
   createdAt: Date;
 

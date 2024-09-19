@@ -73,17 +73,17 @@ export class ProfileController {
     groups: ['me'],
   })
   @UseGuards(AuthGuard('jwt'))
-  @Delete('bag/:itemIndex')
+  @Delete('bag/:bucketId')
   @ApiParam({
-    name: 'itemIndex',
-    type: Number,
+    name: 'bucketId',
+    type: String,
     required: true,
   })
   @HttpCode(HttpStatus.NO_CONTENT)
   public removeBag(
     @Request() request,
-    @Param('itemIndex') itemIndex: number,
+    @Param('bucketId') bucketId: string,
   ): Promise<NullableType<ProductItem[]>> {
-    return this.service.removeBagItem(request.user, itemIndex);
+    return this.service.removeBagItem(request.user, bucketId);
   }
 }
