@@ -79,7 +79,7 @@ export class ProfileController {
     type: String,
     required: true,
   })
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   public removeBag(
     @Request() request,
     @Param('bucketId') bucketId: string,

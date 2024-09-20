@@ -519,8 +519,12 @@ export class AuthService {
             ) {
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-expect-error
-              currentUser.productBag[i].selectedSize[j] =
-                createProductBag.selectedSize;
+              currentUser.productBag[i].selectedSize[j].size =
+                createProductBag.selectedSize[0].size;
+              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+              // @ts-expect-error
+              currentUser.productBag[i].selectedSize[j].available =
+                createProductBag.selectedSize[0].available;
               break;
             }
           }
