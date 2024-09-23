@@ -15,12 +15,12 @@ import { FavProductSchemaClass } from '../entities/fav-product.schema';
 export class FavProductsDocumentRepository implements FavProductRepository {
   constructor(
     @InjectModel(FavProductSchemaClass.name)
-    private readonly usersModel: Model<FavProductSchemaClass>,
+    private readonly favProductModel: Model<FavProductSchemaClass>,
   ) {}
 
   async create(data: FavProductItem): Promise<FavProductItem> {
     const persistenceModel = FavProductMapper.toPersistence(data);
-    const createdUser = new this.usersModel(persistenceModel);
+    const createdUser = new this.favProductModel(persistenceModel);
     const userObject = await createdUser.save();
     return FavProductMapper.toDomain(userObject);
   }
@@ -42,7 +42,7 @@ export class FavProductsDocumentRepository implements FavProductRepository {
     //   where['baseColour'] = { $regex: filterOptions.color, $options: 'i' };
     // }
 
-    const userObjects = await this.usersModel
+    const userObjects = await this.favProductModel
       .find(where)
       .sort(
         sortOptions?.reduce(
@@ -66,11 +66,11 @@ export class FavProductsDocumentRepository implements FavProductRepository {
     fields: EntityCondition<FavProductItem>,
   ): Promise<NullableType<FavProductItem>> {
     if (fields.id) {
-      const userObject = await this.usersModel.findById(fields.id);
+      const userObject = await this.favProductModel.findById(fields.id);
       return userObject ? FavProductMapper.toDomain(userObject) : null;
     }
 
-    const userObject = await this.usersModel.findOne(fields);
+    const userObject = await this.favProductModel.findOne(fields);
     return userObject ? FavProductMapper.toDomain(userObject) : null;
   }
 
@@ -82,7 +82,7 @@ export class FavProductsDocumentRepository implements FavProductRepository {
     delete clonedPayload.id;
 
     const filter = { _id: id };
-    const userObject = await this.usersModel.findOneAndUpdate(
+    const userObject = await this.favProductModel.findOneAndUpdate(
       filter,
       clonedPayload,
     );
@@ -91,7 +91,7 @@ export class FavProductsDocumentRepository implements FavProductRepository {
   }
 
   async softDelete(id: FavProductItem['id']): Promise<void> {
-    await this.usersModel.deleteOne({
+    await this.favProductModel.deleteOne({
       _id: id,
     });
   }

@@ -1,5 +1,12 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ProductItem } from '../../products/domain/product-item.model';
+import { IsNotEmpty } from 'class-validator';
+
+export class CreateFavProductId {
+  @ApiProperty({ example: '66ebe50b9c7f0d26303c194a' })
+  @IsNotEmpty()
+  id: string;
+}
 
 export class CreateFavProductDto {
   @ApiPropertyOptional({
