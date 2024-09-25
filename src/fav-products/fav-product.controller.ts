@@ -125,7 +125,7 @@ export class FavProductController {
     type: String,
     required: true,
   })
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   remove(
     @Request() request,
     @Param('id') id: string,

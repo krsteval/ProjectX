@@ -116,7 +116,7 @@ export class FavProductService {
     await this.usersService.update(userId, user);
 
     return this.favProductRepository.findOne({
-      id: id,
+      userId,
     });
   }
 }
