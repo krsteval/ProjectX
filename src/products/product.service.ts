@@ -22,7 +22,7 @@ export class ProductService {
     private readonly filesService: FilesService,
   ) {}
 
-  findAll({
+  async findAll({
     gender,
     filterOptions,
     sortOptions,
@@ -33,12 +33,26 @@ export class ProductService {
     sortOptions?: SortProductDto[] | null;
     paginationOptions: IPaginationOptions;
   }): Promise<ProductItem[]> {
-    return this.productRepository.findManyWithPagination({
+    const products = await this.productRepository.findManyWithPagination({
       gender,
       filterOptions,
       sortOptions,
       paginationOptions,
     });
+    const lastSizeLeft: ProductItem[] = [];
+    if (filterOptions?.availableSizes) {
+      for (let i = 0; i < products.length; i++) {
+        if (
+          products[i].availableSizes &&
+          products[i].availableSizes.length == 1
+        ) {
+          lastSizeLeft.push(products[i]);
+        }
+      }
+      return lastSizeLeft;
+    }
+
+    return products;
   }
 
   findOne(
@@ -124,5 +138,13 @@ export class ProductService {
     return this.productRepository.findOne({
       id: id,
     });
+  }
+
+  async findAllProductCategories(): Promise<string[]> {
+    return await this.productRepository.findAllCategories();
+  }
+
+  async findAllProductSubCategories(): Promise<string[]> {
+    return await this.productRepository.findAllSubCategories();
   }
 }

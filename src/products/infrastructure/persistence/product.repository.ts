@@ -35,4 +35,7 @@ export abstract class ProductRepository {
   ): Promise<ProductItem | null>;
 
   abstract softDelete(id: ProductItem['id']): Promise<void>;
+
+  abstract findAllCategories(): Promise<string[]>;
+  abstract findAllSubCategories(): Promise<string[]>;
 }

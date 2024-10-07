@@ -87,7 +87,7 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   @Prop({
     type: Number,
   })
-  year: number;
+  year: number | null;
 
   @Prop({
     type: Boolean,

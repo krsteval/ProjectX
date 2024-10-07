@@ -7,21 +7,21 @@ export class ProductItem {
   id: number | string;
   productDisplayName: string;
   shortDescription: string | null;
-  merchantId: number | null;
+  // merchantId: number | null;
   brand: Brand | null;
   gender: string | null;
   masterCategory: string; // Footwear
   subCategory: string; // Shoes
   articleType: string | null; // Casual Shoes
   baseColour: string;
-  season: string | null; //Summer, Winter, Fall
-  year: number;
-  usage: string | null; // Casual, Sport
+  // season: string | null; //Summer, Winter, Fall
+  // year: number;
+  // usage: string | null; // Casual, Sport
   photo?: FileType | null;
   numberLeftToConfirmDeal?: number;
   bucketItemId?: string;
   priceInfo: ProductItemPriceInfo;
-  merchandiseLabel: string | null; // NewSeason or null
+  // merchandiseLabel: string | null; // NewSeason or null
   isCustomizable: boolean;
   availableSizes: ProductItemAvailableSizes[] | [];
   selectedSize?: ProductItemAvailableSizes[] | null;

@@ -19,18 +19,16 @@ export class CreateProductDto {
   @IsNotEmpty()
   shortDescription: string | null;
 
-  merchantId: number | null;
+  // @ApiProperty({ example: 2024 })
+  // @IsNotEmpty()
+  // @IsNumber()
+  // year: number;
 
-  @ApiProperty({ example: 2024 })
-  @IsNotEmpty()
-  @IsNumber()
-  year: number;
-
-  @ApiProperty({ example: 'Footwear' })
+  @ApiProperty({ example: 'Clothing or Footwear or Accessories' })
   @IsNotEmpty()
   masterCategory: string;
 
-  @ApiProperty({ example: 'Shoes' })
+  @ApiProperty({ example: 'T-shirts' })
   @IsNotEmpty()
   subCategory: string;
 
@@ -38,17 +36,17 @@ export class CreateProductDto {
   @IsNotEmpty()
   articleType: string;
 
-  @ApiProperty({ example: 'Summer' })
-  @IsNotEmpty()
-  season: string;
+  // @ApiProperty({ example: 'Summer' })
+  // @IsNotEmpty()
+  // season: string;
 
   @ApiProperty({ example: 'Male' })
   @IsNotEmpty()
   gender: string | null;
 
-  @ApiProperty({ example: 'Sport' })
-  @IsNotEmpty()
-  usage: string | null;
+  // @ApiProperty({ example: 'Sport' })
+  // @IsNotEmpty()
+  // usage: string | null;
 
   @ApiPropertyOptional({
     type: () => FileDto,
@@ -125,8 +123,8 @@ export class CreateProductDto {
   @Type(() => ProductItemAvailableSizes)
   availableSizes: ProductItemAvailableSizes[];
 
-  @ApiProperty({ example: 'NewSeason' })
-  merchandiseLabel: string | null;
+  // @ApiProperty({ example: 'NewSeason' })
+  // merchandiseLabel: string | null;
 
   isCustomizable: boolean;
 
@@ -152,7 +150,10 @@ export class CreateProductDto {
   @IsString()
   type: string;
 
-  @ApiProperty({ example: 'Blue' })
+  @ApiProperty({
+    example:
+      'Black, White, Red, Green, Orange,Yellow, Brown, Silver, Gold, Blue, Grey, Pink, Purple or Neutral',
+  })
   @IsNotEmpty()
   @IsString()
   baseColour: string;

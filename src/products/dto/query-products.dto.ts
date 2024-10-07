@@ -1,11 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsNumber,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { Transform, Type, plainToInstance } from 'class-transformer';
+import { plainToInstance, Transform, Type } from 'class-transformer';
 import { ProductItem } from '../domain/product-item.model';
 import { Brand } from '../../brands/domain/brand';
 
@@ -22,12 +23,23 @@ export class FilterProductsDto {
   color?: string | null;
 
   @ApiProperty()
+  @Type(() => String)
+  @IsString()
+  category?: string | null;
+
+  @ApiProperty()
+  @IsOptional()
+  @Type(() => String)
+  subCategory?: string | null;
+
+  @ApiProperty()
   @Type(() => Date)
   createdAt?: Date | null;
 
   @ApiProperty()
   @Type(() => Boolean)
-  @IsString()
+  @IsOptional()
+  @IsBoolean()
   availableSizes?: boolean;
 }
 
