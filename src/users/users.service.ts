@@ -16,6 +16,8 @@ import { RoleEnum } from '../roles/roles.enum';
 import { StatusEnum } from '../statuses/statuses.enum';
 import { EntityCondition } from '../utils/types/entity-condition.type';
 import { IPaginationOptions } from '../utils/types/pagination-options';
+import { CreateMarketingUserDto } from './dto/create-marketing-user.dto';
+import { MarketingUser } from './domain/marketing-user';
 
 @Injectable()
 export class UsersService {
@@ -87,6 +89,51 @@ export class UsersService {
     return this.usersRepository.create(clonedPayload);
   }
 
+  // Only for special form in web
+  async createMarketingUser(
+    createProfileDto: CreateMarketingUserDto,
+  ): Promise<MarketingUser> {
+    const clonedPayload = {
+      provider: AuthProvidersEnum.email,
+      ...createProfileDto,
+    };
+
+    if (!clonedPayload.email) {
+      // const userObject = await this.usersRepository.findOne({
+      //   email: clonedPayload.email,
+      // });
+      // if (userObject) {
+      //   throw new UnprocessableEntityException({
+      //     status: HttpStatus.UNPROCESSABLE_ENTITY,
+      //     message: 'Email already exist. Try with new one!',
+      //   });
+      // }
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Email not found. Try with new one!',
+      });
+    }
+
+    if (clonedPayload.photo?.id) {
+      const fileObject = await this.filesService
+        .findOne({
+          id: clonedPayload.photo.id,
+        })
+        .catch((ee) => {
+          console.log(ee);
+        });
+      if (!fileObject) {
+        throw new UnprocessableEntityException({
+          status: HttpStatus.UNPROCESSABLE_ENTITY,
+          message: 'Image does not exist!',
+        });
+      }
+      clonedPayload.photo = fileObject;
+    }
+
+    return this.usersRepository.createMarketing(clonedPayload);
+  }
+
   findManyWithPagination({
     filterOptions,
     sortOptions,
@@ -105,6 +152,10 @@ export class UsersService {
 
   findOne(fields: EntityCondition<User>): Promise<NullableType<User>> {
     return this.usersRepository.findOne(fields);
+  }
+
+  findMarketingUsers(): Promise<MarketingUser[]> {
+    return this.usersRepository.findMarketingUsers();
   }
 
   async update(

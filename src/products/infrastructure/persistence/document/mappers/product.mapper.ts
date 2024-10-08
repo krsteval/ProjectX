@@ -2,7 +2,7 @@ import { FileSchemaClass } from '../../../../../files/infrastructure/persistence
 import { FileMapper } from '../../../../../files/infrastructure/persistence/document/mappers/file.mapper';
 import { ProductSchemaClass } from '../entities/product.schema';
 import { ProductItem } from '../../../../domain/product-item.model';
-import { Brand } from '../../../../domain/brand.model';
+import { Brand } from '../../../../../brands/domain/brand';
 
 export class ProductMapper {
   static toDomain(raw: ProductSchemaClass): ProductItem {
@@ -10,25 +10,30 @@ export class ProductMapper {
     product.id = raw._id.toString();
     product.productDisplayName = raw.productDisplayName;
     product.shortDescription = raw.shortDescription;
-    product.merchantId = raw.merchantId;
+    // product.merchantId = raw.merchantId;
     product.gender = raw.gender;
     product.masterCategory = raw.masterCategory;
     product.subCategory = raw.subCategory;
     product.articleType = raw.articleType;
     product.baseColour = raw.baseColour;
-    product.season = raw.season;
-    product.year = raw.year;
-    product.usage = raw.usage;
+    // product.season = raw.season;
+    // product.year = raw.year;
+    // product.usage = raw.usage;
     product.url = raw.url;
     if (raw.photo) {
       product.photo = FileMapper.toDomain(raw.photo);
     } else if (raw.photo === null) {
       product.photo = null;
     }
+    if (raw.gallery === null) {
+      raw.gallery = [];
+    } else {
+      product.gallery = raw.gallery;
+    }
     product.brand = raw.brand;
 
     product.priceInfo = raw.priceInfo;
-    product.merchandiseLabel = raw.merchandiseLabel;
+    // product.merchandiseLabel = raw.merchandiseLabel;
     product.isCustomizable = raw.isCustomizable;
     product.availableSizes = raw.availableSizes;
     product.stockTotal = raw.stockTotal;
@@ -66,22 +71,23 @@ export class ProductMapper {
     }
     productEntity.productDisplayName = product.productDisplayName;
     productEntity.shortDescription = product.shortDescription;
-    productEntity.merchantId = product.merchantId;
+    // productEntity.merchantId = product.merchantId;
     productEntity.gender = product.gender;
     productEntity.masterCategory = product.masterCategory;
     productEntity.subCategory = product.subCategory;
     productEntity.articleType = product.articleType;
     productEntity.baseColour = product.baseColour;
-    productEntity.season = product.season;
-    productEntity.year = product.year;
-    productEntity.usage = product.usage;
+    // productEntity.season = product.season;
+    // productEntity.year = product.year;
+    // productEntity.usage = product.usage;
     productEntity.url = product.url;
+    productEntity.gallery = product.gallery;
 
     productEntity.brand = product.brand;
     productEntity.photo = photo;
 
     productEntity.priceInfo = product.priceInfo;
-    productEntity.merchandiseLabel = product.merchandiseLabel;
+    // productEntity.merchandiseLabel = product.merchandiseLabel;
     productEntity.isCustomizable = product.isCustomizable;
     productEntity.availableSizes = product.availableSizes;
     productEntity.stockTotal = product.stockTotal;

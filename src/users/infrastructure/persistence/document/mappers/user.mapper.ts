@@ -21,12 +21,24 @@ export class UserMapper {
     } else if (raw.photo === null) {
       user.photo = null;
     }
+    user.gender = raw.gender;
     user.role = raw.role;
     user.status = raw.status;
     user.createdAt = raw.createdAt;
     user.updatedAt = raw.updatedAt;
     user.deletedAt = raw.deletedAt;
     user.favProducts = raw.favProducts;
+    user.productBag = raw.productBag ? raw.productBag : [];
+
+    user.address = raw.address ? raw.address : '';
+    user.address2 = raw.address2 ? raw.address2 : '';
+    user.phone = raw.phone ? raw.phone : '';
+    user.city = raw.city ? raw.city : '';
+    user.state = raw.state ? raw.state : '';
+    user.postalCode = raw.postalCode ? raw.postalCode : '';
+    user.country = raw.country ? raw.country : '';
+    user.dateOfBirthday = raw.dateOfBirthday ? raw.dateOfBirthday : null;
+
     return user;
   }
 
@@ -67,10 +79,24 @@ export class UserMapper {
     userEntity.photo = photo;
     userEntity.role = role;
     userEntity.status = status;
+    userEntity.gender = user.gender;
     userEntity.createdAt = user.createdAt;
     userEntity.updatedAt = user.updatedAt;
     userEntity.deletedAt = user.deletedAt;
     userEntity.favProducts = user.favProducts;
+    userEntity.productBag = user.productBag;
+
+    userEntity.address = user.address;
+    userEntity.address2 = user.address2;
+    userEntity.phone = user.phone;
+    userEntity.city = user.city;
+    userEntity.state = user.state;
+    userEntity.postalCode = user.postalCode;
+    userEntity.country = user.country ? user.country : '';
+    userEntity.dateOfBirthday = user.dateOfBirthday
+      ? user.dateOfBirthday
+      : null;
+
     return userEntity;
   }
 }

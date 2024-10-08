@@ -7,16 +7,23 @@ import { NullableType } from '../utils/types/nullable.type';
 
 @Injectable()
 export class BrandService {
-  constructor(private readonly fileRepository: BrandRepository) {}
+  constructor(private readonly brandRepository: BrandRepository) {}
 
   async create(brand: Brand): Promise<Brand> {
-    return this.fileRepository.create(brand);
+    return this.brandRepository.create(brand);
   }
 
   findOne(fields: EntityCondition<Brand>): Promise<NullableType<Brand>> {
-    return this.fileRepository.findOne(fields);
+    return this.brandRepository.findOne(fields);
   }
   findAll(): Promise<NullableType<Brand[]>> {
-    return this.fileRepository.findAll();
+    return this.brandRepository.findAll();
+  }
+  findAllHome(): Promise<NullableType<Brand[]>> {
+    return this.brandRepository.findAllHome();
+  }
+
+  async softDelete(id: Brand['id']): Promise<void> {
+    await this.brandRepository.softDelete(id);
   }
 }

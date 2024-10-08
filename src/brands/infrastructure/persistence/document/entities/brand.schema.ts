@@ -4,6 +4,8 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 // in your project and return an schema entity directly in response.
 import { HydratedDocument } from 'mongoose';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
+import { FileSchemaClass } from '../../../../../files/infrastructure/persistence/document/entities/file.schema';
+import { Type } from 'class-transformer';
 
 export type BrandSchemaDocument = HydratedDocument<BrandSchemaClass>;
 
@@ -18,6 +20,22 @@ export class BrandSchemaClass extends EntityDocumentHelper {
     type: String,
   })
   name: string;
+
+  @Prop({
+    type: String,
+  })
+  description: string;
+
+  @Prop({
+    type: Number,
+  })
+  priority: number;
+
+  @Prop({
+    type: FileSchemaClass,
+  })
+  @Type(() => FileSchemaClass)
+  photo?: FileSchemaClass | null;
 }
 
 export const BrandSchema = SchemaFactory.createForClass(BrandSchemaClass);

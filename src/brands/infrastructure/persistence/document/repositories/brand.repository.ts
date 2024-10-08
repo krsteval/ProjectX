@@ -17,8 +17,9 @@ export class BrandDocumentRepository implements BrandRepository {
   ) {}
 
   async create(data: Omit<Brand, 'id'>): Promise<Brand> {
-    const createdFile = new this.brandModel(data);
-    const fileObject = await createdFile.save();
+    const persistenceModel = BrandMapper.toPersistence(data);
+    const createdBrand = new this.brandModel(persistenceModel);
+    const fileObject = await createdBrand.save();
     return BrandMapper.toDomain(fileObject);
   }
 
@@ -32,9 +33,23 @@ export class BrandDocumentRepository implements BrandRepository {
     return fileObject ? BrandMapper.toDomain(fileObject) : null;
   }
 
+  async findAllHome(): Promise<NullableType<Brand[]>> {
+    const brandObjects = await this.brandModel
+      .find({})
+      .sort({ priority: -1 })
+      .limit(5);
+    return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
+  }
+
   async findAll(): Promise<NullableType<Brand[]>> {
     const brandObjects = await this.brandModel.find({});
 
     return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
+  }
+
+  async softDelete(id: Brand['id']): Promise<void> {
+    await this.brandModel.deleteOne({
+      _id: id,
+    });
   }
 }

@@ -18,14 +18,52 @@ import { ProductMapper } from '../mappers/product.mapper';
 export class ProductsDocumentRepository implements ProductRepository {
   constructor(
     @InjectModel(ProductSchemaClass.name)
-    private readonly usersModel: Model<ProductSchemaClass>,
+    private readonly productModel: Model<ProductSchemaClass>,
   ) {}
 
   async create(data: ProductItem): Promise<ProductItem> {
     const persistenceModel = ProductMapper.toPersistence(data);
-    const createdUser = new this.usersModel(persistenceModel);
+    const createdUser = new this.productModel(persistenceModel);
     const userObject = await createdUser.save();
     return ProductMapper.toDomain(userObject);
+  }
+
+  async findAllCategories(): Promise<string[]> {
+    const kk: any = await this.productModel.aggregate([
+      {
+        $group: {
+          _id: {
+            masterCategory: '$masterCategory',
+          },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          masterCategory: '$_id.masterCategory',
+        },
+      },
+    ]);
+    return kk.map((x) => x.masterCategory);
+  }
+
+  async findAllSubCategories(): Promise<string[]> {
+    const kk: any = await this.productModel.aggregate([
+      {
+        $group: {
+          _id: {
+            subCategory: '$subCategory',
+          },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          subCategory: '$_id.subCategory',
+        },
+      },
+    ]);
+    return kk.map((x) => x.subCategory);
   }
 
   async findManyWithPagination({
@@ -45,20 +83,50 @@ export class ProductsDocumentRepository implements ProductRepository {
         $in: filterOptions.brands.map((brand) => brand.id),
       };
     }
-    if (filterOptions?.color && filterOptions?.color?.length) {
-      // where['baseColour'] = {
-      //   $regex: filterOptions.color,
-      // };
+    if (filterOptions?.createdAt) {
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error
-      where['baseColour'] = { $regex: filterOptions.color, $options: 'i' };
-      // where['baseColour'] = new RegExp(filterOptions.color, 'i');
+      where['createdAt'] = { $gte: filterOptions.createdAt };
     }
+    // if (filterOptions?.availableSizes) {
+    //   where['availableSizes'] = {
+    //     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    //     // @ts-expect-error
+    //     $exists: true,
+    //     $ne: [],
+    //     $not: { $size: 1 },
+    //   };
+    // }
+    if (filterOptions?.color && filterOptions?.color?.length) {
+      where['baseColour'] = {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        $in: filterOptions.color.split(','),
+      };
+    }
+
+    if (filterOptions?.category && filterOptions?.category?.length) {
+      where['masterCategory'] = {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        $in: filterOptions.category.split(','),
+      };
+    }
+
+    if (filterOptions?.subCategory && filterOptions?.subCategory?.length) {
+      where['subCategory'] = {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        $regex: filterOptions.subCategory,
+        $options: 'i',
+      };
+    }
+
     if (gender) {
       where['gender'] = gender;
     }
 
-    const userObjects = await this.usersModel
+    const userObjects = await this.productModel
       .find(where)
       .sort(
         sortOptions?.reduce(
@@ -80,11 +148,11 @@ export class ProductsDocumentRepository implements ProductRepository {
     fields: EntityCondition<ProductItem>,
   ): Promise<NullableType<ProductItem>> {
     if (fields.id) {
-      const userObject = await this.usersModel.findById(fields.id);
+      const userObject = await this.productModel.findById(fields.id);
       return userObject ? ProductMapper.toDomain(userObject) : null;
     }
 
-    const userObject = await this.usersModel.findOne(fields);
+    const userObject = await this.productModel.findOne(fields);
     return userObject ? ProductMapper.toDomain(userObject) : null;
   }
 
@@ -96,7 +164,7 @@ export class ProductsDocumentRepository implements ProductRepository {
     delete clonedPayload.id;
 
     const filter = { _id: id };
-    const userObject = await this.usersModel.findOneAndUpdate(
+    const userObject = await this.productModel.findOneAndUpdate(
       filter,
       clonedPayload,
     );
@@ -105,7 +173,7 @@ export class ProductsDocumentRepository implements ProductRepository {
   }
 
   async softDelete(id: ProductItem['id']): Promise<void> {
-    await this.usersModel.deleteOne({
+    await this.productModel.deleteOne({
       _id: id,
     });
   }

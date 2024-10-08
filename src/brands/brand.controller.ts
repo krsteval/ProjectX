@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -36,8 +37,8 @@ export class BrandController {
   @ApiBody({ type: Brand })
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() createProfileDto: any): Promise<Brand> {
-    return this.brandService.create(createProfileDto);
+  create(@Body() createBrandDto: any): Promise<Brand> {
+    return this.brandService.create(createBrandDto);
   }
 
   // @ApiBearerAuth()
@@ -97,15 +98,21 @@ export class BrandController {
   // ): Promise<User | null> {
   //   return this.usersService.update(id, updateProfileDto);
   // }
-  //
-  // @Delete(':id')
-  // @ApiParam({
-  //   name: 'id',
-  //   type: String,
-  //   required: true,
-  // })
-  // @HttpCode(HttpStatus.NO_CONTENT)
-  // remove(@Param('id') id: User['id']): Promise<void> {
-  //   return this.usersService.softDelete(id);
-  // }
+
+  @ApiBearerAuth()
+  @Roles(RoleEnum.admin)
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @SerializeOptions({
+    groups: ['admin'],
+  })
+  @Delete(':id')
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: Brand['id']): Promise<void> {
+    return this.brandService.softDelete(id);
+  }
 }

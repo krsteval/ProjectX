@@ -13,9 +13,11 @@ export abstract class FavProductRepository {
   abstract findManyWithPagination({
     sortOptions,
     paginationOptions,
+    userId,
   }: {
     sortOptions?: SortFavProductDto[] | null;
     paginationOptions: IPaginationOptions;
+    userId: string;
   }): Promise<FavProductItem[]>;
 
   abstract findOne(

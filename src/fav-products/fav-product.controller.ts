@@ -1,13 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
-  Patch,
   Post,
   Query,
+  Request,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
@@ -22,7 +23,10 @@ import { InfinityPaginationResultType } from '../utils/types/infinity-pagination
 import { infinityPagination } from '../utils/infinity-pagination';
 import { FavProductService } from './fav-product.service';
 import { QueryProductDto } from './dto/query-fav-products.dto';
-import { CreateFavProductDto } from './dto/create-fav-product.dto';
+import {
+  CreateFavProductDto,
+  CreateFavProductId,
+} from './dto/create-fav-product.dto';
 import { InfinityPaginationProducts } from './dto/products.swagger.response';
 import { NullableType } from '../utils/types/nullable.type';
 import { FavProductItem } from './domain/fav-product-item.model';
@@ -43,19 +47,22 @@ export class FavProductController {
     groups: ['user', 'admin'],
   })
   @Post()
-  @ApiBody({ type: CreateFavProductDto })
+  @ApiBody({ type: CreateFavProductId })
   @ApiResponse({
     status: 201,
     description: 'Return product item.',
     type: CreateFavProductDto,
   })
-  @HttpCode(HttpStatus.CREATED)
-  create(@Body() createProfileDto: any): Promise<FavProductItem> {
-    return this.productService.create(createProfileDto);
+  @HttpCode(HttpStatus.OK)
+  create(
+    @Request() request,
+    @Body() createProfileDto: any,
+  ): Promise<NullableType<FavProductItem>> {
+    return this.productService.create(request.user.id, createProfileDto);
   }
 
-  // @ApiBearerAuth()
-  // @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
@@ -67,6 +74,7 @@ export class FavProductController {
     type: InfinityPaginationProducts,
   })
   async findAll(
+    @Request() request,
     @Query() query: QueryProductDto,
   ): Promise<InfinityPaginationResultType<FavProductItem>> {
     const page = query?.page ?? 1;
@@ -82,11 +90,17 @@ export class FavProductController {
           page,
           limit,
         },
+        userId: request.user.id,
       }),
       { page, limit },
     );
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiParam({
@@ -100,31 +114,22 @@ export class FavProductController {
     return this.productService.findOne({ id });
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
-    groups: ['admin'],
+    groups: ['user', 'admin'],
   })
-  @Patch(':id')
-  @HttpCode(HttpStatus.OK)
+  @Delete(':id')
   @ApiParam({
     name: 'id',
     type: String,
     required: true,
   })
-  update(
-    @Param('id') id: FavProductItem['id'],
-    @Body() updateProductDto: any,
-  ): Promise<FavProductItem | null> {
-    return this.productService.update(id, updateProductDto);
+  @HttpCode(HttpStatus.OK)
+  remove(
+    @Request() request,
+    @Param('id') id: string,
+  ): Promise<NullableType<FavProductItem>> {
+    return this.productService.update(request.user.id, id);
   }
-  //
-  // @Delete(':id')
-  // @ApiParam({
-  //   name: 'id',
-  //   type: String,
-  //   required: true,
-  // })
-  // @HttpCode(HttpStatus.NO_CONTENT)
-  // remove(@Param('id') id: User['id']): Promise<void> {
-  //   return this.usersService.softDelete(id);
-  // }
 }

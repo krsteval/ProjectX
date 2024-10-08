@@ -67,7 +67,7 @@ export class ProductController {
   @HttpCode(HttpStatus.OK)
   @ApiResponse({
     status: 200,
-    description: 'Return list of Product items.',
+    description: 'Return list of Product items paginated.',
     type: InfinityPaginationProducts,
   })
   async findAll(
@@ -93,6 +93,170 @@ export class ProductController {
     );
   }
 
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get('/colors')
+  @HttpCode(HttpStatus.OK)
+  findAllProductColors(): string[] {
+    return [
+      'Black',
+      'White',
+      'Red',
+      'Green',
+      'Orange',
+      'Yellow',
+      'Brown',
+      'Silver',
+      'Gold',
+      'Blue',
+      'Grey',
+      'Pink',
+      'Purple',
+      'Neutral',
+    ];
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get('/sizes')
+  @HttpCode(HttpStatus.OK)
+  findAllProductSizes(): any {
+    return {
+      shoes: {
+        all: [
+          '0',
+          '0.5',
+          '1',
+          '1.5',
+          '2',
+          '2.5',
+          '3',
+          '3.5',
+          '4',
+          '4.5',
+          '5',
+          '5.5',
+          '6',
+          '6.5',
+          '7',
+          '7.5',
+          '8',
+          '8.5',
+          '9',
+          '9.5',
+          '10',
+          '10.5',
+          '11',
+          '11.5',
+          '12',
+          '12.5',
+          '13',
+          '13.5',
+          '14',
+          '14.5',
+          '15',
+          '16',
+          '17',
+          '18',
+        ],
+        menShoeSizes: [
+          '6',
+          '6.5',
+          '7',
+          '7.5',
+          '8',
+          '8.5',
+          '9',
+          '9.5',
+          '10',
+          '10.5',
+          '11',
+          '11.5',
+          '12',
+          '12.5',
+          '13',
+          '13.5',
+          '14',
+          '14.5',
+          '15',
+          '16',
+          '17',
+          '18',
+        ],
+        womenShoeSizes: [
+          '4',
+          '4.5',
+          '5',
+          '5.5',
+          '6',
+          '6.5',
+          '7',
+          '7.5',
+          '8',
+          '8.5',
+          '9',
+          '9.5',
+          '10',
+          '10.5',
+          '11',
+          '11.5',
+          '12',
+          '12.5',
+          '13',
+        ],
+        kidShoeSizes: [
+          '0',
+          '0.5',
+          '1',
+          '1.5',
+          '2',
+          '2.5',
+          '3',
+          '3.5',
+          '4',
+          '4.5',
+          '5',
+          '5.5',
+          '6',
+          '6.5',
+          '7',
+          '7.5',
+          '8',
+          '8.5',
+          '9',
+          '9.5',
+          '10',
+        ],
+      },
+      clothing: ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'],
+    };
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get('/categories')
+  @HttpCode(HttpStatus.OK)
+  async findAllProductCategories(): Promise<string[]> {
+    return await this.productService.findAllProductCategories();
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get('/sub-categories')
+  @ApiResponse({
+    status: 200,
+    description: 'Return list of Product SubCategories.',
+    type: [String],
+  })
+  @HttpCode(HttpStatus.OK)
+  async findAllProductSubCategories(): Promise<string[]> {
+    return await this.productService.findAllProductSubCategories();
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiParam({
@@ -116,6 +280,7 @@ export class ProductController {
     type: String,
     required: true,
   })
+  @ApiBody({ type: CreateProductDto })
   update(
     @Param('id') id: ProductItem['id'],
     @Body() updateProductDto: any,

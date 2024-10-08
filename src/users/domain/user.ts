@@ -25,6 +25,9 @@ export class User {
   @Expose({ groups: ['me', 'admin'] })
   favProducts?: ProductItem[] | null | [];
 
+  @Expose({ groups: ['me', 'admin'] })
+  productBag?: ProductItem[] | null; // filter them by expiration date
+
   firstName: string | null;
   lastName: string | null;
   photo?: FileType | null;
@@ -33,4 +36,14 @@ export class User {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
+  gender?: string | null;
+  address?: string | null;
+  address2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  phone?: string | null;
+
+  country?: string | null;
+  dateOfBirthday?: Date | null;
 }

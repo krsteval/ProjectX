@@ -7,12 +7,13 @@ import { HydratedDocument, now } from 'mongoose';
 import { Type } from 'class-transformer';
 import { FileSchemaClass } from '../../../../../files/infrastructure/persistence/document/entities/file.schema';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
-import { Brand } from '../../../../domain/brand.model';
 import {
   ProductItem,
   ProductItemAvailableSizes,
   ProductItemPriceInfo,
 } from '../../../../domain/product-item.model';
+import { Brand } from '../../../../../brands/domain/brand';
+import { FileType } from '../../../../../files/domain/file';
 
 export type ProductSchemaDocument = HydratedDocument<ProductSchemaClass>;
 
@@ -43,6 +44,12 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => FileSchemaClass)
   photo?: FileSchemaClass | null;
+
+  @Prop({
+    type: [FileType],
+  })
+  @Type(() => FileType)
+  gallery?: [FileType] | [];
 
   @Prop({
     type: String,
@@ -87,7 +94,7 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   @Prop({
     type: Number,
   })
-  year: number;
+  year: number | null;
 
   @Prop({
     type: Boolean,
@@ -136,6 +143,12 @@ export class ProductSchemaClass extends EntityDocumentHelper {
 
   @Prop({ default: now })
   dateOfExpiration: Date;
+
+  @Prop({
+    type: Number,
+  })
+  numberLeftToConfirmDeal: number;
+
   @Prop({ default: now })
   createdAt: Date;
 

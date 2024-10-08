@@ -1,10 +1,38 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString } from 'class-validator';
+import { FileDto } from '../../files/dto/file.dto';
 
 export class Brand {
-  // @ApiProperty({ example: 'cbcfa8b8-3a25-4adb-a9c6-e325f0d0f3ae' })
-  // @Allow()
-  id?: string;
+  @ApiProperty()
+  @IsString()
+  id: string;
 
   @ApiProperty({ example: 'HUGO' })
   name: string;
+
+  @ApiPropertyOptional({
+    type: () => String,
+    example: 'bla bla',
+  })
+  description?: string;
+
+  @ApiProperty({
+    type: () => FileDto,
+    example: { id: '66356edb3ed145c34053fccb' },
+  })
+  photo?: FileDto | null;
+
+  @ApiPropertyOptional()
+  priority: number;
+}
+
+export class BrandLink {
+  path: string;
+  isActive: boolean;
+}
+
+export class BrandMetadata {
+  referenceType: string;
+  referenceId: string;
+  trackingValue: string;
 }

@@ -28,6 +28,10 @@ import { Session } from '../session/domain/session';
 import { SessionService } from '../session/session.service';
 import { StatusEnum } from '../statuses/statuses.enum';
 import { User } from '../users/domain/user';
+import { ProductItem } from '../products/domain/product-item.model';
+import { CreateProductBagDto } from './dto/create-product-bag.dto';
+import { ProductService } from '../products/product.service';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class AuthService {
@@ -37,6 +41,7 @@ export class AuthService {
     private sessionService: SessionService,
     private mailService: MailService,
     private configService: ConfigService<AllConfigType>,
+    private readonly productService: ProductService,
   ) {}
 
   async validateLogin(loginDto: AuthEmailLoginDto): Promise<LoginResponseType> {
@@ -349,10 +354,251 @@ export class AuthService {
     await this.usersService.update(user.id, user);
   }
 
+  /**
+   * @description get current user details after login
+   * @param userJwtPayload token
+   */
   async me(userJwtPayload: JwtPayloadType): Promise<NullableType<User>> {
     return this.usersService.findOne({
       id: userJwtPayload.id,
     });
+  }
+
+  async getUserBag(
+    userJwtPayload: JwtPayloadType,
+  ): Promise<NullableType<ProductItem[]>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    return this.userBagsFormated(currentUser.productBag);
+  }
+
+  async addBagItem(
+    userJwtPayload: JwtPayloadType,
+    createProductBag: CreateProductBagDto,
+  ): Promise<NullableType<ProductItem[]>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    const currentProduct = await this.productService.findOne({
+      id: createProductBag.id,
+    });
+
+    // check if product ID exist
+    if (!currentProduct) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product not found.',
+      });
+    }
+    // check required params
+    if (
+      !createProductBag ||
+      !createProductBag.id ||
+      !createProductBag.selectedSize ||
+      createProductBag.selectedSize.length === 0 ||
+      createProductBag.selectedSize.length > 1
+    ) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Required params are missing',
+      });
+    }
+    // check the expiration date
+    if (new Date(currentProduct.dateOfExpiration) < new Date()) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: `Date of Product expired! (${currentProduct.dateOfExpiration}) Try with new one!`,
+      });
+    }
+
+    // CUSTOM BUCKET ID
+    const customBucketId = new Types.ObjectId().toString();
+    createProductBag.selectedSize[0].bucketItemId = customBucketId;
+    currentProduct.bucketItemId = customBucketId;
+    if (!currentProduct.selectedSize) {
+      currentProduct.selectedSize = [];
+    }
+    currentProduct.selectedSize.push(createProductBag.selectedSize[0]);
+    // initiated empty array
+    if (!currentUser.productBag) {
+      currentUser.productBag = [];
+    }
+    currentUser.productBag.push(currentProduct);
+
+    await this.usersService.update(userJwtPayload.id, currentUser);
+
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    return this.userBagsFormated(currentUser.productBag);
+  }
+
+  async updateBagItem(
+    userJwtPayload: JwtPayloadType,
+    createProductBag: CreateProductBagDto,
+  ): Promise<NullableType<ProductItem[]>> {
+    if (
+      !createProductBag.bucketItemId ||
+      createProductBag.bucketItemId.length < 24
+    ) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product bucketId not exist',
+      });
+    }
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+
+    const currentProduct = await this.productService.findOne({
+      id: createProductBag.id,
+    });
+    // check if product ID exist
+    if (!currentProduct) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product not found.',
+      });
+    }
+
+    // check required params
+    if (
+      !createProductBag ||
+      !createProductBag.id ||
+      !createProductBag.selectedSize ||
+      createProductBag.selectedSize.length === 0 ||
+      createProductBag.selectedSize.length > 1
+    ) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Required params are missing',
+      });
+    }
+    if (currentUser.productBag) {
+      for (let i = 0; i < currentUser.productBag?.length; i++) {
+        if (
+          currentUser.productBag[i].bucketItemId ===
+            createProductBag.bucketItemId &&
+          !(
+            currentUser.productBag[i].selectedSize === null ||
+            currentUser.productBag[i].selectedSize === undefined
+          )
+        ) {
+          for (
+            let j = 0;
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-expect-error
+            j < currentUser.productBag[i].selectedSize?.length;
+            j++
+          ) {
+            if (
+              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+              // @ts-expect-error
+              currentUser.productBag[i].selectedSize[j].bucketItemId ===
+              createProductBag.bucketItemId
+            ) {
+              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+              // @ts-expect-error
+              currentUser.productBag[i].selectedSize[j].size =
+                createProductBag.selectedSize[0].size;
+              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+              // @ts-expect-error
+              currentUser.productBag[i].selectedSize[j].available =
+                createProductBag.selectedSize[0].available;
+              break;
+            }
+          }
+
+          break;
+        }
+      }
+    }
+    await this.usersService.update(userJwtPayload.id, currentUser);
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    return this.userBagsFormated(currentUser.productBag);
+  }
+
+  async removeBagItem(
+    userJwtPayload: JwtPayloadType,
+    bucketId: string,
+  ): Promise<NullableType<ProductItem[]>> {
+    const currentUser = await this.usersService.findOne({
+      id: userJwtPayload.id,
+    });
+    if (!bucketId || bucketId.length < 24) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'Product bucketId not exist',
+      });
+    }
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    // remove item from bucket
+    if (currentUser.productBag) {
+      // easy way to filter items
+      currentUser.productBag = currentUser.productBag.filter(
+        (item) => item?.bucketItemId !== bucketId,
+      );
+    }
+    await this.usersService.update(userJwtPayload.id, currentUser);
+
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    return this.userBagsFormated(currentUser.productBag);
+  }
+
+  /**
+   *
+   * @param productBag
+   * @description format products to user bag products formated with expiration date
+   */
+  private userBagsFormated(productBag: ProductItem[]): ProductItem[] {
+    const bags: ProductItem[] = [];
+    if (productBag) {
+      for (let i = 0; i < productBag?.length; i++) {
+        if (new Date(productBag[i].dateOfExpiration) > new Date()) {
+          // const photo = new FileSchemaClass();
+          // // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // // @ts-expect-error
+          // photo._id = productBag[i].photo.id;
+          // // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // // @ts-expect-error
+          // photo.path = productBag[i].photo.path;
+          //
+          // productBag[i].photo = FileMapper.toDomain(photo);
+
+          bags.push(productBag[i]);
+        }
+      }
+    }
+    return bags;
   }
 
   async update(
@@ -405,6 +651,9 @@ export class AuthService {
       }
     }
 
+    if (userDto.dateOfBirthday) {
+      userDto.dateOfBirthday = new Date(userDto.dateOfBirthday);
+    }
     await this.usersService.update(userJwtPayload.id, userDto);
 
     return this.usersService.findOne({

@@ -43,5 +43,26 @@ export class CreateUserDto {
   @Type(() => StatusDto)
   status?: StatusDto;
 
+  @ApiProperty({ example: 'Address Line 1' })
+  address?: string | null;
+
+  @ApiProperty({ example: 'Address Line 2' })
+  address2?: string | null;
+
+  @ApiProperty({ example: 'Macedonia' })
+  country?: string | null;
+
+  gender?: string | null;
+  city?: string | null;
+
+  state?: string | null;
+
+  postalCode?: string | null;
+
+  @ApiProperty({ example: '+389211111' })
+  phone?: string | null;
+
+  dateOfBirthday?: Date | null;
+
   hash?: string | null;
 }

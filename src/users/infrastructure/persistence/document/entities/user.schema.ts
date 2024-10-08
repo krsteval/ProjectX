@@ -75,8 +75,52 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   status?: Status;
 
-  @Prop({ default: now })
+  @Prop({
+    type: String,
+  })
+  address?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  address2?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  city?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  state?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  postalCode?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  phone?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  gender?: string | null;
+
   createdAt: Date;
+
+  @Prop({
+    type: String,
+  })
+  country?: string | null;
+
+  @Prop({
+    type: Date,
+  })
+  dateOfBirthday: Date | null;
 
   @Prop({ default: now })
   updatedAt: Date;
@@ -89,6 +133,12 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => ProductItem)
   favProducts?: ProductItem[] | null | [];
+
+  @Prop({
+    type: [ProductItem],
+  })
+  @Type(() => ProductItem)
+  productBag?: ProductItem[] | null | [];
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

@@ -8,7 +8,7 @@ import {
   ProductItemPriceInfo,
   ProductItemProperties,
 } from '../domain/product-item.model';
-import { Brand } from '../domain/brand.model';
+import { Brand } from '../../brands/domain/brand';
 
 export class CreateProductDto {
   @ApiProperty({ example: 'test' })
@@ -19,18 +19,16 @@ export class CreateProductDto {
   @IsNotEmpty()
   shortDescription: string | null;
 
-  merchantId: number | null;
+  // @ApiProperty({ example: 2024 })
+  // @IsNotEmpty()
+  // @IsNumber()
+  // year: number;
 
-  @ApiProperty({ example: 2024 })
-  @IsNotEmpty()
-  @IsNumber()
-  year: number;
-
-  @ApiProperty({ example: 'Footwear' })
+  @ApiProperty({ example: 'Clothing or Footwear or Accessories' })
   @IsNotEmpty()
   masterCategory: string;
 
-  @ApiProperty({ example: 'Shoes' })
+  @ApiProperty({ example: 'T-shirts' })
   @IsNotEmpty()
   subCategory: string;
 
@@ -38,17 +36,17 @@ export class CreateProductDto {
   @IsNotEmpty()
   articleType: string;
 
-  @ApiProperty({ example: 'Summer' })
-  @IsNotEmpty()
-  season: string;
+  // @ApiProperty({ example: 'Summer' })
+  // @IsNotEmpty()
+  // season: string;
 
   @ApiProperty({ example: 'Male' })
   @IsNotEmpty()
   gender: string | null;
 
-  @ApiProperty({ example: 'Sport' })
-  @IsNotEmpty()
-  usage: string | null;
+  // @ApiProperty({ example: 'Sport' })
+  // @IsNotEmpty()
+  // usage: string | null;
 
   @ApiPropertyOptional({
     type: () => FileDto,
@@ -71,6 +69,8 @@ export class CreateProductDto {
       formattedInitialPrice: '695 €',
       finalPrice: 695,
       initialPrice: 695,
+      percentageDiscount: 10,
+      percentageDiscountFormated: '10 %',
       currencyCode: 'EUR',
       isOnSale: false,
       discountLabel: null,
@@ -96,30 +96,35 @@ export class CreateProductDto {
       {
         scaleId: 34061,
         size: 'S',
+        available: 4,
       },
       {
         scaleId: 34061,
         size: 'M',
+        available: 2,
       },
       {
         scaleId: 34061,
         size: 'L',
+        available: 1,
       },
       {
         scaleId: 34061,
         size: 'XL',
+        available: 5,
       },
       {
         scaleId: 34061,
         size: 'XXL',
+        available: 2,
       },
     ],
   })
   @Type(() => ProductItemAvailableSizes)
   availableSizes: ProductItemAvailableSizes[];
 
-  @ApiProperty({ example: 'NewSeason' })
-  merchandiseLabel: string | null;
+  // @ApiProperty({ example: 'NewSeason' })
+  // merchandiseLabel: string | null;
 
   isCustomizable: boolean;
 
@@ -145,7 +150,10 @@ export class CreateProductDto {
   @IsString()
   type: string;
 
-  @ApiProperty({ example: 'Blue' })
+  @ApiProperty({
+    example:
+      'Black, White, Red, Green, Orange,Yellow, Brown, Silver, Gold, Blue, Grey, Pink, Purple or Neutral',
+  })
   @IsNotEmpty()
   @IsString()
   baseColour: string;

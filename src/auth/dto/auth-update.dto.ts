@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, MinLength } from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 
@@ -27,4 +27,31 @@ export class AuthUpdateDto {
   @IsOptional()
   @IsNotEmpty({ message: 'Must not be empty' })
   oldPassword?: string;
+
+  @ApiProperty({ example: 'Address Line 1' })
+  address?: string | null;
+
+  @ApiProperty({ example: 'Address Line 2' })
+  address2?: string | null;
+
+  @ApiPropertyOptional({ example: 'London' })
+  city?: string | null;
+
+  @ApiPropertyOptional({ example: 'UK' })
+  state?: string | null;
+
+  @ApiPropertyOptional({ example: '123' })
+  postalCode?: string | null;
+
+  @ApiProperty({ example: '+389211111' })
+  phone?: string | null;
+
+  @ApiProperty({ example: 'Macedonia' })
+  country?: string | null;
+
+  dateOfBirthday?: Date | null;
+
+  @ApiProperty({ example: 'Male/Female/Unisex' })
+  @IsNotEmpty()
+  gender: string;
 }
