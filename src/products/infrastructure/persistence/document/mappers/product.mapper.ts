@@ -25,6 +25,11 @@ export class ProductMapper {
     } else if (raw.photo === null) {
       product.photo = null;
     }
+    if (raw.gallery === null) {
+      raw.gallery = [];
+    } else {
+      product.gallery = raw.gallery;
+    }
     product.brand = raw.brand;
 
     product.priceInfo = raw.priceInfo;
@@ -76,6 +81,7 @@ export class ProductMapper {
     // productEntity.year = product.year;
     // productEntity.usage = product.usage;
     productEntity.url = product.url;
+    productEntity.gallery = product.gallery;
 
     productEntity.brand = product.brand;
     productEntity.photo = photo;

@@ -13,6 +13,7 @@ import {
   ProductItemPriceInfo,
 } from '../../../../domain/product-item.model';
 import { Brand } from '../../../../../brands/domain/brand';
+import { FileType } from '../../../../../files/domain/file';
 
 export type ProductSchemaDocument = HydratedDocument<ProductSchemaClass>;
 
@@ -43,6 +44,12 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => FileSchemaClass)
   photo?: FileSchemaClass | null;
+
+  @Prop({
+    type: [FileType],
+  })
+  @Type(() => FileType)
+  gallery?: [FileType] | [];
 
   @Prop({
     type: String,

@@ -105,10 +105,13 @@ export class FavProductService {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
     currentFavProduct.products = currentFavProduct.products?.filter(
-      (x) => x.id !== id,
+      (x) => x.id.toString() !== id.toString(),
     );
 
-    await this.favProductRepository.update(id, currentFavProduct);
+    await this.favProductRepository.update(
+      currentFavProduct.id,
+      currentFavProduct,
+    );
     const user: any = await this.usersService.findOne({
       id: userId,
     });

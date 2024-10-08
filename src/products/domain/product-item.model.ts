@@ -18,6 +18,7 @@ export class ProductItem {
   // year: number;
   // usage: string | null; // Casual, Sport
   photo?: FileType | null;
+  gallery?: [FileType] | [];
   numberLeftToConfirmDeal?: number;
   bucketItemId?: string;
   priceInfo: ProductItemPriceInfo;
