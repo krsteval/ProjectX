@@ -160,4 +160,9 @@ export class CreateProductDto {
 
   @Type(() => ProductItem)
   similarItems: ProductItem[];
+
+  @ApiPropertyOptional({ example: 'MG434' })
+  @IsString()
+  @IsOptional()
+  itemLocation?: string | null;
 }

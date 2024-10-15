@@ -96,6 +96,7 @@ export class ProductMapper {
     productEntity.dateOfExpiration = product.dateOfExpiration;
 
     productEntity.similarItems = product.similarItems;
+    productEntity.itemLocation = product.itemLocation;
 
     productEntity.createdAt = product.createdAt;
     productEntity.updatedAt = product.updatedAt;

@@ -16,6 +16,13 @@ export class Brand {
   })
   description?: string;
 
+  @ApiPropertyOptional({
+    type: () => String,
+    example: 'All/Male/Female/Unisex',
+    default: 'All',
+  })
+  genderPreference?: string;
+
   @ApiProperty({
     type: () => FileDto,
     example: { id: '66356edb3ed145c34053fccb' },

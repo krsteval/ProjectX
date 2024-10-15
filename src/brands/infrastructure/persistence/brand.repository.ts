@@ -10,6 +10,9 @@ export abstract class BrandRepository {
   ): Promise<NullableType<Brand>>;
 
   abstract findAll(): Promise<NullableType<Brand[]>>;
+  abstract findAllGenderPreference(
+    genderPreference: Brand['genderPreference'],
+  ): Promise<NullableType<Brand[]>>;
   abstract findAllHome(): Promise<NullableType<Brand[]>>;
 
   abstract softDelete(id: Brand['id']): Promise<void>;

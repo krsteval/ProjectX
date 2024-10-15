@@ -15,6 +15,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -79,6 +80,63 @@ export class ProductController {
       limit = 50;
     }
 
+    return infinityPagination(
+      await this.productService.findAll({
+        gender: query?.gender,
+        filterOptions: query?.filters,
+        sortOptions: query?.sort,
+        paginationOptions: {
+          page,
+          limit,
+        },
+      }),
+      { page, limit },
+    );
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Patch()
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        brands: {
+          type: 'string',
+          format: 'binary',
+          example: '66c2f2ab8f4db790d26b916e, 12c2f2ab8f4db790d26b916e',
+        },
+        color: {
+          type: 'string',
+          format: 'binary',
+          example: 'Red, Orange',
+        },
+        category: {
+          type: 'string',
+          format: 'binary',
+          example: 'Footwear',
+        },
+      },
+    },
+  })
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({
+    status: 200,
+    description: 'Return list of Product items paginated.',
+    type: InfinityPaginationProducts,
+  })
+  async findAllFilters(
+    @Query() query: QueryProductDto,
+    @Body() filters: any,
+  ): Promise<InfinityPaginationResultType<ProductItem>> {
+    const page = query?.page ?? 1;
+    let limit = query?.limit ?? 25;
+    if (limit > 50) {
+      limit = 50;
+    }
+    // reassign
+    query.filters = filters;
     return infinityPagination(
       await this.productService.findAll({
         gender: query?.gender,
@@ -237,10 +295,13 @@ export class ProductController {
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
+  @ApiQuery({ name: 'genderPreference', required: false, example: 'Male' })
   @Get('/categories')
   @HttpCode(HttpStatus.OK)
-  async findAllProductCategories(): Promise<string[]> {
-    return await this.productService.findAllProductCategories();
+  async findAllProductCategories(
+    @Query('genderPreference') genderPreference: string,
+  ): Promise<string[]> {
+    return await this.productService.findAllProductCategories(genderPreference);
   }
 
   @SerializeOptions({

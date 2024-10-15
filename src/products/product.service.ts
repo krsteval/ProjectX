@@ -140,8 +140,8 @@ export class ProductService {
     });
   }
 
-  async findAllProductCategories(): Promise<string[]> {
-    return await this.productRepository.findAllCategories();
+  async findAllProductCategories(genderPreference?: string): Promise<string[]> {
+    return await this.productRepository.findAllCategories(genderPreference);
   }
 
   async findAllProductSubCategories(): Promise<string[]> {
