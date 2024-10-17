@@ -96,6 +96,21 @@ export class HomeController {
         limit,
       },
     });
+    const itemsForYou: ProductItem[] = [];
+    const productsForYou = await this.productService.findAll({
+      gender: gender,
+      filterOptions: undefined,
+      sortOptions: sort,
+      paginationOptions: {
+        page,
+        limit: 100,
+      },
+    });
+    for (let i = 0; i < productsForYou.length; i++) {
+      itemsForYou.push(
+        productsForYou[Math.floor(Math.random() * productsForYou.length)],
+      );
+    }
 
     return {
       products,
@@ -103,6 +118,7 @@ export class HomeController {
       lastSizeLeft,
       arrivingSoon,
       sellingFast: products[Math.floor(Math.random() * products.length)],
+      itemsForYou,
     };
   }
 }

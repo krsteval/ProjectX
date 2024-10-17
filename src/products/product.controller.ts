@@ -79,12 +79,44 @@ export class ProductController {
     if (limit > 50) {
       limit = 50;
     }
+    let sort: any = undefined;
+    if (query?.sort && query?.sort.length > 0) {
+      if (query?.sort === 'date') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'createdAt',
+          },
+        ];
+      } else if (query?.sort === 'price_asc') {
+        sort = [
+          {
+            order: 'asc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else if (query?.sort === 'price_desc') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'dateOfExpiration',
+          },
+        ];
+      }
+    }
 
     return infinityPagination(
       await this.productService.findAll({
         gender: query?.gender,
         filterOptions: query?.filters,
-        sortOptions: query?.sort,
+        sortOptions: sort,
         paginationOptions: {
           page,
           limit,
@@ -135,13 +167,45 @@ export class ProductController {
     if (limit > 50) {
       limit = 50;
     }
+    let sort: any = undefined;
+    if (query?.sort && query?.sort.length > 0) {
+      if (query?.sort === 'date') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'createdAt',
+          },
+        ];
+      } else if (query?.sort === 'price_asc') {
+        sort = [
+          {
+            order: 'asc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else if (query?.sort === 'price_desc') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'dateOfExpiration',
+          },
+        ];
+      }
+    }
     // reassign
     query.filters = filters;
     return infinityPagination(
       await this.productService.findAll({
         gender: query?.gender,
         filterOptions: query?.filters,
-        sortOptions: query?.sort,
+        sortOptions: sort,
         paginationOptions: {
           page,
           limit,
