@@ -29,7 +29,7 @@ export class ProductsDocumentRepository implements ProductRepository {
   }
 
   async findAllCategories(genderPreference?: string): Promise<string[]> {
-    let rez: any = [];
+    let rez: any;
     if (
       genderPreference === 'Male' ||
       genderPreference === 'Female' ||
@@ -114,6 +114,14 @@ export class ProductsDocumentRepository implements ProductRepository {
       const brands: any = filterOptions.brands;
       where['brand.id'] = {
         $in: brands.split(','),
+      };
+    }
+    if (filterOptions?.name) {
+      where['productDisplayName'] = {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        $regex: new RegExp(filterOptions.name),
+        $options: 'i',
       };
     }
     if (filterOptions?.createdAt) {

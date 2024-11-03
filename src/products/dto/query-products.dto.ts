@@ -41,6 +41,10 @@ export class FilterProductsDto {
   @IsOptional()
   @IsBoolean()
   availableSizes?: boolean;
+
+  @ApiProperty()
+  @IsOptional()
+  name?: string | null;
 }
 
 export class SortProductDto {

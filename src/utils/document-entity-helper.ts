@@ -16,3 +16,22 @@ export class EntityDocumentHelper {
   )
   public _id: string;
 }
+export const itemCategoriesList = [
+  'Clothing',
+  'Footwear',
+  'Accessories',
+  'T-shirts',
+  'Dress shirts',
+  'Polos',
+  'Jackets',
+  'Hoodies',
+  'Jeans',
+  'Shorts',
+  'Dress Shoes',
+  'Sneakers',
+  'Sandals',
+  'Heels',
+  'Flats',
+  'Hats',
+  'Belts',
+];
