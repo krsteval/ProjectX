@@ -167,7 +167,7 @@ export class HomeController {
         limit,
       },
     });
-    const productBrands = products.map((i) => i.brand?.name);
+    const productBrands = products.map((i) => i.brand);
     const productCategories = products.map((i) => i.masterCategory);
     const brands = await this.brandService.findAllGenderPreferenceByName(
       value,
