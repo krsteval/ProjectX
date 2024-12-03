@@ -31,6 +31,7 @@ import { Roles } from '../roles/roles.decorator';
 import { CreateProductDto } from './dto/create-product.dto';
 import { InfinityPaginationProducts } from './dto/products.swagger.response';
 import { NullableType } from '../utils/types/nullable.type';
+import { CreatePaymentDto } from './dto/create-payment.dto';
 
 @ApiBearerAuth()
 @ApiTags('Products')
@@ -412,6 +413,30 @@ export class ProductController {
   ): Promise<ProductItem | null> {
     return this.productService.update(id, updateProductDto);
   }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Post(':id/payment-sheet')
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+  })
+  @ApiBody({ type: CreatePaymentDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Create payment product.',
+    type: Object,
+  })
+  @HttpCode(HttpStatus.CREATED)
+  createPayment(
+    @Param('id') id: ProductItem['id'],
+    @Body() paymentData: any,
+  ): Promise<any> {
+    return this.productService.createPayment(id, paymentData);
+  }
+
   //
   // @Delete(':id')
   // @ApiParam({

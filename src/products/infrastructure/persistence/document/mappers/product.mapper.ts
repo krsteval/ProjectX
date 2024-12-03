@@ -16,6 +16,7 @@ export class ProductMapper {
     product.subCategory = raw.subCategory;
     product.articleType = raw.articleType;
     product.baseColour = raw.baseColour;
+    product.stripeProductId = raw.stripeProductId;
     // product.season = raw.season;
     // product.year = raw.year;
     // product.usage = raw.usage;
@@ -82,6 +83,7 @@ export class ProductMapper {
     // productEntity.usage = product.usage;
     productEntity.url = product.url;
     productEntity.gallery = product.gallery;
+    productEntity.stripeProductId = product.stripeProductId || null;
 
     productEntity.brand = product.brand;
     productEntity.photo = photo;

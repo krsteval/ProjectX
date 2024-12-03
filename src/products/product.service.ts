@@ -13,6 +13,10 @@ import { FilesService } from '../files/files.service';
 import { BrandRepository } from '../brands/infrastructure/persistence/brand.repository';
 import { NullableType } from '../utils/types/nullable.type';
 import { EntityCondition } from '../utils/types/entity-condition.type';
+import Stripe from 'stripe';
+const stripe = new Stripe(
+  'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
+);
 
 @Injectable()
 export class ProductService {
@@ -146,5 +150,51 @@ export class ProductService {
 
   async findAllProductSubCategories(): Promise<string[]> {
     return await this.productRepository.findAllSubCategories();
+  }
+
+  async createPayment(id, data: any): Promise<any> {
+    // data is not in use for now
+    console.log(data);
+    const dbProduct = await this.productRepository.findOne({ id });
+    if (!dbProduct || !dbProduct.stripeProductId) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'Product Not found',
+      });
+    }
+    const product = await stripe.products.retrieve(dbProduct.stripeProductId);
+    if (!product || !product.default_price) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'Product Not found on stripe',
+      });
+    }
+    const price = await stripe.prices.retrieve(
+      product.default_price.toString(),
+    );
+    // Use an existing Customer ID if this is a returning customer.
+    const customer = await stripe.customers.create();
+    const ephemeralKey = await stripe.ephemeralKeys.create(
+      { customer: customer.id },
+      { apiVersion: '2024-06-20' },
+    );
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: Number(price.unit_amount),
+      currency: price.currency,
+      customer: customer.id,
+      // In the latest version of the API, specifying the `automatic_payment_methods` parameter
+      // is optional because Stripe enables its functionality by default.
+      automatic_payment_methods: {
+        enabled: true,
+      },
+    });
+
+    return {
+      paymentIntent: paymentIntent.client_secret,
+      ephemeralKey: ephemeralKey.secret,
+      customer: customer.id,
+      publishableKey:
+        'pk_test_51Pz922Jvyy6aJECQ0sdsgLdhZiNR6CfraveCP1M9nJcMMYIaStODShh8AG2yH2qMl1qA2qfzAb9asPs3cvoLjn7X00PUA7YYEJ',
+    };
   }
 }

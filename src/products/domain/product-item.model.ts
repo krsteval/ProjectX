@@ -37,6 +37,7 @@ export class ProductItem {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
+  stripeProductId?: string | null;
 }
 
 export class ProductItemPriceInfo {
