@@ -92,6 +92,11 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   season: string | null;
 
   @Prop({
+    type: String,
+  })
+  stripeProductId: string | null;
+
+  @Prop({
     type: Number,
   })
   year: number | null;
@@ -120,6 +125,12 @@ export class ProductSchemaClass extends EntityDocumentHelper {
     type: String,
   })
   url: string | null;
+
+  @Prop({
+    type: String,
+    default: null,
+  })
+  itemLocation?: string | null;
 
   @Prop({
     type: Brand,

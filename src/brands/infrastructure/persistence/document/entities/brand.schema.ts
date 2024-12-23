@@ -36,6 +36,12 @@ export class BrandSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => FileSchemaClass)
   photo?: FileSchemaClass | null;
+
+  @Prop({
+    type: String,
+    default: 'All',
+  })
+  genderPreference: string;
 }
 
 export const BrandSchema = SchemaFactory.createForClass(BrandSchemaClass);

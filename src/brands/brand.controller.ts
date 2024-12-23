@@ -7,10 +7,17 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../roles/roles.guard';
 import { RoleEnum } from '../roles/roles.enum';
@@ -40,16 +47,25 @@ export class BrandController {
   create(@Body() createBrandDto: any): Promise<Brand> {
     return this.brandService.create(createBrandDto);
   }
-
-  // @ApiBearerAuth()
-  // @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
-  @Get()
+  @Get('all')
   @HttpCode(HttpStatus.OK)
   async findAll(): Promise<NullableType<Brand[]>> {
     return await this.brandService.findAll();
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @ApiQuery({ name: 'genderPreference', required: false, example: 'Male' })
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async findAllGenderPreference(
+    @Query('genderPreference') genderPreference: string,
+  ): Promise<NullableType<Brand[]>> {
+    return await this.brandService.findAllGenderPreference(genderPreference);
   }
 
   @ApiBearerAuth()

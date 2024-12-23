@@ -28,6 +28,7 @@ export class ProductItem {
   selectedSize?: ProductItemAvailableSizes[] | null;
   stockTotal: number;
   url: string | null;
+  itemLocation?: string | null;
   isForMembers: boolean;
   outOfStock: boolean;
   dateOfExpiration: Date;
@@ -36,6 +37,7 @@ export class ProductItem {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
+  stripeProductId?: string | null;
 }
 
 export class ProductItemPriceInfo {

@@ -41,6 +41,29 @@ export class BrandDocumentRepository implements BrandRepository {
     return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
   }
 
+  async findAllGenderPreference(
+    genderPreference: Brand['genderPreference'],
+  ): Promise<NullableType<Brand[]>> {
+    const brandObjects = await this.brandModel.find({ genderPreference });
+
+    return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
+  }
+
+  async findAllGenderPreferenceByName(
+    name: Brand['name'],
+    genderPreference: Brand['genderPreference'],
+  ): Promise<NullableType<Brand[]>> {
+    const brandObjects = await this.brandModel.find({
+      genderPreference,
+      name: {
+        $regex: new RegExp(name),
+        $options: 'i',
+      },
+    });
+
+    return brandObjects.map((brandObject) => BrandMapper.toDomain(brandObject));
+  }
+
   async findAll(): Promise<NullableType<Brand[]>> {
     const brandObjects = await this.brandModel.find({});
 

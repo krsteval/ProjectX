@@ -13,6 +13,7 @@ import { ProductService } from '../products/product.service';
 import { BrandService } from '../brands/brand.service';
 import { HomeResponse } from './model/home.response.model';
 import { ProductItem } from '../products/domain/product-item.model';
+import { itemCategoriesList } from '../utils/document-entity-helper';
 
 @ApiTags('Home')
 @Controller()
@@ -40,7 +41,7 @@ export class HomeController {
     name: 'gender',
     type: String,
     required: true,
-    example: 'male/female/unisex',
+    example: 'Male/Female/Unisex',
   })
   @HttpCode(HttpStatus.OK)
   async topRecentItems(@Param('gender') gender: string) {
@@ -96,6 +97,21 @@ export class HomeController {
         limit,
       },
     });
+    const itemsForYou: ProductItem[] = [];
+    const productsForYou = await this.productService.findAll({
+      gender: gender,
+      filterOptions: undefined,
+      sortOptions: sort,
+      paginationOptions: {
+        page,
+        limit: 100,
+      },
+    });
+    for (let i = 0; i < productsForYou.length; i++) {
+      itemsForYou.push(
+        productsForYou[Math.floor(Math.random() * productsForYou.length)],
+      );
+    }
 
     return {
       products,
@@ -103,6 +119,75 @@ export class HomeController {
       lastSizeLeft,
       arrivingSoon,
       sellingFast: products[Math.floor(Math.random() * products.length)],
+      itemsForYou,
+    };
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Get('/v1/home/:gender/search/:value')
+  @ApiResponse({
+    type: HomeResponse,
+    status: HttpStatus.OK,
+  })
+  @ApiParam({
+    name: 'gender',
+    type: String,
+    required: true,
+    example: 'Male/Female/Unisex',
+  })
+  @ApiParam({
+    name: 'value',
+    type: String,
+    required: true,
+    example: 'Something',
+  })
+  @HttpCode(HttpStatus.OK)
+  async homeSearch(
+    @Param('gender') gender: string,
+    @Param('value') value: string,
+  ) {
+    const sort: any = [
+      {
+        order: 'desc',
+        orderBy: 'id',
+      },
+    ];
+    const page = 1;
+    const limit = 150;
+    const products = await this.productService.findAll({
+      gender: gender,
+      filterOptions: {
+        name: value,
+      },
+      sortOptions: sort,
+      paginationOptions: {
+        page,
+        limit,
+      },
+    });
+    const productBrands = [...new Set(products.map((i) => i.brand))];
+    const productCategories = [
+      ...new Set(products.map((i) => i.masterCategory)),
+    ];
+    const brands = await this.brandService.findAllGenderPreferenceByName(
+      value,
+      gender,
+    );
+
+    const filterCaseInsensitive = (arr, query) => {
+      return arr.filter(
+        (item) => item.toLowerCase().indexOf(query.toLowerCase()) !== -1,
+      );
+    };
+    const categories = filterCaseInsensitive(itemCategoriesList, value);
+    return {
+      products,
+      brands,
+      productBrands,
+      categories,
+      productCategories,
     };
   }
 }

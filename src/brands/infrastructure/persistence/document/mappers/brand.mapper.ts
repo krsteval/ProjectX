@@ -10,6 +10,7 @@ export class BrandMapper {
     brand.name = raw.name;
     brand.description = raw.description;
     brand.priority = raw.priority;
+    brand.genderPreference = raw.genderPreference;
     if (raw.photo) {
       brand.photo = FileMapper.toDomain(raw.photo);
     } else if (raw.photo === null) {
@@ -33,6 +34,7 @@ export class BrandMapper {
       photo.path = brand.photo.path;
     }
     brandEntity.photo = photo;
+    brandEntity.genderPreference = brand.genderPreference;
     brandEntity.priority = brand.priority;
     return brandEntity;
   }

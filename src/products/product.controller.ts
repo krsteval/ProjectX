@@ -15,6 +15,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -30,6 +31,7 @@ import { Roles } from '../roles/roles.decorator';
 import { CreateProductDto } from './dto/create-product.dto';
 import { InfinityPaginationProducts } from './dto/products.swagger.response';
 import { NullableType } from '../utils/types/nullable.type';
+import { CreatePaymentDto } from './dto/create-payment.dto';
 
 @ApiBearerAuth()
 @ApiTags('Products')
@@ -78,12 +80,133 @@ export class ProductController {
     if (limit > 50) {
       limit = 50;
     }
+    let sort: any = undefined;
+    if (query?.sort && query?.sort.length > 0) {
+      if (query?.sort === 'date') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'createdAt',
+          },
+        ];
+      } else if (query?.sort === 'price_asc') {
+        sort = [
+          {
+            order: 'asc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else if (query?.sort === 'price_desc') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'dateOfExpiration',
+          },
+        ];
+      }
+    }
 
     return infinityPagination(
       await this.productService.findAll({
         gender: query?.gender,
         filterOptions: query?.filters,
-        sortOptions: query?.sort,
+        sortOptions: sort,
+        paginationOptions: {
+          page,
+          limit,
+        },
+      }),
+      { page, limit },
+    );
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Patch()
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        brands: {
+          type: 'string',
+          format: 'binary',
+          example: '66c2f2ab8f4db790d26b916e, 12c2f2ab8f4db790d26b916e',
+        },
+        color: {
+          type: 'string',
+          format: 'binary',
+          example: 'Red, Orange',
+        },
+        category: {
+          type: 'string',
+          format: 'binary',
+          example: 'Footwear',
+        },
+      },
+    },
+  })
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({
+    status: 200,
+    description: 'Return list of Product items paginated.',
+    type: InfinityPaginationProducts,
+  })
+  async findAllFilters(
+    @Query() query: QueryProductDto,
+    @Body() filters: any,
+  ): Promise<InfinityPaginationResultType<ProductItem>> {
+    const page = query?.page ?? 1;
+    let limit = query?.limit ?? 25;
+    if (limit > 50) {
+      limit = 50;
+    }
+    let sort: any = undefined;
+    if (query?.sort && query?.sort.length > 0) {
+      if (query?.sort === 'date') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'createdAt',
+          },
+        ];
+      } else if (query?.sort === 'price_asc') {
+        sort = [
+          {
+            order: 'asc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else if (query?.sort === 'price_desc') {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'priceInfo.finalPrice',
+          },
+        ];
+      } else {
+        sort = [
+          {
+            order: 'desc',
+            orderBy: 'dateOfExpiration',
+          },
+        ];
+      }
+    }
+    // reassign
+    query.filters = filters;
+    return infinityPagination(
+      await this.productService.findAll({
+        gender: query?.gender,
+        filterOptions: query?.filters,
+        sortOptions: sort,
         paginationOptions: {
           page,
           limit,
@@ -237,10 +360,13 @@ export class ProductController {
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
+  @ApiQuery({ name: 'genderPreference', required: false, example: 'Male' })
   @Get('/categories')
   @HttpCode(HttpStatus.OK)
-  async findAllProductCategories(): Promise<string[]> {
-    return await this.productService.findAllProductCategories();
+  async findAllProductCategories(
+    @Query('genderPreference') genderPreference: string,
+  ): Promise<string[]> {
+    return await this.productService.findAllProductCategories(genderPreference);
   }
 
   @SerializeOptions({
@@ -287,6 +413,45 @@ export class ProductController {
   ): Promise<ProductItem | null> {
     return this.productService.update(id, updateProductDto);
   }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Post(':id/payment-sheet')
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+  })
+  @ApiBody({ type: CreatePaymentDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Create payment product.',
+    type: Object,
+  })
+  @HttpCode(HttpStatus.CREATED)
+  createPayment(
+    @Param('id') id: ProductItem['id'],
+    @Body() paymentData: any,
+  ): Promise<any> {
+    return this.productService.createPayment(id, paymentData);
+  }
+
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Post('payment-checkout')
+  @ApiBody({ type: CreatePaymentDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Create payment checkout.',
+    type: Object,
+  })
+  @HttpCode(HttpStatus.OK)
+  createPaymentCheckout(@Body() paymentData: any): Promise<any> {
+    return this.productService.createPaymentCheckout(paymentData);
+  }
+
   //
   // @Delete(':id')
   // @ApiParam({

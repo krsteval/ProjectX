@@ -41,6 +41,10 @@ export class FilterProductsDto {
   @IsOptional()
   @IsBoolean()
   availableSizes?: boolean;
+
+  @ApiProperty()
+  @IsOptional()
+  name?: string | null;
 }
 
 export class SortProductDto {
@@ -84,12 +88,12 @@ export class QueryProductDto {
 
   @ApiPropertyOptional({ type: String })
   @IsOptional()
-  @Transform(({ value }) => {
-    return value
-      ? plainToInstance(SortProductDto, JSON.parse(value))
-      : undefined;
-  })
-  @ValidateNested({ each: true })
-  @Type(() => SortProductDto)
-  sort?: SortProductDto[] | null;
+  // @Transform(({ value }) => {
+  //   return value
+  //     ? plainToInstance(SortProductDto, JSON.parse(value))
+  //     : undefined;
+  // })
+  // @ValidateNested({ each: true })
+  // @Type(() => SortProductDto)
+  sort?: string | null;
 }

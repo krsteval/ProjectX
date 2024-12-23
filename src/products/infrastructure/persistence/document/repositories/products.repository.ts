@@ -28,23 +28,51 @@ export class ProductsDocumentRepository implements ProductRepository {
     return ProductMapper.toDomain(userObject);
   }
 
-  async findAllCategories(): Promise<string[]> {
-    const kk: any = await this.productModel.aggregate([
-      {
-        $group: {
-          _id: {
-            masterCategory: '$masterCategory',
+  async findAllCategories(genderPreference?: string): Promise<string[]> {
+    let rez: any;
+    if (
+      genderPreference === 'Male' ||
+      genderPreference === 'Female' ||
+      genderPreference === 'Unisex'
+    ) {
+      rez = await this.productModel.aggregate([
+        {
+          $match: {
+            gender: genderPreference,
           },
         },
-      },
-      {
-        $project: {
-          _id: 0,
-          masterCategory: '$_id.masterCategory',
+        {
+          $group: {
+            _id: {
+              masterCategory: '$masterCategory',
+            },
+          },
         },
-      },
-    ]);
-    return kk.map((x) => x.masterCategory);
+        {
+          $project: {
+            _id: 0,
+            masterCategory: '$_id.masterCategory',
+          },
+        },
+      ]);
+    } else {
+      rez = await this.productModel.aggregate([
+        {
+          $group: {
+            _id: {
+              masterCategory: '$masterCategory',
+            },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            masterCategory: '$_id.masterCategory',
+          },
+        },
+      ]);
+    }
+    return rez.map((x) => x.masterCategory);
   }
 
   async findAllSubCategories(): Promise<string[]> {
@@ -78,9 +106,22 @@ export class ProductsDocumentRepository implements ProductRepository {
     paginationOptions: IPaginationOptions;
   }): Promise<ProductItem[]> {
     const where: EntityCondition<ProductItem> = {};
-    if (filterOptions?.brands?.length) {
+    if (Array.isArray(filterOptions?.brands) && filterOptions?.brands?.length) {
       where['brand.id'] = {
         $in: filterOptions.brands.map((brand) => brand.id),
+      };
+    } else if (filterOptions?.brands?.length) {
+      const brands: any = filterOptions.brands;
+      where['brand.id'] = {
+        $in: brands.split(','),
+      };
+    }
+    if (filterOptions?.name) {
+      where['productDisplayName'] = {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-expect-error
+        $regex: new RegExp(filterOptions.name),
+        $options: 'i',
       };
     }
     if (filterOptions?.createdAt) {

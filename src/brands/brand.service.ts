@@ -16,9 +16,41 @@ export class BrandService {
   findOne(fields: EntityCondition<Brand>): Promise<NullableType<Brand>> {
     return this.brandRepository.findOne(fields);
   }
+
   findAll(): Promise<NullableType<Brand[]>> {
     return this.brandRepository.findAll();
   }
+
+  findAllGenderPreference(
+    genderPreference?: string,
+  ): Promise<NullableType<Brand[]>> {
+    if (
+      genderPreference === 'Male' ||
+      genderPreference === 'Female' ||
+      genderPreference === 'Unisex'
+    ) {
+      return this.brandRepository.findAllGenderPreference(genderPreference);
+    }
+    return this.brandRepository.findAll();
+  }
+
+  findAllGenderPreferenceByName(
+    name: string,
+    genderPreference?: string,
+  ): Promise<NullableType<Brand[]>> {
+    if (
+      genderPreference === 'Male' ||
+      genderPreference === 'Female' ||
+      genderPreference === 'Unisex'
+    ) {
+      return this.brandRepository.findAllGenderPreferenceByName(
+        name,
+        genderPreference,
+      );
+    }
+    return this.brandRepository.findAll();
+  }
+
   findAllHome(): Promise<NullableType<Brand[]>> {
     return this.brandRepository.findAllHome();
   }
