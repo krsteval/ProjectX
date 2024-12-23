@@ -197,4 +197,34 @@ export class ProductService {
         'pk_test_51Pz922Jvyy6aJECQ0sdsgLdhZiNR6CfraveCP1M9nJcMMYIaStODShh8AG2yH2qMl1qA2qfzAb9asPs3cvoLjn7X00PUA7YYEJ',
     };
   }
+
+  public calculateOrderAmount = (items) => {
+    // Calculate the order total on the server to prevent
+    // people from directly manipulating the amount on the client
+    let total = 0;
+    items.forEach((item) => {
+      total += item.amount;
+    });
+    return total;
+  };
+  async createPaymentCheckout(items: any): Promise<any> {
+    // data is not in use for now
+    console.log(items);
+
+    // Create a PaymentIntent with the order amount and currency
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: this.calculateOrderAmount(items),
+      currency: 'usd',
+      // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+      automatic_payment_methods: {
+        enabled: true,
+      },
+    });
+
+    return {
+      clientSecret: paymentIntent.client_secret,
+      // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
+      dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
+    };
+  }
 }

@@ -437,6 +437,21 @@ export class ProductController {
     return this.productService.createPayment(id, paymentData);
   }
 
+  @SerializeOptions({
+    groups: ['user', 'admin'],
+  })
+  @Post('payment-checkout')
+  @ApiBody({ type: CreatePaymentDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Create payment checkout.',
+    type: Object,
+  })
+  @HttpCode(HttpStatus.OK)
+  createPaymentCheckout(@Body() paymentData: any): Promise<any> {
+    return this.productService.createPaymentCheckout(paymentData);
+  }
+
   //
   // @Delete(':id')
   // @ApiParam({
