@@ -7,9 +7,9 @@ import {
   Param,
   Patch,
   Post,
-  Query,
+  Query, Request,
   SerializeOptions,
-  UseGuards,
+  UseGuards
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -440,6 +440,7 @@ export class ProductController {
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
+  @UseGuards(AuthGuard('jwt'))
   @Post('payment-checkout')
   @ApiBody({ type: CreatePaymentDto })
   @ApiResponse({
@@ -448,8 +449,14 @@ export class ProductController {
     type: Object,
   })
   @HttpCode(HttpStatus.OK)
-  createPaymentCheckout(@Body() paymentData: any): Promise<any> {
-    return this.productService.createPaymentCheckout(paymentData);
+  createPaymentCheckout(
+    @Request() request,
+    @Body() paymentData: any,
+  ): Promise<any> {
+    return this.productService.createPaymentCheckout(
+      request.user.id,
+      paymentData,
+    );
   }
 
   //

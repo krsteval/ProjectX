@@ -14,6 +14,10 @@ import { BrandRepository } from '../brands/infrastructure/persistence/brand.repo
 import { NullableType } from '../utils/types/nullable.type';
 import { EntityCondition } from '../utils/types/entity-condition.type';
 import Stripe from 'stripe';
+import { UsersService } from '../users/users.service';
+import { User } from '../users/domain/user';
+import { countryCodes } from '../utils/county-codes-config';
+
 const stripe = new Stripe(
   'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
 );
@@ -24,6 +28,7 @@ export class ProductService {
     private readonly productRepository: ProductRepository,
     private readonly brandRepository: BrandRepository,
     private readonly filesService: FilesService,
+    private usersService: UsersService,
   ) {}
 
   async findAll({
@@ -205,19 +210,53 @@ export class ProductService {
     items.forEach((item) => {
       total += item.amount;
     });
-    return total;
+    // Stripe requires the amount to be in cents (smallest currency unit)
+    return total * 100;
   };
-  async createPaymentCheckout(items: any): Promise<any> {
+
+  async createPaymentCheckout(id: string, items: any): Promise<any> {
     // data is not in use for now
     console.log(items);
+    const currentUser: NullableType<User> = await this.usersService.findOne({
+      id,
+    });
 
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    const customer: any = await stripe.customers.create({
+      name: currentUser.firstName + ' ' + currentUser.lastName,
+      email: currentUser.email?.toString(),
+      phone: currentUser.phone?.toString(),
+      address: {
+        country: currentUser.country
+          ? this.checkCountry(currentUser.country)
+          : '',
+      },
+    });
+    // // Lookup the payment methods available for the customer
+    // const paymentMethods = await stripe.paymentMethods.list({
+    //   customer: customer.customerId,
+    //   type: 'card',
+    // });
+    // Create a Tax Calculation for the items being sold
+    const taxCalculation = await this.calculateTax(items, 'usd', currentUser);
     // Create a PaymentIntent with the order amount and currency
     const paymentIntent = await stripe.paymentIntents.create({
       amount: this.calculateOrderAmount(items),
       currency: 'usd',
+      setup_future_usage: 'off_session',
+      customer: customer.customerId,
+      // payment_method: paymentMethods.data[0].id,
       // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
       automatic_payment_methods: {
         enabled: true,
+      },
+      metadata: {
+        tax_calculation: taxCalculation.id,
       },
     });
 
@@ -225,6 +264,40 @@ export class ProductService {
       clientSecret: paymentIntent.client_secret,
       // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
       dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
+    };
+  }
+  private checkCountry(country: string) {
+    const output = country.replace(/(\w+)(?:\s+|$)/g, function (_, word) {
+      // uppercase first letter and add rest unchanged
+      return word.charAt(0).toUpperCase() + word.substr(1);
+    });
+    const kk = countryCodes;
+    return kk[output];
+  }
+
+  private async calculateTax(items: any, currency: string, currentUser: User) {
+    return await stripe.tax.calculations.create({
+      currency,
+      customer_details: {
+        address: {
+          line1: currentUser.address,
+          city: currentUser.city,
+          state: currentUser.state,
+          postal_code: currentUser.postalCode,
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+        address_source: 'shipping',
+      },
+      line_items: items.map((item) => this.buildLineItem(item)),
+    });
+  }
+
+  private buildLineItem(item) {
+    return {
+      amount: item.amount, // Amount in cents
+      reference: item.id, // Unique reference for the item in the scope of the calculation
     };
   }
 }

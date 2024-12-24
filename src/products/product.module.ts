@@ -5,9 +5,15 @@ import { FilesModule } from '../files/files.module';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { BrandModule } from '../brands/brand.module';
+import { UsersModule } from '../users/users.module';
 
 @Module({
-  imports: [DocumentUserPersistenceModule, FilesModule, BrandModule],
+  imports: [
+    DocumentUserPersistenceModule,
+    FilesModule,
+    BrandModule,
+    UsersModule,
+  ],
   controllers: [ProductController],
   providers: [ProductService],
   exports: [ProductService, DocumentUserPersistenceModule],
