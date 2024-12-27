@@ -17,6 +17,9 @@ import Stripe from 'stripe';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/domain/user';
 import { countryCodes } from '../utils/county-codes-config';
+import { PurchasesProductService } from '../purchases/purchases-product.service';
+import { PurchasesProducts } from '../purchases/domain/purchases-product-item.model';
+import { CreatePurchasesProductDto } from '../purchases/dto/create-purchases-product.dto';
 
 const stripe = new Stripe(
   'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
@@ -29,6 +32,7 @@ export class ProductService {
     private readonly brandRepository: BrandRepository,
     private readonly filesService: FilesService,
     private usersService: UsersService,
+    private purchasesProductService: PurchasesProductService,
   ) {}
 
   async findAll({
@@ -260,19 +264,44 @@ export class ProductService {
       },
     });
 
+    // remove item from bucket
+    if (currentUser.productBag) {
+      const productsToBeRemoved = items.map((item: any) => item.id);
+      // easy way to filter items
+      currentUser.productBag = currentUser.productBag.filter(
+        (item) => !productsToBeRemoved.includes(item?.id),
+      );
+      const purchasesProducts: PurchasesProducts[] = currentUser.productBag.map(
+        (productItem: ProductItem): PurchasesProducts => {
+          return {
+            ...productItem,
+            joinedOn: new Date(),
+            dealConfirmed: false,
+          };
+        },
+      );
+      // create purchase
+      await this.purchasesProductService.create({
+        purchasesProducts,
+        userId: currentUser.id,
+        dateOfExpiration: new Date(),
+      });
+    }
+    await this.usersService.update(id, currentUser);
+
     return {
       clientSecret: paymentIntent.client_secret,
       // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
       dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
     };
   }
+
   private checkCountry(country: string) {
     const output = country.replace(/(\w+)(?:\s+|$)/g, function (_, word) {
       // uppercase first letter and add rest unchanged
       return word.charAt(0).toUpperCase() + word.substr(1);
     });
-    const kk = countryCodes;
-    return kk[output];
+    return countryCodes[output];
   }
 
   private async calculateTax(items: any, currency: string, currentUser: User) {

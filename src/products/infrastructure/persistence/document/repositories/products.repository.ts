@@ -182,7 +182,9 @@ export class ProductsDocumentRepository implements ProductRepository {
       .skip((paginationOptions.page - 1) * paginationOptions.limit)
       .limit(paginationOptions.limit);
 
-    return userObjects.map((userObject) => ProductMapper.toDomain(userObject));
+    return userObjects
+      .filter((item) => new Date(item.dateOfExpiration) > new Date())
+      .map((userObject) => ProductMapper.toDomain(userObject));
   }
 
   async findOne(

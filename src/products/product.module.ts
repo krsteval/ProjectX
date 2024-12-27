@@ -6,6 +6,7 @@ import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { BrandModule } from '../brands/brand.module';
 import { UsersModule } from '../users/users.module';
+import { PurchasesProductModule } from '../purchases/purchases-product.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { UsersModule } from '../users/users.module';
     FilesModule,
     BrandModule,
     UsersModule,
+    PurchasesProductModule,
   ],
   controllers: [ProductController],
   providers: [ProductService],
