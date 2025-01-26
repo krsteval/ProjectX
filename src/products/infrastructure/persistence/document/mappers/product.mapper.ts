@@ -43,6 +43,8 @@ export class ProductMapper {
     product.dateOfExpiration = raw.dateOfExpiration;
 
     product.similarItems = raw.similarItems;
+    product.referenceNumber = raw.referenceNumber;
+    product.description = raw.description;
 
     product.createdAt = raw.createdAt;
     product.updatedAt = raw.updatedAt;
@@ -96,6 +98,8 @@ export class ProductMapper {
     productEntity.isForMembers = product.isForMembers;
     productEntity.outOfStock = product.outOfStock;
     productEntity.dateOfExpiration = product.dateOfExpiration;
+    productEntity.referenceNumber = product.referenceNumber;
+    productEntity.description = product.description;
 
     productEntity.similarItems = product.similarItems;
     productEntity.itemLocation = product.itemLocation;
