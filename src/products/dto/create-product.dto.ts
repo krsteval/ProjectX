@@ -165,4 +165,12 @@ export class CreateProductDto {
   @IsString()
   @IsOptional()
   itemLocation?: string | null;
+
+  @ApiProperty({ example: 'SHO-0001' })
+  @IsNotEmpty()
+  referenceNumber: string | null;
+
+  @ApiProperty({ example: 'Bla bla bla...' })
+  @IsNotEmpty()
+  description: string | null;
 }

@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Request,
   SerializeOptions,
   UseGuards,
 } from '@nestjs/common';
@@ -365,8 +366,26 @@ export class ProductController {
   @HttpCode(HttpStatus.OK)
   async findAllProductCategories(
     @Query('genderPreference') genderPreference: string,
-  ): Promise<string[]> {
-    return await this.productService.findAllProductCategories(genderPreference);
+  ): Promise<any> {
+    if (genderPreference && genderPreference.trim().length > 0) {
+      return await this.productService.findAllProductCategories(
+        genderPreference,
+      );
+    } else {
+      return {
+        Clothing: [
+          'T-shirts',
+          'Dress shirts',
+          'Polos',
+          'Jackets',
+          'Hoodies',
+          'Jeans',
+          'Shorts',
+        ],
+        Footwear: ['Dress Shoes', 'Sneakers', 'Sandals', 'Heels', 'Flats'],
+        Accessories: ['Hats', 'Belts'],
+      };
+    }
   }
 
   @SerializeOptions({
@@ -379,8 +398,24 @@ export class ProductController {
     type: [String],
   })
   @HttpCode(HttpStatus.OK)
-  async findAllProductSubCategories(): Promise<string[]> {
-    return await this.productService.findAllProductSubCategories();
+  findAllProductSubCategories(): string[] {
+    return [
+      'T-shirts',
+      'Dress shirts',
+      'Polos',
+      'Jackets',
+      'Hoodies',
+      'Jeans',
+      'Shorts',
+      'Dress Shoes',
+      'Sneakers',
+      'Sandals',
+      'Heels',
+      'Flats',
+      'Hats',
+      'Belts',
+    ];
+    // return await this.productService.findAllProductSubCategories();
   }
 
   @Get(':id')
@@ -440,6 +475,7 @@ export class ProductController {
   @SerializeOptions({
     groups: ['user', 'admin'],
   })
+  @UseGuards(AuthGuard('jwt'))
   @Post('payment-checkout')
   @ApiBody({ type: CreatePaymentDto })
   @ApiResponse({
@@ -448,8 +484,14 @@ export class ProductController {
     type: Object,
   })
   @HttpCode(HttpStatus.OK)
-  createPaymentCheckout(@Body() paymentData: any): Promise<any> {
-    return this.productService.createPaymentCheckout(paymentData);
+  createPaymentCheckout(
+    @Request() request,
+    @Body() paymentData: any,
+  ): Promise<any> {
+    return this.productService.createPaymentCheckout(
+      request.user.id,
+      paymentData,
+    );
   }
 
   //

@@ -32,6 +32,8 @@ export class ProductItem {
   isForMembers: boolean;
   outOfStock: boolean;
   dateOfExpiration: Date;
+  referenceNumber?: string | null;
+  description?: string | null;
   properties: ProductItemProperties;
   similarItems: ProductItem[] | [];
   createdAt: Date;

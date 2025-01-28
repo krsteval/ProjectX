@@ -133,6 +133,18 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   itemLocation?: string | null;
 
   @Prop({
+    type: String,
+    default: null,
+  })
+  referenceNumber?: string | null;
+
+  @Prop({
+    type: String,
+    default: null,
+  })
+  description?: string | null;
+
+  @Prop({
     type: Brand,
   })
   brand: Brand | null;
