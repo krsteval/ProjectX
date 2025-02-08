@@ -7,6 +7,7 @@ export class PurchasesProductMapper {
     product.id = raw._id.toString();
     product.purchasesProducts = raw.purchasesProducts;
     product.dateOfExpiration = raw.dateOfExpiration;
+    product.userId = raw.userId;
     product.totalAmount = 0;
     let confirmed = 0;
     product.completed = false;

@@ -27,6 +27,14 @@ export class PurchasesProductsDocumentRepository
     return PurchasesProductMapper.toDomain(userObject);
   }
 
+  async findMany(): Promise<PurchasesProductItem[]> {
+    const purchasesProducts = await this.purchasesModel.find();
+
+    return purchasesProducts.map((userObject) =>
+      PurchasesProductMapper.toDomain(userObject),
+    );
+  }
+
   async findManyWithPagination({
     sortOptions,
     paginationOptions,

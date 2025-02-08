@@ -95,6 +95,22 @@ export class PurchasesProductController {
   @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'))
   @SerializeOptions({
+    groups: ['user', 'admin', 'me'],
+  })
+  @Get('findAllBoughtByUsers')
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({
+    status: 200,
+    description: 'Return list of users who Purchases Products.',
+    type: InfinityPaginationProducts,
+  })
+  async findAllBoughtByUsers(): Promise<any> {
+    return await this.purchasesProductService.findAllCounts();
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  @SerializeOptions({
     groups: ['user', 'admin'],
   })
   @Get(':id')

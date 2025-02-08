@@ -10,11 +10,14 @@ import { PurchasesProductItem } from './domain/purchases-product-item.model';
 import { CreatePurchasesProductDto } from './dto/create-purchases-product.dto';
 import { NullableType } from '../utils/types/nullable.type';
 import { EntityCondition } from '../utils/types/entity-condition.type';
+import { UserRepository } from '../users/infrastructure/persistence/user.repository';
+import { User } from '../users/domain/user';
 
 @Injectable()
 export class PurchasesProductService {
   constructor(
     private readonly purchasesProductRepository: PurchasesProductRepository,
+    private readonly userRepository: UserRepository,
   ) {}
 
   findAll({
@@ -31,6 +34,49 @@ export class PurchasesProductService {
       paginationOptions,
       userId,
     });
+  }
+  transformProductUserMapResponse(
+    productUserMap: Map<string, Array<string>>,
+    users: User[],
+  ) {
+    // Transform for all product IDs in the Map
+    return Array.from(productUserMap.entries()).map(
+      ([productId, userIdsSet]) => {
+        // Convert the Set to an array and map it to user objects
+        const mappedUsers = Array.from(userIdsSet)
+          .map((userId) => users.find((user) => user.id === userId))
+          .filter((user) => user !== undefined); // Remove undefined users
+
+        return {
+          productId,
+          users: mappedUsers,
+        };
+      },
+    );
+  }
+
+  async findAllCounts(): Promise<any> {
+    const purchasesProducts = await this.purchasesProductRepository.findMany();
+    // map for easy mapping ids. If we don't want duplicate users for one product we can change Array to Set
+    const productUserMap: Map<string, Array<string>> = new Map();
+    for (let i = 0; i < purchasesProducts.length; i++) {
+      const userId = purchasesProducts[i].userId.toString();
+      const itemPurchasesProducts: any = purchasesProducts[i].purchasesProducts;
+      // if `itemPurchasesProducts` is empty/null and return early, avoiding unnecessary operations
+      if (!itemPurchasesProducts?.length) continue;
+
+      for (let j = 0; j < itemPurchasesProducts.length; j++) {
+        const productId = itemPurchasesProducts[j].id;
+        if (!productUserMap.has(productId)) {
+          //set empty map
+          productUserMap.set(productId, []);
+        }
+        productUserMap.get(productId)?.push(userId);
+      }
+    }
+    const users = await this.userRepository.findAll();
+
+    return this.transformProductUserMapResponse(productUserMap, users);
   }
 
   findOne(

@@ -17,6 +17,7 @@ export abstract class UserRepository {
   ): Promise<MarketingUser>;
 
   abstract findMarketingUsers(): Promise<MarketingUser[]>;
+  abstract findAll(): Promise<User[]>;
 
   abstract findManyWithPagination({
     filterOptions,

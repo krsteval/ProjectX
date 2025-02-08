@@ -150,6 +150,10 @@ export class UsersService {
     });
   }
 
+  findAll(): Promise<User[]> {
+    return this.usersRepository.findAll();
+  }
+
   findOne(fields: EntityCondition<User>): Promise<NullableType<User>> {
     return this.usersRepository.findOne(fields);
   }

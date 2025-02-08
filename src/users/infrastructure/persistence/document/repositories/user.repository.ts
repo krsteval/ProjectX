@@ -78,6 +78,12 @@ export class UsersDocumentRepository implements UserRepository {
     return userObjects.map((userObject) => UserMapper.toDomain(userObject));
   }
 
+  async findAll(): Promise<User[]> {
+    const userObjects = await this.usersModel.find();
+
+    return userObjects.map((userObject) => UserMapper.toDomain(userObject));
+  }
+
   async findOne(fields: EntityCondition<User>): Promise<NullableType<User>> {
     if (fields.id) {
       const userObject = await this.usersModel.findById(fields.id);

@@ -13,6 +13,8 @@ export abstract class PurchasesProductRepository {
     >,
   ): Promise<PurchasesProductItem>;
 
+  abstract findMany(): Promise<PurchasesProductItem[]>;
+
   abstract findManyWithPagination({
     sortOptions,
     paginationOptions,
