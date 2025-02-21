@@ -133,10 +133,6 @@ export class CreateProductDto {
   @IsNumber()
   stockTotal: number;
 
-  url: string | null;
-
-  isForMembers: boolean;
-
   @ApiProperty({ example: false })
   outOfStock: boolean;
 
@@ -160,11 +156,6 @@ export class CreateProductDto {
 
   @Type(() => ProductItem)
   similarItems: ProductItem[];
-
-  @ApiPropertyOptional({ example: 'MG434' })
-  @IsString()
-  @IsOptional()
-  itemLocation?: string | null;
 
   @ApiProperty({ example: 'SHO-0001' })
   @IsNotEmpty()

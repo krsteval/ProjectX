@@ -116,21 +116,6 @@ export class ProductSchemaClass extends EntityDocumentHelper {
   })
   outOfStock: boolean;
 
-  @Prop({
-    type: String,
-  })
-  usage: string | null;
-
-  @Prop({
-    type: String,
-  })
-  url: string | null;
-
-  @Prop({
-    type: String,
-    default: null,
-  })
-  itemLocation?: string | null;
 
   @Prop({
     type: String,
@@ -143,6 +128,18 @@ export class ProductSchemaClass extends EntityDocumentHelper {
     default: null,
   })
   description?: string | null;
+
+  @Prop({
+    type: String,
+    default: null,
+  })
+  composition?: string | null;
+
+  @Prop({
+    type: String,
+    default: null,
+  })
+  deliveryAndReturns?: string | null;
 
   @Prop({
     type: Brand,
@@ -166,11 +163,6 @@ export class ProductSchemaClass extends EntityDocumentHelper {
 
   @Prop({ default: now })
   dateOfExpiration: Date;
-
-  @Prop({
-    type: Number,
-  })
-  numberLeftToConfirmDeal: number;
 
   @Prop({ default: now })
   createdAt: Date;

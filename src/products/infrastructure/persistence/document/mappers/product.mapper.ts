@@ -20,7 +20,6 @@ export class ProductMapper {
     // product.season = raw.season;
     // product.year = raw.year;
     // product.usage = raw.usage;
-    product.url = raw.url;
     if (raw.photo) {
       product.photo = FileMapper.toDomain(raw.photo);
     } else if (raw.photo === null) {
@@ -35,16 +34,16 @@ export class ProductMapper {
 
     product.priceInfo = raw.priceInfo;
     // product.merchandiseLabel = raw.merchandiseLabel;
-    product.isCustomizable = raw.isCustomizable;
     product.availableSizes = raw.availableSizes;
     product.stockTotal = raw.stockTotal;
-    product.isForMembers = raw.isForMembers;
     product.outOfStock = raw.outOfStock;
     product.dateOfExpiration = raw.dateOfExpiration;
 
     product.similarItems = raw.similarItems;
     product.referenceNumber = raw.referenceNumber;
     product.description = raw.description;
+    product.composition = raw.composition;
+    product.deliveryAndReturns = raw.deliveryAndReturns;
 
     product.createdAt = raw.createdAt;
     product.updatedAt = raw.updatedAt;
@@ -83,7 +82,6 @@ export class ProductMapper {
     // productEntity.season = product.season;
     // productEntity.year = product.year;
     // productEntity.usage = product.usage;
-    productEntity.url = product.url;
     productEntity.gallery = product.gallery;
     productEntity.stripeProductId = product.stripeProductId || null;
 
@@ -92,21 +90,22 @@ export class ProductMapper {
 
     productEntity.priceInfo = product.priceInfo;
     // productEntity.merchandiseLabel = product.merchandiseLabel;
-    productEntity.isCustomizable = product.isCustomizable;
     productEntity.availableSizes = product.availableSizes;
     productEntity.stockTotal = product.stockTotal;
-    productEntity.isForMembers = product.isForMembers;
     productEntity.outOfStock = product.outOfStock;
     productEntity.dateOfExpiration = product.dateOfExpiration;
     productEntity.referenceNumber = product.referenceNumber;
     productEntity.description = product.description;
 
     productEntity.similarItems = product.similarItems;
-    productEntity.itemLocation = product.itemLocation;
 
     productEntity.createdAt = product.createdAt;
     productEntity.updatedAt = product.updatedAt;
     productEntity.deletedAt = product.deletedAt;
+
+    productEntity.composition = product.composition;
+    productEntity.deliveryAndReturns = product.deliveryAndReturns;
+
     return productEntity;
   }
 }

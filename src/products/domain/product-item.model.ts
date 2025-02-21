@@ -19,17 +19,12 @@ export class ProductItem {
   // usage: string | null; // Casual, Sport
   photo?: FileType | null;
   gallery?: [FileType] | [];
-  numberLeftToConfirmDeal?: number;
   bucketItemId?: string;
   priceInfo: ProductItemPriceInfo;
   // merchandiseLabel: string | null; // NewSeason or null
-  isCustomizable: boolean;
   availableSizes: ProductItemAvailableSizes[] | [];
   selectedSize?: ProductItemAvailableSizes[] | null;
   stockTotal: number;
-  url: string | null;
-  itemLocation?: string | null;
-  isForMembers: boolean;
   outOfStock: boolean;
   dateOfExpiration: Date;
   referenceNumber?: string | null;
@@ -40,6 +35,10 @@ export class ProductItem {
   updatedAt: Date;
   deletedAt: Date;
   stripeProductId?: string | null;
+
+  // new from the document
+  composition?: string | null;
+  deliveryAndReturns?: string | null;
 }
 
 export class ProductItemPriceInfo {
