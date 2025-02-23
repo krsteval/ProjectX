@@ -23,6 +23,7 @@ import { BrandModule } from './brands/brand.module';
 import { FavProductModule } from './fav-products/fav-product.module';
 import { PurchasesProductModule } from './purchases/purchases-product.module';
 import { MarketingUsersModule } from './users/marketing.users.module';
+import { BrandV2Module } from './v2/brand/brand.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { MarketingUsersModule } from './users/marketing.users.module';
     FavProductModule,
     PurchasesProductModule,
     MarketingUsersModule,
+    BrandV2Module,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,403 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { HttpStatus, INestApplication, VersioningType } from '@nestjs/common';
+import request = require('supertest');
+import { AppModule } from '../src/app.module';
+import { Brand } from '../src/v2/brand/brand.schema';
+import { BrandService } from '../src/v2/brand/brand.service';
+import { Types } from 'mongoose';
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  TESTER_EMAIL,
+  TESTER_PASSWORD,
+} from './utils/constants';
+import { getConnectionToken } from '@nestjs/mongoose';
+
+function generateBrandData(number: number = 1) {
+  return {
+    name: `E2E:Brand ${Math.floor(
+      Date.now() / number + Math.random() * number * 1000,
+    )}`,
+    description: 'Test Description',
+    logoUrl: 'https://via.placeholder.com/150',
+  };
+}
+
+describe('BrandControllerV2 (e2e)', () => {
+  let app: INestApplication;
+  let authTokenAdmin: string;
+  let authTokenUser: string;
+  let cleanupArray: Brand[] = [];
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api');
+    app.enableVersioning({
+      type: VersioningType.URI,
+    });
+    await app.init();
+
+    // Wait for MongoDB to connect
+    const connection = app.get(getConnectionToken());
+    await connection.asPromise();
+
+    // Increase Jest timeout for all tests in this suite
+    jest.setTimeout(30000);
+
+    // Get auth token by logging in as admin
+    const loginAdminResponse = await request(app.getHttpServer())
+      .post('/api/v1/auth/email/login')
+      .send({
+        email: ADMIN_EMAIL,
+        password: ADMIN_PASSWORD,
+      });
+
+    authTokenAdmin = loginAdminResponse.body.token;
+
+    // Get auth token by logging in as user
+    const loginUserResponse = await request(app.getHttpServer())
+      .post('/api/v1/auth/email/login')
+      .send({
+        email: TESTER_EMAIL,
+        password: TESTER_PASSWORD,
+      });
+
+    authTokenUser = loginUserResponse.body.token;
+  });
+
+  afterEach(async () => {
+    if (cleanupArray && cleanupArray.length > 0) {
+      try {
+        for (const brand of cleanupArray) {
+          await app.get(BrandService).deleteById(brand.id as Types.ObjectId);
+        }
+        cleanupArray = [];
+      } catch (error) {
+        console.error(`Cleanup failed for ${cleanupArray}`, error);
+      }
+    }
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  describe('/brands (POST) - Create Brand', () => {
+    it('should return 201 and create a new brand', async () => {
+      const brandData = generateBrandData();
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/brands')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(brandData)
+        .expect(201);
+
+      const createdBrand = response.body.data;
+      cleanupArray.push(createdBrand);
+
+      expect(createdBrand.id).toBeDefined();
+      expect(createdBrand.name).toBe(brandData.name);
+      expect(createdBrand.description).toBe(brandData.description);
+      expect(createdBrand.logoUrl).toBe(brandData.logoUrl);
+    });
+
+    it('should return 409 when creating a brand with the same name', async () => {
+      const brandData = generateBrandData();
+
+      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(createdBrand);
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/brands')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(brandData)
+        .expect(409);
+
+      expect(response.body.message).toEqual('Brand already exists');
+    });
+
+    it('should return 400 when creating brand with invalid data', async () => {
+      const invalidBrandData = {
+        name: 'T',
+        // logoUrl is required
+      };
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/brands')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(invalidBrandData)
+        .expect(400);
+
+      expect(response.body.error).toEqual('Bad Request');
+      expect(response.body.message).toEqual([
+        'name must be longer than or equal to 2 characters',
+        'logoUrl must be shorter than or equal to 255 characters',
+        'logoUrl must be a URL address',
+      ]);
+    });
+
+    it('should return 401 when creating brand without auth token', async () => {
+      const brandData = generateBrandData();
+
+      await request(app.getHttpServer())
+        .post('/api/v2/brands')
+        .send(brandData)
+        .expect(HttpStatus.UNAUTHORIZED);
+    });
+
+    it('should return 401 when creating brand with user auth token', async () => {
+      const brandData = generateBrandData();
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/brands')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(brandData)
+        .expect(403);
+
+      expect(response.body.message).toBe('Forbidden resource');
+      expect(response.body.error).toBe('Forbidden');
+    });
+  });
+
+  describe('/brands (GET) - Get Brands', () => {
+    it('should return 200 and get all brands with pagination', async () => {
+      const brandData = generateBrandData();
+
+      const brand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(brand);
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v2/brands')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      const brands = response.body.data;
+
+      expect(response.body.meta.total).toBe(1);
+      expect(response.body.meta.page).toBe(1);
+      expect(response.body.meta.limit).toBe(25);
+      expect(brands[0].id).toBe(brand.id);
+      expect(brands[0].name).toBe(brand.name);
+      expect(brands[0].description).toBe(brand.description);
+      expect(brands[0].logoUrl).toBe(brand.logoUrl);
+    });
+
+    it('should return 200 and get all brands with pagination and limit', async () => {
+      const brandDataArray = Array.from({ length: 25 }, () =>
+        generateBrandData(),
+      );
+      brandDataArray.forEach(async (brandData) => {
+        const brand = (await app.get(BrandService).create(brandData)).data;
+        cleanupArray.push(brand);
+      });
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v2/brands')
+        .query({ page: 2, limit: 10 })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      const brands = response.body.data;
+
+      expect(response.body.meta.total).toBe(25);
+      expect(response.body.meta.page).toBe(2);
+      expect(response.body.meta.limit).toBe(10);
+      expect(brands[0].id).toBe(cleanupArray[10].id);
+      expect(brands[0].name).toBe(cleanupArray[10].name);
+      expect(brands[0].description).toBe(cleanupArray[10].description);
+      expect(brands[0].logoUrl).toBe(cleanupArray[10].logoUrl);
+    });
+
+    it('should return 200 and get all brands that match the name', async () => {
+      const brandData1 = generateBrandData();
+      const brandData2 = generateBrandData();
+
+      const brand1 = (await app.get(BrandService).create(brandData1)).data;
+      const brand2 = (await app.get(BrandService).create(brandData2)).data;
+
+      cleanupArray.push(brand1, brand2);
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v2/brands')
+        .query({ name: brandData2.name.toLowerCase().trim() })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      console.log('response', response.body);
+
+      const brands = response.body.data;
+
+      expect(response.body.meta.total).toBe(1);
+      expect(response.body.meta.page).toBe(1);
+      expect(response.body.meta.limit).toBe(25);
+      expect(brands[0].id).toBe(brand2.id);
+      expect(brands[0].name).toBe(brand2.name);
+      expect(brands[0].description).toBe(brand2.description);
+      expect(brands[0].logoUrl).toBe(brand2.logoUrl);
+    });
+
+    it('should return 200 and return only brands that match the partial name', async () => {
+      const brandData1 = generateBrandData();
+      const brandData2 = generateBrandData();
+      const dontMatchBrandData = {
+        ...generateBrandData(),
+        name: 'Dont Match',
+      };
+
+      const brand1 = (await app.get(BrandService).create(brandData1)).data;
+      const brand2 = (await app.get(BrandService).create(brandData2)).data;
+      const dontMatchBrand = (
+        await app.get(BrandService).create(dontMatchBrandData)
+      ).data;
+
+      cleanupArray.push(brand1, brand2, dontMatchBrand);
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v2/brands')
+        .query({ name: 'E2E:Brand'.toLowerCase() })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      console.log('response', response.body);
+
+      const brands = response.body.data;
+
+      expect(response.body.meta.total).toBe(2);
+      expect(response.body.meta.page).toBe(1);
+      expect(response.body.meta.limit).toBe(25);
+
+      expect(brands[0].id).toBe(brand1.id);
+      expect(brands[0].name).toBe(brand1.name);
+      expect(brands[0].description).toBe(brand1.description);
+      expect(brands[0].logoUrl).toBe(brand1.logoUrl);
+
+      expect(brands[1].id).toBe(brand2.id);
+      expect(brands[1].name).toBe(brand2.name);
+      expect(brands[1].description).toBe(brand2.description);
+      expect(brands[1].logoUrl).toBe(brand2.logoUrl);
+    });
+  });
+
+  describe('/brands/:id (GET) - Get Brand by Id', () => {
+    it('should return 200 and get brand by id', async () => {
+      const brandData = generateBrandData();
+
+      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(createdBrand);
+
+      const response = await request(app.getHttpServer())
+        .get(`/api/v2/brands/${createdBrand.id}`)
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      const brand = response.body.data;
+
+      expect(brand.id).toBe(createdBrand.id);
+      expect(brand.name).toBe(createdBrand.name);
+      expect(brand.description).toBe(createdBrand.description);
+      expect(brand.logoUrl).toBe(createdBrand.logoUrl);
+    });
+
+    it('should return 404 when id is not a valid mongo object id', async () => {
+      const invalidId = '123';
+      const response = await request(app.getHttpServer())
+        .get(`/api/v2/brands/${invalidId}`)
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(404);
+
+      expect(response.body.message).toBe('Brand not found');
+    });
+
+    it('should return 404 when brand is not found', async () => {
+      const invalidId = new Types.ObjectId();
+      const response = await request(app.getHttpServer())
+        .get(`/api/v2/brands/${invalidId}`)
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(404);
+
+      expect(response.body.message).toBe('Brand not found');
+    });
+
+    it('should return 401 when getting brand without auth token', async () => {
+      const brandData = generateBrandData();
+
+      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(createdBrand);
+
+      const response = await request(app.getHttpServer())
+        .get(`/api/v2/brands/${createdBrand.id}`)
+        .expect(401);
+
+      expect(response.body.message).toBe('Unauthorized');
+    });
+  });
+
+  describe('/brands/delete/:id (DELETE) - Delete Brand', () => {
+    it('should return 204 when deleting brand', async () => {
+      const brandData = generateBrandData();
+
+      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(createdBrand);
+
+      const response = await request(app.getHttpServer())
+        .delete(`/api/v2/brands/${createdBrand.id}`)
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(204);
+
+      expect(response.body.data).toEqual(undefined);
+    });
+
+    it('should return 204 when brand is not found', async () => {
+      const invalidId = new Types.ObjectId();
+      const response = await request(app.getHttpServer())
+        .delete(`/api/v2/brands/${invalidId}`)
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(204);
+
+      expect(response.body.data).toEqual(undefined);
+    });
+
+    it('should return 404 when brand is not valid mongo object id', async () => {
+      const response = await request(app.getHttpServer())
+        .delete('/api/v2/brands/123')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(404);
+
+      expect(response.body.message).toEqual('Brand not found');
+    });
+
+    it('should return 401 when deleting brand without auth token', async () => {
+      const brandData = generateBrandData();
+
+      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(createdBrand);
+
+      const response = await request(app.getHttpServer())
+        .delete(`/api/v2/brands/${createdBrand.id}`)
+        .expect(401);
+
+      expect(response.body.message).toBe('Unauthorized');
+    });
+
+    it('should return 403 when deleting brand with user auth token', async () => {
+      const brandData = generateBrandData();
+
+      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      cleanupArray.push(createdBrand);
+
+      const response = await request(app.getHttpServer())
+        .delete(`/api/v2/brands/${createdBrand.id}`)
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .expect(403);
+
+      expect(response.body.message).toBe('Forbidden resource');
+    });
+  });
+});
