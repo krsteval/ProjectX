@@ -2,8 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { HttpStatus, INestApplication, VersioningType } from '@nestjs/common';
 import request = require('supertest');
 import { AppModule } from '../src/app.module';
-import { Brand } from '../src/v2/brand/brand.schema';
-import { BrandService } from '../src/v2/brand/brand.service';
+import { Brand } from '../src/v2/brands/brand.schema';
+import { BrandService } from '../src/v2/brands/brands.service';
 import { Connection, Types } from 'mongoose';
 import {
   ADMIN_EMAIL,
@@ -255,6 +255,33 @@ describe('BrandControllerV2 (e2e)', () => {
       expect(brands.length).toBe(5); // 25 brands, 10 per page, 2 pages, 5 brands on page 3
       expect(response.body.meta.total).toBe(25);
       expect(response.body.meta.page).toBe(3);
+      expect(response.body.meta.limit).toBe(10);
+    });
+
+    it('should return 200 and get empty array if page is out of bounds', async () => {
+      const brandDataArray = Array.from({ length: 25 }, () =>
+        generateBrandData(),
+      );
+      const OUT_OF_BOUNDS_PAGE = 100;
+
+      await Promise.all(
+        brandDataArray.map(async (brandData) => {
+          const brand = (await app.get(BrandService).create(brandData)).data;
+          cleanupArray.push(brand);
+        }),
+      );
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v2/brands')
+        .query({ page: OUT_OF_BOUNDS_PAGE, limit: 10 })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      const brands = response.body.data;
+
+      expect(brands.length).toBe(0); // 25 brands, 10 per page, 2 pages, 5 brands on page 3
+      expect(response.body.meta.total).toBe(25);
+      expect(response.body.meta.page).toBe(OUT_OF_BOUNDS_PAGE);
       expect(response.body.meta.limit).toBe(10);
     });
 

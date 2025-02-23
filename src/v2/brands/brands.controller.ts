@@ -15,8 +15,8 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { BrandService } from './brand.service';
-import { CreateBrandDto } from './brand.dto';
+import { BrandService } from './brands.service';
+import { CreateBrandDto } from './brands.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
 import { Types } from 'mongoose';

@@ -23,7 +23,7 @@ import { BrandModule } from './brands/brand.module';
 import { FavProductModule } from './fav-products/fav-product.module';
 import { PurchasesProductModule } from './purchases/purchases-product.module';
 import { MarketingUsersModule } from './users/marketing.users.module';
-import { BrandV2Module } from './v2/brand/brand.module';
+import { BrandV2Module } from './v2/brands/brands.module';
 
 @Module({
   imports: [
