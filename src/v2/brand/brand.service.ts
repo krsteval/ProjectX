@@ -19,10 +19,13 @@ export class BrandService {
     private brandModel: Model<Brand>,
   ) {}
 
-  async findAll(
-    page: number = 1,
-    limit: number = 25,
-  ): Promise<ServiceResponseArray<Brand>> {
+  async findAll({
+    page = 1,
+    limit = 25,
+  }: {
+    page: number;
+    limit: number;
+  }): Promise<ServiceResponseArray<Brand>> {
     const skip = (page - 1) * limit;
     const [brands, total] = await Promise.all([
       this.brandModel.find().sort({ name: 1 }).skip(skip).limit(limit).exec(),
@@ -37,23 +40,27 @@ export class BrandService {
     };
   }
 
-  async findAllByName(
-    name: string = '',
-    page: number = 1,
-    limit: number = 25,
-  ): Promise<ServiceResponseArray<Brand>> {
+  async findAllByName({
+    name,
+    page = 1,
+    limit = 25,
+  }: {
+    name: string;
+    page: number;
+    limit: number;
+  }): Promise<ServiceResponseArray<Brand>> {
     const skip = (page - 1) * limit;
     const [brands, total] = await Promise.all([
       this.brandModel
         .find({
-          $text: { $search: name },
+          $text: { $search: `"${name}"` },
         })
         .sort({ name: 1 })
         .skip(skip)
         .limit(limit)
         .exec(),
       this.brandModel.countDocuments({
-        $text: { $search: name },
+        $text: { $search: `"${name}"` },
       }),
     ]);
 

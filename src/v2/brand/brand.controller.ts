@@ -41,17 +41,23 @@ export class BrandController {
   @Get()
   @HttpCode(HttpStatus.OK)
   async findAll(
-    @Query('page') page?: number,
     @Query('name') name?: string,
+    @Query('page') page?: number,
     @Query('limit') limit?: number,
   ) {
     const pageNum = page ? parseInt(page.toString(), 10) : 1;
     const limitNum = limit ? parseInt(limit.toString(), 10) : 25;
-    if (name) {
-      return await this.brandService.findAllByName(name, pageNum, limitNum);
+
+    if (name && name?.length > 0) {
+      console.log('name', name);
+      return await this.brandService.findAllByName({
+        name,
+        page: pageNum,
+        limit: limitNum,
+      });
     }
 
-    return await this.brandService.findAll(pageNum);
+    return await this.brandService.findAll({ page: pageNum, limit: limitNum });
   }
 
   @Get(':id')

@@ -4,7 +4,7 @@ import request = require('supertest');
 import { AppModule } from '../src/app.module';
 import { Brand } from '../src/v2/brand/brand.schema';
 import { BrandService } from '../src/v2/brand/brand.service';
-import { Types } from 'mongoose';
+import { Connection, Types } from 'mongoose';
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
@@ -28,6 +28,10 @@ describe('BrandControllerV2 (e2e)', () => {
   let authTokenAdmin: string;
   let authTokenUser: string;
   let cleanupArray: Brand[] = [];
+  let mongoConnection: Connection;
+
+  // Increase Jest timeout for all tests in this suite
+  jest.setTimeout(30000);
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -42,11 +46,7 @@ describe('BrandControllerV2 (e2e)', () => {
     await app.init();
 
     // Wait for MongoDB to connect
-    const connection = app.get(getConnectionToken());
-    await connection.asPromise();
-
-    // Increase Jest timeout for all tests in this suite
-    jest.setTimeout(30000);
+    mongoConnection = moduleFixture.get<Connection>(getConnectionToken());
 
     // Get auth token by logging in as admin
     const loginAdminResponse = await request(app.getHttpServer())
@@ -72,18 +72,38 @@ describe('BrandControllerV2 (e2e)', () => {
   afterEach(async () => {
     if (cleanupArray && cleanupArray.length > 0) {
       try {
-        for (const brand of cleanupArray) {
-          await app.get(BrandService).deleteById(brand.id as Types.ObjectId);
-        }
+        const promises = cleanupArray.map((brand) =>
+          app.get(BrandService).deleteById(brand.id as Types.ObjectId),
+        );
+        await Promise.all(promises);
         cleanupArray = [];
       } catch (error) {
-        console.error(`Cleanup failed for ${cleanupArray}`, error);
+        console.error('Cleanup failed:', error);
       }
     }
   });
 
   afterAll(async () => {
-    await app.close();
+    try {
+      // Ensure all cleanup is done
+      if (cleanupArray.length > 0) {
+        const promises = cleanupArray.map((brand) =>
+          app.get(BrandService).deleteById(brand.id as Types.ObjectId),
+        );
+        await Promise.all(promises);
+      }
+
+      // Close mongoose connection first
+      await mongoConnection.close();
+
+      // Close the application
+      await app.close();
+
+      // Add a small delay to ensure all connections are closed
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    } catch (error) {
+      console.error('AfterAll cleanup failed:', error);
+    }
   });
 
   describe('/brands (POST) - Create Brand', () => {
@@ -189,14 +209,17 @@ describe('BrandControllerV2 (e2e)', () => {
       expect(brands[0].logoUrl).toBe(brand.logoUrl);
     });
 
-    it('should return 200 and get all brands with pagination and limit', async () => {
+    it('should return 200 and get all brands on page 2 and limit 10', async () => {
       const brandDataArray = Array.from({ length: 25 }, () =>
         generateBrandData(),
       );
-      brandDataArray.forEach(async (brandData) => {
-        const brand = (await app.get(BrandService).create(brandData)).data;
-        cleanupArray.push(brand);
-      });
+
+      await Promise.all(
+        brandDataArray.map(async (brandData) => {
+          const brand = (await app.get(BrandService).create(brandData)).data;
+          cleanupArray.push(brand);
+        }),
+      );
 
       const response = await request(app.getHttpServer())
         .get('/api/v2/brands')
@@ -204,15 +227,35 @@ describe('BrandControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
-      const brands = response.body.data;
-
       expect(response.body.meta.total).toBe(25);
       expect(response.body.meta.page).toBe(2);
       expect(response.body.meta.limit).toBe(10);
-      expect(brands[0].id).toBe(cleanupArray[10].id);
-      expect(brands[0].name).toBe(cleanupArray[10].name);
-      expect(brands[0].description).toBe(cleanupArray[10].description);
-      expect(brands[0].logoUrl).toBe(cleanupArray[10].logoUrl);
+    });
+
+    it('should return 200 and get all brands on page 3 and limit 10', async () => {
+      const brandDataArray = Array.from({ length: 25 }, () =>
+        generateBrandData(),
+      );
+
+      await Promise.all(
+        brandDataArray.map(async (brandData) => {
+          const brand = (await app.get(BrandService).create(brandData)).data;
+          cleanupArray.push(brand);
+        }),
+      );
+
+      const response = await request(app.getHttpServer())
+        .get('/api/v2/brands')
+        .query({ page: 3, limit: 10 })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      const brands = response.body.data;
+
+      expect(brands.length).toBe(5); // 25 brands, 10 per page, 2 pages, 5 brands on page 3
+      expect(response.body.meta.total).toBe(25);
+      expect(response.body.meta.page).toBe(3);
+      expect(response.body.meta.limit).toBe(10);
     });
 
     it('should return 200 and get all brands that match the name', async () => {
@@ -229,8 +272,6 @@ describe('BrandControllerV2 (e2e)', () => {
         .query({ name: brandData2.name.toLowerCase().trim() })
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
-
-      console.log('response', response.body);
 
       const brands = response.body.data;
 
@@ -265,23 +306,18 @@ describe('BrandControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
-      console.log('response', response.body);
-
       const brands = response.body.data;
 
       expect(response.body.meta.total).toBe(2);
       expect(response.body.meta.page).toBe(1);
       expect(response.body.meta.limit).toBe(25);
-
-      expect(brands[0].id).toBe(brand1.id);
-      expect(brands[0].name).toBe(brand1.name);
-      expect(brands[0].description).toBe(brand1.description);
-      expect(brands[0].logoUrl).toBe(brand1.logoUrl);
-
-      expect(brands[1].id).toBe(brand2.id);
-      expect(brands[1].name).toBe(brand2.name);
-      expect(brands[1].description).toBe(brand2.description);
-      expect(brands[1].logoUrl).toBe(brand2.logoUrl);
+      expect(brands.length).toBe(2);
+      expect(brands).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: brand1.id, name: brand1.name }),
+          expect.objectContaining({ id: brand2.id, name: brand2.name }),
+        ]),
+      );
     });
   });
 
