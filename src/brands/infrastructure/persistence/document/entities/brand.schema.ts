@@ -26,6 +26,7 @@ export class BrandSchemaClass extends EntityDocumentHelper {
   })
   description: string;
 
+  // TODO: Delete this field
   @Prop({
     type: Number,
   })
