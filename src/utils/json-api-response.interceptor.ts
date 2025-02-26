@@ -39,14 +39,20 @@ export class JsonApiResponseInterceptor implements NestInterceptor {
               item && typeof item.toJSON === 'function' ? item.toJSON() : item,
             ),
             meta: {
-              total: response.total,
-              page: response.page,
-              limit: response.limit,
+              total: Number(response.total),
+              page: Number(response.page),
+              limit: Number(response.limit),
             },
           };
         }
 
-        return { data: response?.data?.toJSON() };
+        // Check if data is an object and has a toJSON function
+        if (response?.data && typeof response.data.toJSON === 'function') {
+          return { data: response.data.toJSON() };
+        }
+
+        // If data is an object and does not have a toJSON function, return the object as is
+        return { data: response?.data };
       }),
     );
   }

@@ -49,7 +49,6 @@ export class BrandController {
     const limitNum = limit ? parseInt(limit.toString(), 10) : 25;
 
     if (name && name?.length > 0) {
-      console.log('name', name);
       return await this.brandService.findAllByName({
         name,
         page: pageNum,
