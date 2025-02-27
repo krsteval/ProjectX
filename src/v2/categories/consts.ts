@@ -11,11 +11,6 @@ export const CATEGORIES: Record<string, Category> = {
   ...PARENT_CATEGORIES,
 
   // Footwear Subcategories
-  footwear_shoes: {
-    id: 'footwear_shoes',
-    name: 'Shoes',
-    parent: PARENT_CATEGORIES.footwear,
-  },
   footwear_dressShoes: {
     id: 'footwear_dressShoes',
     name: 'Dress Shoes',
@@ -39,6 +34,16 @@ export const CATEGORIES: Record<string, Category> = {
   footwear_flats: {
     id: 'footwear_flats',
     name: 'Flats',
+    parent: PARENT_CATEGORIES.footwear,
+  },
+  footwear_boots: {
+    id: 'footwear_boots',
+    name: 'Boots',
+    parent: PARENT_CATEGORIES.footwear,
+  },
+  footwear_loafers: {
+    id: 'footwear_loafers',
+    name: 'Loafers & Slip-Ons',
     parent: PARENT_CATEGORIES.footwear,
   },
 
@@ -68,6 +73,36 @@ export const CATEGORIES: Record<string, Category> = {
     name: 'Hoodies',
     parent: PARENT_CATEGORIES.clothing,
   },
+  clothing_sweaters: {
+    id: 'clothing_sweaters',
+    name: 'Sweaters & Cardigans',
+    parent: PARENT_CATEGORIES.clothing,
+  },
+  clothing_blazers: {
+    id: 'clothing_blazers',
+    name: 'Blazers & Suits',
+    parent: PARENT_CATEGORIES.clothing,
+  },
+  clothing_pants: {
+    id: 'clothing_pants',
+    name: 'Pants & Trousers',
+    parent: PARENT_CATEGORIES.clothing,
+  },
+  clothing_jeans: {
+    id: 'clothing_jeans',
+    name: 'Jeans',
+    parent: PARENT_CATEGORIES.clothing,
+  },
+  clothing_shorts: {
+    id: 'clothing_shorts',
+    name: 'Shorts',
+    parent: PARENT_CATEGORIES.clothing,
+  },
+  clothing_activewear: {
+    id: 'clothing_activewear',
+    name: 'Activewear',
+    parent: PARENT_CATEGORIES.clothing,
+  },
 
   // Accessories Subcategories
   accessories_hats: {
@@ -85,4 +120,25 @@ export const CATEGORIES: Record<string, Category> = {
     name: 'Bags',
     parent: PARENT_CATEGORIES.accessories,
   },
+  accessories_sunglasses: {
+    id: 'accessories_sunglasses',
+    name: 'Sunglasses',
+    parent: PARENT_CATEGORIES.accessories,
+  },
+  accessories_scarves: {
+    id: 'accessories_scarves',
+    name: 'Scarves & Gloves',
+    parent: PARENT_CATEGORIES.accessories,
+  },
+  accessories_watches: {
+    id: 'accessories_watches',
+    name: 'Watches & Jewelry',
+    parent: PARENT_CATEGORIES.accessories,
+  },
+  accessories_wallets: {
+    id: 'accessories_wallets',
+    name: 'Wallets & Cardholders',
+    parent: PARENT_CATEGORIES.accessories,
+  },
+
 } as const;
