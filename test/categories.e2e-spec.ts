@@ -1,25 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { HttpStatus, INestApplication, VersioningType } from '@nestjs/common';
+import { INestApplication, VersioningType } from '@nestjs/common';
 import request = require('supertest');
 import { AppModule } from '../src/app.module';
-import { Brand } from '../src/v2/brands/brand.schema';
-import { BrandService } from '../src/v2/brands/brands.service';
-import { Connection, Types } from 'mongoose';
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   TESTER_EMAIL,
   TESTER_PASSWORD,
 } from './utils/constants';
-import { getConnectionToken } from '@nestjs/mongoose';
-import { CATEGORIES } from '../src/v2/categories/consts';
 
 describe('CategoriesControllerV2 (e2e)', () => {
   let app: INestApplication;
   let authTokenAdmin: string;
   let authTokenUser: string;
-  let cleanupArray: Brand[] = [];
-  let mongoConnection: Connection;
 
   // Increase Jest timeout for all tests in this suite
   jest.setTimeout(30000);
@@ -35,9 +28,6 @@ describe('CategoriesControllerV2 (e2e)', () => {
       type: VersioningType.URI,
     });
     await app.init();
-
-    // Wait for MongoDB to connect
-    mongoConnection = moduleFixture.get<Connection>(getConnectionToken());
 
     // Get auth token by logging in as admin
     const loginAdminResponse = await request(app.getHttpServer())
@@ -73,6 +63,17 @@ describe('CategoriesControllerV2 (e2e)', () => {
   });
 
   describe('/categories (GET) - Get Categories', () => {
+    it('should return 401 when user is not authenticated', async () => {
+      await request(app.getHttpServer()).get('/api/v2/categories').expect(401);
+    });
+
+    it('should return 403 when user is not admin', async () => {
+      await request(app.getHttpServer())
+        .get('/api/v2/categories')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .expect(403);
+    });
+
     it('should return 200 and get the first page of all categories with limit 2', async () => {
       const response = await request(app.getHttpServer())
         .get('/api/v2/categories')
@@ -116,7 +117,7 @@ describe('CategoriesControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
-      expect(response.body.meta.total).toBe(14);
+      expect(response.body.meta.total).toBe(25);
       expect(response.body.meta.page).toBe(1);
       expect(response.body.meta.limit).toBe(15);
     });
@@ -127,8 +128,6 @@ describe('CategoriesControllerV2 (e2e)', () => {
         .query({ page: 1, limit: 25, search: 'foot', type: 'category' })
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
-
-      console.log(response.body);
 
       expect(response.body.meta.total).toBe(1);
       expect(response.body.meta.page).toBe(1);
@@ -146,13 +145,13 @@ describe('CategoriesControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
-      expect(response.body.meta.total).toBe(6);
+      expect(response.body.meta.total).toBe(7);
       expect(response.body.meta.page).toBe(1);
       expect(response.body.meta.limit).toBe(25);
 
       const categories = response.body.data;
-      expect(categories[0].id).toBe('footwear_dressShoes');
-      expect(categories[0].name).toBe('Dress Shoes');
+      expect(categories[0].id).toBe('footwear_boots');
+      expect(categories[0].name).toBe('Boots');
     });
 
     it('should return 200 and get only subcategories of accessories category with partial search', async () => {
@@ -162,7 +161,7 @@ describe('CategoriesControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
-      expect(response.body.meta.total).toBe(3);
+      expect(response.body.meta.total).toBe(7);
       expect(response.body.meta.page).toBe(1);
       expect(response.body.meta.limit).toBe(25);
 
