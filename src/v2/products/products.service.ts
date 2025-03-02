@@ -25,45 +25,32 @@ export class ProductsService {
   ) {}
 
   async findAll({
+    search,
     page = 1,
     limit = 25,
   }: {
+    search?: string;
     page?: number;
     limit?: number;
   }): Promise<ServiceResponseArray<Product>> {
     const skip = (page - 1) * limit;
+    let query = {};
+
+    console.log("search", search,skip, page, limit);
+
+    // If search is provided, add a query to the search
+    if(search && search.length > 0){
+      query = {
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { brandName: { $regex: search, $options: 'i' } },
+          { categoryName: { $regex: search, $options: 'i' } },
+        ],
+      };
+    }
+    
     const [products, total] = await Promise.all([
-      this.productModel.find().sort({ name: 1 }).skip(skip).limit(limit).exec(),
-      this.productModel.countDocuments(),
-    ]);
-
-    return {
-      data: products,
-      total,
-      page,
-      limit,
-    };
-  }
-
-  async findAllByName({
-    name,
-    page = 1,
-    limit = 25,
-  }: {
-    name: string;
-    page: number;
-    limit: number;
-  }): Promise<ServiceResponseArray<Product>> {
-    const skip = (page - 1) * limit;
-    const query = { name: { $regex: new RegExp(name, 'i') } };
-
-    const [products, total] = await Promise.all([
-      this.productModel
-        .find(query)
-        .sort({ name: 1 })
-        .skip(skip)
-        .limit(limit)
-        .exec(),
+      this.productModel.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
       this.productModel.countDocuments(query),
     ]);
 
@@ -123,6 +110,10 @@ export class ProductsService {
   }
 
   async deleteById(id: Types.ObjectId): Promise<void> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException('Product not found');
+    }
+
     await this.productModel.deleteOne({ _id: id }).exec();
   }
 }

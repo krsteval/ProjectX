@@ -29,7 +29,7 @@ import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interc
 @UsePipes(new ValidationPipe())
 @Controller({ path: 'brands', version: '2' })
 @UseInterceptors(JsonApiResponseInterceptor)
-export class BrandController {
+export class BrandsController {
   constructor(private readonly brandService: BrandsService) {}
 
   @Post()

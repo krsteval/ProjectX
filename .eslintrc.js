@@ -5,7 +5,7 @@ module.exports = {
     tsconfigRootDir: __dirname,
     sourceType: 'module',
   },
-  plugins: ['@typescript-eslint/eslint-plugin'],
+  plugins: ['@typescript-eslint/eslint-plugin', 'unused-imports', 'import'],
   extends: [
     'plugin:@typescript-eslint/recommended',
     'plugin:prettier/recommended',
@@ -40,5 +40,9 @@ module.exports = {
         message: '"it" should start with "should"',
       },
     ],
+    'unused-imports/no-unused-imports': 'error',
+    'import/no-unused-modules': [1, {
+      'unusedExports': true
+    }],
   },
 };

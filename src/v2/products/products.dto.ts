@@ -8,9 +8,11 @@ import {
   IsUrl,
   Min,
   ArrayMinSize,
+  IsOptional,
 } from 'class-validator';
 import { GenderEnum, SeasonEnum } from './types';
 import { CATEGORY_IDS } from '../categories/consts';
+import { Type } from 'class-transformer';
 
 export class CreateProductDto {
   @IsString()
@@ -61,3 +63,32 @@ export class CreateProductDto {
   @ArrayMinSize(1)
   images: string[];
 }
+
+export class FindAllProductsDto {
+  @IsString()
+  @IsOptional()
+  search?: string;
+
+  @IsNumber({}, { message: 'page must be a number' })
+  @Type(() => Number)
+  @IsOptional()
+  @Min(1)
+  page?: number;
+
+  @IsNumber({}, { message: 'limit must be a number' })
+  @Type(() => Number)
+  @IsOptional()
+  @Min(1)
+  limit?: number;
+}
+
+class ProductByIdDto {
+  @IsMongoId()
+  @IsNotEmpty()
+  id: string;
+}
+
+export class DeleteProductDto extends ProductByIdDto {}
+
+export class GetProductByIdDto extends ProductByIdDto {}
+

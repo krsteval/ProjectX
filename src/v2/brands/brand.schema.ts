@@ -15,7 +15,7 @@ import { IsString, IsUrl, MaxLength } from 'class-validator';
   },
 })
 export class Brand extends Document {
-  @Prop({ required: true, minlength: 2, maxlength: 32 })
+  @Prop({ required: true, minlength: 2, maxlength: 36 })
   @IsString()
   name: string;
 
@@ -32,4 +32,4 @@ export class Brand extends Document {
 
 export const BrandSchema = SchemaFactory.createForClass(Brand);
 
-BrandSchema.index({ name: 'text' });
+BrandSchema.index({ name: 1 }, { unique: true });

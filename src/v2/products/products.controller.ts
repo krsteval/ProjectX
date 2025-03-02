@@ -4,12 +4,17 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   Post,
   UseGuards,
   UsePipes,
+  Query,
+  UseInterceptors,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
-import { CreateProductDto } from './products.dto';
+import { CreateProductDto, FindAllProductsDto } from './products.dto';
 import { ValidationPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
@@ -17,26 +22,25 @@ import { Roles } from '../../roles/roles.decorator';
 import { RoleEnum } from '../../roles/roles.enum';
 import { ProductsService } from './products.service';
 import { Types } from 'mongoose';
+import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
 
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @Roles(RoleEnum.admin)
 @UsePipes(new ValidationPipe({ transform: true }))
+@UseInterceptors(JsonApiResponseInterceptor)
 @Controller({ path: 'products', version: '2' })
-export class ProductController {
+export class ProductsController {
   constructor(private readonly productService: ProductsService) {}
 
-  // @Get()
-  // async findAll(@Query('name') name: string, @Query('page') page: number) {
-  //   if (name) {
-  //     return this.productService.findAllByName(name, page);
-  //   }
-  //   return this.productService.findAll(page, limit);
-  // }
+  @Get()
+  async findAll(@Query() query: FindAllProductsDto) {
+    return this.productService.findAll(query);
+  }
 
-  // @Get(':id')
-  // async findOne(@Param('id') id: string) {
-  //   return this.productService.findById(id);
-  // }
+  @Get(':id')
+  async findOne(@Param('id') id: Types.ObjectId) {
+    return this.productService.findById(id);
+  }
 
   @Post()
   async create(@Body() product: CreateProductDto) {
@@ -44,7 +48,8 @@ export class ProductController {
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id') id: Types.ObjectId) {
-    return await this.productService.deleteById(id);
+    await this.productService.deleteById(id);
   }
 }

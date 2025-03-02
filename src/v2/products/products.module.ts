@@ -1,7 +1,7 @@
 import { MongooseModule } from '@nestjs/mongoose';
 import { Module } from '@nestjs/common';
 import { ProductsService } from './products.service';
-import { ProductController } from './products.controller';
+import { ProductsController } from './products.controller';
 import { Product, ProductSchema } from './product.schema';
 import { BrandsV2Module } from '../brands/brands.module';
 
@@ -10,7 +10,7 @@ import { BrandsV2Module } from '../brands/brands.module';
     MongooseModule.forFeature([{ name: Product.name, schema: ProductSchema }]),
     BrandsV2Module,
   ],
-  controllers: [ProductController],
+  controllers: [ProductsController],
   providers: [ProductsService],
 })
 export class ProductsV2Module {}
