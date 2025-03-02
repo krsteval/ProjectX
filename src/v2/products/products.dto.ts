@@ -64,6 +64,8 @@ export class CreateProductDto {
   images: string[];
 }
 
+export class UpdateProductDto extends CreateProductDto {}
+
 export class FindAllProductsDto {
   @IsString()
   @IsOptional()

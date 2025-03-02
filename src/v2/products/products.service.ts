@@ -11,7 +11,7 @@ import {
   ServiceResponseArray,
   ServiceResponseObject,
 } from '../../utils/json-api-response.interceptor';
-import { CreateProductDto } from './products.dto';
+import { CreateProductDto, UpdateProductDto } from './products.dto';
 import { BrandsService } from '../brands/brands.service';
 import { CATEGORIES } from '../categories/consts';
 import { Brand } from '../brands/brand.schema';
@@ -35,8 +35,6 @@ export class ProductsService {
   }): Promise<ServiceResponseArray<Product>> {
     const skip = (page - 1) * limit;
     let query = {};
-
-    console.log("search", search,skip, page, limit);
 
     // If search is provided, add a query to the search
     if(search && search.length > 0){
@@ -107,6 +105,20 @@ export class ProductsService {
 
     const product = new this.productModel(newProductData);
     return { data: await product.save() };
+  }
+
+  async update(id: Types.ObjectId, data: UpdateProductDto): Promise<ServiceResponseObject<Product>> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException('Product not found');
+    }
+
+    const product = await this.productModel.findByIdAndUpdate(id, data, { new: true }).exec();
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return { data: product };
   }
 
   async deleteById(id: Types.ObjectId): Promise<void> {

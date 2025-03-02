@@ -19,6 +19,7 @@ import {
     generateProductData,
 } from './utils/generateTestingData';
 import { CATEGORIES } from '../src/v2/categories/consts';
+import { create } from 'domain';
 
 describe('ProductControllerV2 (e2e)', () => {
     let app: INestApplication;
@@ -153,7 +154,7 @@ describe('ProductControllerV2 (e2e)', () => {
             ]);
         });
 
-        it('should return 400 if brand id is not valid', async () => {
+        it('should return 404 if brand id is not valid', async () => {
             const productData = generateProductData({
                 brandId: new Types.ObjectId(),
                 categoryId: CATEGORIES.footwear_sneakers.id,
@@ -258,6 +259,125 @@ describe('ProductControllerV2 (e2e)', () => {
 
             const response = await request(app.getHttpServer())
                 .post('/api/v2/brands')
+                .set('Authorization', `Bearer ${authTokenUser}`)
+                .send(productData)
+                .expect(403);
+
+            expect(response.body.message).toBe('Forbidden resource');
+            expect(response.body.error).toBe('Forbidden');
+        });
+    });
+
+    describe('/products/:id (PUT) - Update Product', () => {
+        it('should return 400 if product data is not valid', async () => {
+            const productData = generateProductData({
+                brandId: brand.id as Types.ObjectId,
+                categoryId: CATEGORIES.footwear_sneakers.id,
+            });
+
+            const createdProduct = (await app.get(ProductsService).create(productData)).data;
+            cleanupArray.push(createdProduct);
+
+            const invalidUpdatedProductData = {
+                ...productData,
+                name: undefined,
+                description: undefined,
+                gender: 'invalid',
+                season: 'invalid',
+                sizes: [],
+                images: ['invalid'],
+            };
+
+            const response = await request(app.getHttpServer())
+                .put(`/api/v2/products/${createdProduct.id}`)
+                .set('Content-Type', 'application/json')
+                .set('Authorization', `Bearer ${authTokenAdmin}`)
+                .send(invalidUpdatedProductData)
+                .expect(400);
+
+            expect(response.body.message).toEqual([
+                'name should not be empty',
+                'name must be a string',
+                'description should not be empty',
+                'description must be a string',
+                'gender must be one of the following values: male, female, unisex',
+                'season must be one of the following values: spring_summer, fall_winter',
+                'sizes must contain at least 1 elements',
+                'each value in images must be a URL address',
+            ]);
+        });
+
+        it('should return 404 if product id is not valid', async () => {
+            const productData = generateProductData({
+                brandId: new Types.ObjectId(),
+                categoryId: CATEGORIES.footwear_sneakers.id,
+            });
+
+            const response = await request(app.getHttpServer())
+                .put('/api/v2/products/123')
+                .set('Content-Type', 'application/json')
+                .set('Authorization', `Bearer ${authTokenAdmin}`)
+                .send(productData)
+                .expect(404);
+
+            expect(response.body.message).toBe('Product not found');
+        });
+
+        it('should return 200 and update a product', async () => {
+            const productData = generateProductData({
+                brandId: brand.id as Types.ObjectId,
+                categoryId: CATEGORIES.footwear_sneakers.id,
+            });
+
+            const createdProduct = (await app.get(ProductsService).create(productData)).data;
+            cleanupArray.push(createdProduct);
+
+            const updatedProductData = {...productData, name: "Updated Product", description: "Updated Description", categoryId: CATEGORIES.footwear_boots.id };
+            const response = await request(app.getHttpServer())
+                .put(`/api/v2/products/${createdProduct.id}`)
+                .set('Content-Type', 'application/json')
+                .set('Authorization', `Bearer ${authTokenAdmin}`)
+                .send(updatedProductData)
+                .expect(200);
+
+            const updatedProduct = response.body.data;
+
+            expect(updatedProduct.id).toBeDefined();
+            expect(updatedProduct.name).toBe(updatedProductData.name);
+            expect(updatedProduct.description).toBe(updatedProductData.description);
+            expect(updatedProduct.categoryId).toBe(updatedProductData.categoryId);
+            expect(updatedProduct.categoryName).toBe(createdProduct.categoryName);
+            expect(updatedProduct.brandId).toBe(createdProduct.brandId);
+            expect(updatedProduct.brandName).toBe(createdProduct.brandName);
+        });
+
+
+        it('should return 401 when updating product without auth token', async () => {
+            const productData = generateProductData({
+                brandId: brand.id as Types.ObjectId,
+                categoryId: CATEGORIES.footwear_sneakers.id,
+            });
+
+            const createdProduct = (await app.get(ProductsService).create(productData)).data;
+            cleanupArray.push(createdProduct);
+
+            await request(app.getHttpServer())
+                .put(`/api/v2/products/${createdProduct.id}`)
+                .send(productData)
+                .expect(401);
+        });
+
+        it('should return 403 when updating product with user auth token', async () => {
+            const productData = generateProductData({
+                brandId: brand.id as Types.ObjectId,
+                categoryId: CATEGORIES.footwear_sneakers.id,
+            });
+
+            const createdProduct = (await app.get(ProductsService).create(productData)).data;
+            cleanupArray.push(createdProduct);
+
+            const response = await request(app.getHttpServer())
+                .put(`/api/v2/products/${createdProduct.id}`)
                 .set('Authorization', `Bearer ${authTokenUser}`)
                 .send(productData)
                 .expect(403);
