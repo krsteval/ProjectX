@@ -23,8 +23,10 @@ import { BrandModule } from './brands/brand.module';
 import { FavProductModule } from './fav-products/fav-product.module';
 import { PurchasesProductModule } from './purchases/purchases-product.module';
 import { MarketingUsersModule } from './users/marketing.users.module';
-import { BrandV2Module } from './v2/brands/brands.module';
+import { BrandsV2Module } from './v2/brands/brands.module';
 import { CategoriesV2Module } from './v2/categories/categories.module';
+import { ProductsV2Module } from './v2/products/products.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -70,8 +72,9 @@ import { CategoriesV2Module } from './v2/categories/categories.module';
     FavProductModule,
     PurchasesProductModule,
     MarketingUsersModule,
-    BrandV2Module,
+    BrandsV2Module,
     CategoriesV2Module,
+    ProductsV2Module,
   ],
 })
 export class AppModule {}

@@ -3,7 +3,7 @@ import { HttpStatus, INestApplication, VersioningType } from '@nestjs/common';
 import request = require('supertest');
 import { AppModule } from '../src/app.module';
 import { Brand } from '../src/v2/brands/brand.schema';
-import { BrandService } from '../src/v2/brands/brands.service';
+import { BrandsService } from '../src/v2/brands/brands.service';
 import { Connection, Types } from 'mongoose';
 import {
   ADMIN_EMAIL,
@@ -12,16 +12,7 @@ import {
   TESTER_PASSWORD,
 } from './utils/constants';
 import { getConnectionToken } from '@nestjs/mongoose';
-
-function generateBrandData(number: number = 1) {
-  return {
-    name: `E2E:Brand ${Math.floor(
-      Date.now() / number + Math.random() * number * 1000,
-    )}`,
-    description: 'Test Description',
-    logoUrl: 'https://via.placeholder.com/150',
-  };
-}
+import { generateBrandData } from './utils/generateTestingData';
 
 describe('BrandControllerV2 (e2e)', () => {
   let app: INestApplication;
@@ -73,7 +64,7 @@ describe('BrandControllerV2 (e2e)', () => {
     if (cleanupArray && cleanupArray.length > 0) {
       try {
         const promises = cleanupArray.map((brand) =>
-          app.get(BrandService).deleteById(brand.id as Types.ObjectId),
+          app.get(BrandsService).deleteById(brand.id as Types.ObjectId),
         );
         await Promise.all(promises);
         cleanupArray = [];
@@ -88,7 +79,7 @@ describe('BrandControllerV2 (e2e)', () => {
       // Ensure all cleanup is done
       if (cleanupArray.length > 0) {
         const promises = cleanupArray.map((brand) =>
-          app.get(BrandService).deleteById(brand.id as Types.ObjectId),
+          app.get(BrandsService).deleteById(brand.id as Types.ObjectId),
         );
         await Promise.all(promises);
       }
@@ -129,7 +120,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 409 when creating a brand with the same name', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -190,7 +181,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 200 and get all brands with pagination', async () => {
       const brandData = generateBrandData();
 
-      const brand = (await app.get(BrandService).create(brandData)).data;
+      const brand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(brand);
 
       const response = await request(app.getHttpServer())
@@ -216,7 +207,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
       await Promise.all(
         brandDataArray.map(async (brandData) => {
-          const brand = (await app.get(BrandService).create(brandData)).data;
+          const brand = (await app.get(BrandsService).create(brandData)).data;
           cleanupArray.push(brand);
         }),
       );
@@ -239,7 +230,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
       await Promise.all(
         brandDataArray.map(async (brandData) => {
-          const brand = (await app.get(BrandService).create(brandData)).data;
+          const brand = (await app.get(BrandsService).create(brandData)).data;
           cleanupArray.push(brand);
         }),
       );
@@ -266,7 +257,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
       await Promise.all(
         brandDataArray.map(async (brandData) => {
-          const brand = (await app.get(BrandService).create(brandData)).data;
+          const brand = (await app.get(BrandsService).create(brandData)).data;
           cleanupArray.push(brand);
         }),
       );
@@ -289,8 +280,8 @@ describe('BrandControllerV2 (e2e)', () => {
       const brandData1 = generateBrandData();
       const brandData2 = generateBrandData();
 
-      const brand1 = (await app.get(BrandService).create(brandData1)).data;
-      const brand2 = (await app.get(BrandService).create(brandData2)).data;
+      const brand1 = (await app.get(BrandsService).create(brandData1)).data;
+      const brand2 = (await app.get(BrandsService).create(brandData2)).data;
 
       cleanupArray.push(brand1, brand2);
 
@@ -319,10 +310,10 @@ describe('BrandControllerV2 (e2e)', () => {
         name: 'Dont Match',
       };
 
-      const brand1 = (await app.get(BrandService).create(brandData1)).data;
-      const brand2 = (await app.get(BrandService).create(brandData2)).data;
+      const brand1 = (await app.get(BrandsService).create(brandData1)).data;
+      const brand2 = (await app.get(BrandsService).create(brandData2)).data;
       const dontMatchBrand = (
-        await app.get(BrandService).create(dontMatchBrandData)
+        await app.get(BrandsService).create(dontMatchBrandData)
       ).data;
 
       cleanupArray.push(brand1, brand2, dontMatchBrand);
@@ -352,7 +343,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 200 and get brand by id', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -391,7 +382,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 401 when getting brand without auth token', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -406,7 +397,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 204 when deleting brand', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -439,7 +430,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 401 when deleting brand without auth token', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -452,7 +443,7 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 403 when deleting brand with user auth token', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())

@@ -15,7 +15,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { BrandService } from './brands.service';
+import { BrandsService } from './brands.service';
 import { CreateBrandDto } from './brands.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
@@ -30,7 +30,7 @@ import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interc
 @Controller({ path: 'brands', version: '2' })
 @UseInterceptors(JsonApiResponseInterceptor)
 export class BrandController {
-  constructor(private readonly brandService: BrandService) {}
+  constructor(private readonly brandService: BrandsService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

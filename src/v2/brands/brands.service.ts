@@ -13,7 +13,7 @@ import {
 } from '../../utils/json-api-response.interceptor';
 
 @Injectable()
-export class BrandService {
+export class BrandsService {
   constructor(
     @InjectModel(Brand.name)
     private brandModel: Model<Brand>,
@@ -72,7 +72,9 @@ export class BrandService {
     };
   }
 
-  async findById(id: Types.ObjectId): Promise<ServiceResponseObject<Brand>> {
+  async findById(
+    id: Types.ObjectId | string,
+  ): Promise<ServiceResponseObject<Brand>> {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException('Brand not found');
     }
