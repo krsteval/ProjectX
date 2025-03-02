@@ -120,7 +120,8 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 409 when creating a brand with the same name', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData))
+        .data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -163,7 +164,7 @@ describe('BrandControllerV2 (e2e)', () => {
         .expect(HttpStatus.UNAUTHORIZED);
     });
 
-    it('should return 401 when creating brand with user auth token', async () => {
+    it('should return 403 when creating brand with user auth token', async () => {
       const brandData = generateBrandData();
 
       const response = await request(app.getHttpServer())
@@ -287,7 +288,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
       const response = await request(app.getHttpServer())
         .get('/api/v2/brands')
-        .query({ name: brandData2.name.toLowerCase().trim() })
+        .query({ search: brandData2.name.toLowerCase().trim() })
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
@@ -320,7 +321,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
       const response = await request(app.getHttpServer())
         .get('/api/v2/brands')
-        .query({ name: 'E2E:Brand'.toLowerCase() })
+        .query({ search: 'E2E:Brand'.toLowerCase() })
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
 
@@ -343,7 +344,8 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 200 and get brand by id', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData))
+        .data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -382,7 +384,8 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 401 when getting brand without auth token', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData))
+        .data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -397,7 +400,8 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 204 when deleting brand', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData))
+        .data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -430,7 +434,8 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 401 when deleting brand without auth token', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData))
+        .data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())
@@ -443,7 +448,8 @@ describe('BrandControllerV2 (e2e)', () => {
     it('should return 403 when deleting brand with user auth token', async () => {
       const brandData = generateBrandData();
 
-      const createdBrand = (await app.get(BrandsService).create(brandData)).data;
+      const createdBrand = (await app.get(BrandsService).create(brandData))
+        .data;
       cleanupArray.push(createdBrand);
 
       const response = await request(app.getHttpServer())

@@ -19,14 +19,12 @@ export class Brand extends Document {
   @IsString()
   name: string;
 
-  @Prop({ required: false })
+  @Prop({ required: false, minlength: 2, maxlength: 255 })
   @IsString()
-  @MaxLength(255)
   description?: string;
 
-  @Prop({ required: true })
+  @Prop({ required: true, maxlength: 255 })
   @IsUrl()
-  @MaxLength(255)
   logoUrl: string;
 }
 
