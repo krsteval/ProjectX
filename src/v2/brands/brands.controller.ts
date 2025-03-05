@@ -15,8 +15,8 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { BrandService } from './brands.service';
-import { CreateBrandDto } from './brands.dto';
+import { BrandsService } from './brands.service';
+import { CreateBrandDto, FindAllBrandsDto } from './brands.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
 import { Types } from 'mongoose';
@@ -29,8 +29,8 @@ import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interc
 @UsePipes(new ValidationPipe())
 @Controller({ path: 'brands', version: '2' })
 @UseInterceptors(JsonApiResponseInterceptor)
-export class BrandController {
-  constructor(private readonly brandService: BrandService) {}
+export class BrandsController {
+  constructor(private readonly brandService: BrandsService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -40,23 +40,12 @@ export class BrandController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  async findAll(
-    @Query('name') name?: string,
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
-  ) {
-    const pageNum = page ? parseInt(page.toString(), 10) : 1;
-    const limitNum = limit ? parseInt(limit.toString(), 10) : 25;
-
-    if (name && name?.length > 0) {
-      return await this.brandService.findAllByName({
-        name,
-        page: pageNum,
-        limit: limitNum,
-      });
-    }
-
-    return await this.brandService.findAll({ page: pageNum, limit: limitNum });
+  async findAll(@Query() query: FindAllBrandsDto) {
+    return await this.brandService.findAll({
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
   }
 
   @Get(':id')

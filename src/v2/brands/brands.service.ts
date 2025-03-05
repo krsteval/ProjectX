@@ -1,7 +1,6 @@
 import {
   ConflictException,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -13,55 +12,36 @@ import {
 } from '../../utils/json-api-response.interceptor';
 
 @Injectable()
-export class BrandService {
+export class BrandsService {
   constructor(
     @InjectModel(Brand.name)
     private brandModel: Model<Brand>,
   ) {}
 
   async findAll({
+    search,
     page = 1,
     limit = 25,
   }: {
-    page: number;
-    limit: number;
+    search?: string;
+    page?: number;
+    limit?: number;
   }): Promise<ServiceResponseArray<Brand>> {
     const skip = (page - 1) * limit;
-    const [brands, total] = await Promise.all([
-      this.brandModel.find().sort({ name: 1 }).skip(skip).limit(limit).exec(),
-      this.brandModel.countDocuments(),
-    ]);
+    let query = {};
 
-    return {
-      data: brands,
-      total,
-      page,
-      limit,
-    };
-  }
+    if (search && search.length > 0) {
+      query = { name: { $regex: search, $options: 'i' } };
+    }
 
-  async findAllByName({
-    name,
-    page = 1,
-    limit = 25,
-  }: {
-    name: string;
-    page: number;
-    limit: number;
-  }): Promise<ServiceResponseArray<Brand>> {
-    const skip = (page - 1) * limit;
     const [brands, total] = await Promise.all([
       this.brandModel
-        .find({
-          $text: { $search: `"${name}"` },
-        })
+        .find(query)
         .sort({ name: 1 })
         .skip(skip)
         .limit(limit)
         .exec(),
-      this.brandModel.countDocuments({
-        $text: { $search: `"${name}"` },
-      }),
+      this.brandModel.countDocuments(query),
     ]);
 
     return {
@@ -72,7 +52,9 @@ export class BrandService {
     };
   }
 
-  async findById(id: Types.ObjectId): Promise<ServiceResponseObject<Brand>> {
+  async findById(
+    id: Types.ObjectId | string,
+  ): Promise<ServiceResponseObject<Brand>> {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException('Brand not found');
     }

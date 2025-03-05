@@ -15,21 +15,19 @@ import { IsString, IsUrl, MaxLength } from 'class-validator';
   },
 })
 export class Brand extends Document {
-  @Prop({ required: true, minlength: 2, maxlength: 32 })
+  @Prop({ required: true, minlength: 2, maxlength: 36 })
   @IsString()
   name: string;
 
-  @Prop({ required: false })
+  @Prop({ required: false, minlength: 2, maxlength: 255 })
   @IsString()
-  @MaxLength(255)
   description?: string;
 
-  @Prop({ required: true })
+  @Prop({ required: true, maxlength: 255 })
   @IsUrl()
-  @MaxLength(255)
   logoUrl: string;
 }
 
 export const BrandSchema = SchemaFactory.createForClass(Brand);
 
-BrandSchema.index({ name: 'text' });
+BrandSchema.index({ name: 1 }, { unique: true });

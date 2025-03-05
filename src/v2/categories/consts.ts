@@ -140,5 +140,6 @@ export const CATEGORIES: Record<string, Category> = {
     name: 'Wallets & Cardholders',
     parent: PARENT_CATEGORIES.accessories,
   },
-
 } as const;
+
+export const CATEGORY_IDS = Object.keys(CATEGORIES);
