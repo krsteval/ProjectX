@@ -69,6 +69,26 @@ export class BrandsService {
     };
   }
 
+  async updateById(
+    id: Types.ObjectId | string,
+    data: Partial<Brand>,
+  ): Promise<ServiceResponseObject<Brand>> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException('Brand not found');
+    }
+
+    const brand = await this.brandModel
+      .findByIdAndUpdate(id, data, { new: true })
+      .exec();
+
+    if (!brand) {
+      throw new NotFoundException('Brand not found');
+    }
+    return {
+      data: brand,
+    };
+  }
+
   async create(data: Partial<Brand>): Promise<ServiceResponseObject<Brand>> {
     const existingBrand = await this.brandModel.findOne({
       name: { $regex: `^${data.name}$`, $options: 'i' },

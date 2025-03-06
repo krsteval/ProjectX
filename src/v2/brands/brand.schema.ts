@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { IsString, IsUrl, MaxLength } from 'class-validator';
+import { IsString, IsUrl } from 'class-validator';
 
 @Schema({
   timestamps: true,
@@ -8,7 +8,7 @@ import { IsString, IsUrl, MaxLength } from 'class-validator';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id;
+      ret.id = ret._id.toString();
       delete ret._id;
       return ret;
     },
