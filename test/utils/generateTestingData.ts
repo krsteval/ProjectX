@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import { GenderEnum } from '../../src/v2/products/types';
 import { CreateProductDto } from '../../src/v2/products/products.dto';
 import { CreateBrandDto } from '../../src/v2/brands/brands.dto';
+import { CreateOfferDto } from '../../src/v2/offers/offers.dto';
 
 export function generateBrandData(): CreateBrandDto {
   return {
@@ -34,5 +35,30 @@ export function generateProductData({
     ],
     baseColor: 'red',
     sizes: ['S', 'M', 'L'],
+  };
+}
+
+export function generateOfferData({
+  brandId,
+  categoryId,
+}: {
+  brandId: Types.ObjectId;
+  categoryId: string;
+}): CreateOfferDto {
+  const product = generateProductData({
+    brandId,
+    categoryId,
+  });
+
+  const THIRTY_DAYS_IN_MS = 1000 * 60 * 60 * 24 * 30;
+  const THIRTY_MINUTES_IN_MS = 1000 * 60 * 30;
+  const expiresAt = new Date(Date.now() + THIRTY_DAYS_IN_MS).toISOString();
+  const startsAt = new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString();
+
+  return {
+    ...product,
+    name: `E2E:Offer ${new Types.ObjectId().toString()}`,
+    expiresAt,
+    startsAt,
   };
 }
