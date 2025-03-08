@@ -15,7 +15,11 @@ import {
   HttpStatus,
   Put,
 } from '@nestjs/common';
-import { CreateProductDto, FindAllProductsDto, UpdateProductDto } from './products.dto';
+import {
+  CreateProductDto,
+  FindAllProductsDto,
+  UpdateProductDto,
+} from './products.dto';
 import { ValidationPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
@@ -49,7 +53,10 @@ export class ProductsController {
   }
 
   @Put(':id')
-  async update(@Param('id') id: Types.ObjectId, @Body() product: UpdateProductDto) {
+  async update(
+    @Param('id') id: Types.ObjectId,
+    @Body() product: UpdateProductDto,
+  ) {
     return this.productService.update(id, product);
   }
 

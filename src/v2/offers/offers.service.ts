@@ -104,8 +104,6 @@ export class OffersService {
       };
     }
 
-    console.log(query, skip, limit, page);
-
     const [offers, total] = await Promise.all([
       this.offerModel
         .find(query)
@@ -115,8 +113,6 @@ export class OffersService {
         .exec(),
       this.offerModel.countDocuments(query),
     ]);
-
-    console.log(offers, total);
 
     return {
       data: offers,
