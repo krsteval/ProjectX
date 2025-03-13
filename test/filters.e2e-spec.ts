@@ -13,7 +13,7 @@ import {
 } from './utils/constants';
 import { getConnectionToken } from '@nestjs/mongoose';
 import {
-  generateBrandData,
+  generateCreateBrandDto,
   generateCreateOfferDto,
 } from './utils/generateTestingData';
 import { CATEGORIES } from '../src/v2/categories/consts';
@@ -69,8 +69,8 @@ describe('FiltersControllerV2 (e2e)', () => {
     authTokenUser = loginUserResponse.body.token;
 
     // Create brands that will be used for testing
-    brand1 = (await app.get(BrandsService).create(generateBrandData())).data;
-    brand2 = (await app.get(BrandsService).create(generateBrandData())).data;
+    brand1 = (await app.get(BrandsService).create(generateCreateBrandDto())).data;
+    brand2 = (await app.get(BrandsService).create(generateCreateBrandDto())).data;
   });
 
   afterEach(async () => {
@@ -253,7 +253,7 @@ describe('FiltersControllerV2 (e2e)', () => {
       // Create 25 offers all with different brands with category footwear_sneakers
       const offersDataArray = Array.from({ length: 25 }, () => {
         const brandData = {
-          ...generateBrandData(),
+          ...generateCreateBrandDto(),
           id: new Types.ObjectId(),
         };
 
@@ -303,7 +303,7 @@ describe('FiltersControllerV2 (e2e)', () => {
       // Create 25 offers all with different brands with category footwear_sneakers
       const offersDataArray = Array.from({ length: 25 }, () => {
         const brandData = {
-          ...generateBrandData(),
+          ...generateCreateBrandDto(),
           id: new Types.ObjectId(),
         };
 
@@ -353,7 +353,7 @@ describe('FiltersControllerV2 (e2e)', () => {
       // Create 25 offers all with different brands with category footwear_sneakers
       const offersDataArray = Array.from({ length: 25 }, () => {
         const brandData = {
-          ...generateBrandData(),
+          ...generateCreateBrandDto(),
           id: new Types.ObjectId(),
         };
 
@@ -404,7 +404,7 @@ describe('FiltersControllerV2 (e2e)', () => {
       // Create 25 offers all with different brands with category footwear_sneakers
       const offersDataArray = Array.from({ length: 25 }, () => {
         const brandData = {
-          ...generateBrandData(),
+          ...generateCreateBrandDto(),
           id: new Types.ObjectId(),
         };
 

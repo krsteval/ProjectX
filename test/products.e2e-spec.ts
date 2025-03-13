@@ -19,8 +19,8 @@ import { getConnectionToken } from '@nestjs/mongoose';
 import { ProductsService } from '../src/v2/products/products.service';
 import { Product } from '../src/v2/products/product.schema';
 import {
-  generateBrandData,
-  generateProductData,
+  generateCreateBrandDto,
+  generateCreateProductDto,
 } from './utils/generateTestingData';
 import { CATEGORIES } from '../src/v2/categories/consts';
 
@@ -72,11 +72,11 @@ describe('ProductControllerV2 (e2e)', () => {
     authTokenUser = loginUserResponse.body.token;
 
     // Create a brand that will be used for testing
-    brand = (await app.get(BrandsService).create(generateBrandData())).data;
+    brand = (await app.get(BrandsService).create(generateCreateBrandDto())).data;
     brandUsedInSearch = (
       await app
         .get(BrandsService)
-        .create({ ...generateBrandData(), name: 'Find me' })
+        .create({ ...generateCreateBrandDto(), name: 'Find me' })
     ).data;
   });
 
@@ -129,7 +129,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
   describe('/products (POST) - Create Product', () => {
     it('should return 400 if product data is not valid', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -164,7 +164,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 404 if brand id is not valid', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: new Types.ObjectId(),
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -180,7 +180,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 400 if category id is not valid', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: 'invalid',
       });
@@ -196,7 +196,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 201 and create a new product', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -228,7 +228,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 409 when creating a product with the same name', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -249,7 +249,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when creating product without auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -261,7 +261,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 403 when creating product with user auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -279,7 +279,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
   describe('/products/:id (PUT) - Update Product', () => {
     it('should return 400 if product data is not valid', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -319,7 +319,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 404 if product id is not valid', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: new Types.ObjectId(),
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -335,7 +335,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and update a product', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -370,7 +370,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when updating product without auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -387,7 +387,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 403 when updating product with user auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -411,7 +411,7 @@ describe('ProductControllerV2 (e2e)', () => {
   describe('/products (GET) - Get Products', () => {
     it('should return 200 and return all products without query params (default page & limit)', async () => {
       const productDataArray = Array.from({ length: 30 }, () =>
-        generateProductData({
+        generateCreateProductDto({
           brandId: brand.id as Types.ObjectId,
           categoryId: CATEGORIES.footwear_sneakers.id,
         }),
@@ -442,7 +442,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
     it('should return 200 and return all products on page 2 with limit 10', async () => {
       const productDataArray = Array.from({ length: 25 }, () =>
-        generateProductData({
+        generateCreateProductDto({
           brandId: brand.id as Types.ObjectId,
           categoryId: CATEGORIES.footwear_sneakers.id,
         }),
@@ -475,7 +475,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
     it('should return 200 and return empty array if page is out of bounds', async () => {
       const productDataArray = Array.from({ length: 25 }, () =>
-        generateProductData({
+        generateCreateProductDto({
           brandId: brand.id as Types.ObjectId,
           categoryId: CATEGORIES.footwear_sneakers.id,
         }),
@@ -507,11 +507,11 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all products that partially match the name', async () => {
-      const productData1 = generateProductData({
+      const productData1 = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const productData2 = generateProductData({
+      const productData2 = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -544,11 +544,11 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all products that fully match the name', async () => {
-      const productData1 = generateProductData({
+      const productData1 = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const productData2 = generateProductData({
+      const productData2 = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -581,11 +581,11 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all products that partially match the brand name', async () => {
-      const productData1 = generateProductData({
+      const productData1 = generateCreateProductDto({
         brandId: brandUsedInSearch.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const productData2 = generateProductData({
+      const productData2 = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -616,11 +616,11 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all products that fully match the brand name', async () => {
-      const productData1 = generateProductData({
+      const productData1 = generateCreateProductDto({
         brandId: brandUsedInSearch.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const productData2 = generateProductData({
+      const productData2 = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -653,7 +653,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
   describe('/products/:id (GET) - Get Product by Id', () => {
     it('should return 200 and get product by id', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -706,7 +706,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when getting product without auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -726,7 +726,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
   describe('/products/delete/:id (DELETE) - Delete Product', () => {
     it('should return 204 when deleting product', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -768,7 +768,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when deleting product without auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -786,7 +786,7 @@ describe('ProductControllerV2 (e2e)', () => {
     });
 
     it('should return 403 when deleting product with user auth token', async () => {
-      const productData = generateProductData({
+      const productData = generateCreateProductDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });

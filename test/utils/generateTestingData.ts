@@ -4,7 +4,8 @@ import { GenderEnum } from '../../src/v2/products/types';
 import { CreateProductDto } from '../../src/v2/products/products.dto';
 import { CreateBrandDto } from '../../src/v2/brands/brands.dto';
 import { CreateOfferDto } from '../../src/v2/offers/offers.dto';
-export function generateBrandData(): CreateBrandDto {
+
+export function generateCreateBrandDto(): CreateBrandDto {
   return {
     name: `E2E:Brand ${new Types.ObjectId().toString()}`,
     description: 'Test Description',
@@ -12,7 +13,7 @@ export function generateBrandData(): CreateBrandDto {
   };
 }
 
-export function generateProductData({
+export function generateCreateProductDto({
   brandId,
   categoryId,
 }: {
@@ -48,7 +49,7 @@ export function generateCreateOfferDto({
   startsAt?: Date;
   expiresAt?: Date;
 }): CreateOfferDto {
-  const product = generateProductData({
+  const product = generateCreateProductDto({
     brandId,
     categoryId,
   });

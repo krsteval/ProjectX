@@ -13,7 +13,7 @@ import {
 } from './utils/constants';
 import { getConnectionToken } from '@nestjs/mongoose';
 import {
-  generateBrandData,
+  generateCreateBrandDto,
   generateCreateOfferDto,
 } from './utils/generateTestingData';
 import { CATEGORIES } from '../src/v2/categories/consts';
@@ -70,11 +70,11 @@ describe('OfferControllerV2 (e2e)', () => {
     authTokenUser = loginUserResponse.body.token;
 
     // Create a brand that will be used for testing
-    brand = (await app.get(BrandsService).create(generateBrandData())).data;
+    brand = (await app.get(BrandsService).create(generateCreateBrandDto())).data;
     brandUsedInSearch = (
       await app
         .get(BrandsService)
-        .create({ ...generateBrandData(), name: 'Find me offers.e2e' })
+        .create({ ...generateCreateBrandDto(), name: 'Find me offers.e2e' })
     ).data;
   });
 
