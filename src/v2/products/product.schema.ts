@@ -96,4 +96,6 @@ export class Product extends Document {
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
 
-ProductSchema.index({ name: 1, category: 1, brandName: 1 });
+ProductSchema.index({ name: 1 });
+ProductSchema.index({ categoryName: 1 });
+ProductSchema.index({ brandName: 1 });

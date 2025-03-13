@@ -14,28 +14,19 @@ import { IsDate } from 'class-validator';
       return ret;
     },
   },
+  // The discriminatorKey allows Mongoose to store and retrieve different models 
+  // that inherit from the same base schema (Product in this case)
+  discriminatorKey: 'type',
 })
 export class Offer extends Product {
   @Prop({
     required: true,
-    validate: {
-      validator: function (value: Date) {
-        return value > new Date();
-      },
-      message: 'Expiration date (expiresAt) must be in the future',
-    },
   })
   @IsDate()
   expiresAt: Date;
 
   @Prop({
     required: true,
-    validate: {
-      validator: function (value: Date) {
-        return value > new Date();
-      },
-      message: 'Start date (startsAt) must be in the future',
-    },
   })
   @IsDate()
   startsAt: Date;
@@ -46,4 +37,14 @@ export class Offer extends Product {
 
 export const OfferSchema = SchemaFactory.createForClass(Offer);
 
-OfferSchema.index({ name: 1, category: 1, brandName: 1, status: 1 });
+// Indexes coming from the Product schema
+// ProductSchema.index({ name: 1 });
+// ProductSchema.index({ categoryName: 1 });
+// ProductSchema.index({ brandName: 1 });
+OfferSchema.index({ status: 1 });
+
+OfferSchema.index({
+  status: 1,
+  startsAt: 1,
+  expiresAt: 1,
+});

@@ -27,6 +27,7 @@ import { BrandsV2Module } from './v2/brands/brands.module';
 import { CategoriesV2Module } from './v2/categories/categories.module';
 import { ProductsV2Module } from './v2/products/products.module';
 import { OffersV2Module } from './v2/offers/offers.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { OffersV2Module } from './v2/offers/offers.module';
       imports: [ConfigModule],
       inject: [ConfigService],
     }),
+    ScheduleModule.forRoot(),
     UsersModule,
     FilesModule,
     AuthModule,

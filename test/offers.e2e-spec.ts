@@ -14,11 +14,13 @@ import {
 import { getConnectionToken } from '@nestjs/mongoose';
 import {
   generateBrandData,
-  generateOfferData,
+  generateCreateOfferDto,
 } from './utils/generateTestingData';
 import { CATEGORIES } from '../src/v2/categories/consts';
 import { OffersService } from '../src/v2/offers/offers.service';
+import { OffersFactory } from '../src/v2/offers/offers.factory';
 import { Offer } from '../src/v2/offers/offer.schema';
+import { OfferStatusEnum } from '../src/v2/offers/types';
 
 describe('OfferControllerV2 (e2e)', () => {
   let app: INestApplication;
@@ -72,7 +74,7 @@ describe('OfferControllerV2 (e2e)', () => {
     brandUsedInSearch = (
       await app
         .get(BrandsService)
-        .create({ ...generateBrandData(), name: 'Find me' })
+        .create({ ...generateBrandData(), name: 'Find me offers.e2e' })
     ).data;
   });
 
@@ -80,7 +82,7 @@ describe('OfferControllerV2 (e2e)', () => {
     if (cleanupArray && cleanupArray.length > 0) {
       try {
         const promises = cleanupArray.map((offer) =>
-          app.get(OffersService).deleteById(offer.id as Types.ObjectId),
+          app.get(OffersFactory).deleteById(offer.id as Types.ObjectId),
         );
         await Promise.all(promises);
         cleanupArray = [];
@@ -95,7 +97,7 @@ describe('OfferControllerV2 (e2e)', () => {
       // Ensure all cleanup is done
       if (cleanupArray.length > 0) {
         const promises = cleanupArray.map((offer) =>
-          app.get(OffersService).deleteById(offer.id as Types.ObjectId),
+          app.get(OffersFactory).deleteById(offer.id as Types.ObjectId),
         );
         await Promise.all(promises);
       }
@@ -125,7 +127,7 @@ describe('OfferControllerV2 (e2e)', () => {
 
   describe('/offers (POST) - Create Offer', () => {
     it('should return 400 if offer data is not valid', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -160,7 +162,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 400 if startsAt and expiresAt are not valid', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -185,7 +187,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 404 if brand id is not valid', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: new Types.ObjectId(),
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -201,7 +203,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 400 if category id is not valid', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: 'invalid',
       });
@@ -217,7 +219,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 201 and create a new offer', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -251,7 +253,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 409 when creating an offer with the same name', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -271,7 +273,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when creating offer without auth token', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -283,7 +285,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 403 when creating offer with user auth token', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -431,7 +433,7 @@ describe('OfferControllerV2 (e2e)', () => {
   describe('/offers (GET) - Get Offers', () => {
     it('should return 200 and return all offers without query params (default page & limit)', async () => {
       const offersDataArray = Array.from({ length: 30 }, () =>
-        generateOfferData({
+        generateCreateOfferDto({
           brandId: brand.id as Types.ObjectId,
           categoryId: CATEGORIES.footwear_sneakers.id,
         }),
@@ -461,7 +463,7 @@ describe('OfferControllerV2 (e2e)', () => {
 
     it('should return 200 and return all offers on page 2 with limit 10', async () => {
       const offersDataArray = Array.from({ length: 25 }, () =>
-        generateOfferData({
+        generateCreateOfferDto({
           brandId: brand.id as Types.ObjectId,
           categoryId: CATEGORIES.footwear_sneakers.id,
         }),
@@ -491,7 +493,7 @@ describe('OfferControllerV2 (e2e)', () => {
 
     it('should return 200 and return empty array if page is out of bounds', async () => {
       const offersDataArray = Array.from({ length: 25 }, () =>
-        generateOfferData({
+        generateCreateOfferDto({
           brandId: brand.id as Types.ObjectId,
           categoryId: CATEGORIES.footwear_sneakers.id,
         }),
@@ -522,11 +524,11 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all offers that partially match the name', async () => {
-      const offerData1 = generateOfferData({
+      const offerData1 = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const offerData2 = generateOfferData({
+      const offerData2 = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -556,11 +558,11 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all offers that fully match the name', async () => {
-      const offerData1 = generateOfferData({
+      const offerData1 = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const offerData2 = generateOfferData({
+      const offerData2 = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -590,11 +592,11 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all offers that partially match the brand name', async () => {
-      const offerData1 = generateOfferData({
+      const offerData1 = generateCreateOfferDto({
         brandId: brandUsedInSearch.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const offerData2 = generateOfferData({
+      const offerData2 = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -623,11 +625,11 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return all offers that fully match the brand name', async () => {
-      const offerData1 = generateOfferData({
+      const offerData1 = generateCreateOfferDto({
         brandId: brandUsedInSearch.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
-      const offerData2 = generateOfferData({
+      const offerData2 = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -658,7 +660,7 @@ describe('OfferControllerV2 (e2e)', () => {
 
   describe('/offers/:id (GET) - Get Offer by Id', () => {
     it('should return 200 and get offer by id for admin role', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -666,6 +668,7 @@ describe('OfferControllerV2 (e2e)', () => {
       const createdOffer = (await app.get(OffersService).create(offerData))
         .data;
       cleanupArray.push(createdOffer);
+      console.log('createdOffer1', createdOffer, createdOffer.id);
 
       const response = await request(app.getHttpServer())
         .get(`/api/v2/offers/${createdOffer.id}`)
@@ -674,7 +677,7 @@ describe('OfferControllerV2 (e2e)', () => {
 
       const offer = response.body.data;
 
-      expect(offer.id).toBeDefined();
+      expect(offer.id).toBe(createdOffer.id);
       expect(offer.name).toBe(createdOffer.name);
       expect(offer.description).toBe(createdOffer.description);
       expect(offer.categoryId).toBe(createdOffer.categoryId);
@@ -692,14 +695,39 @@ describe('OfferControllerV2 (e2e)', () => {
       expect(offer.status).toBe(createdOffer.status);
     });
 
-    it('should return 200 and get offer by id for user role', async () => {
-      const offerData = generateOfferData({
+    it('should return 404 when offer is not active for user role', async () => {
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
 
       const createdOffer = (await app.get(OffersService).create(offerData))
         .data;
+      cleanupArray.push(createdOffer);
+
+      // User should not be able to see upcoming offers
+      expect(createdOffer.status).toBe(OfferStatusEnum.UPCOMING);
+
+      const response = await request(app.getHttpServer())
+        .get(`/api/v2/offers/${createdOffer.id}`)
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .expect(404);
+
+      expect(response.body.message).toBe('Offer not found');
+    });
+
+    it('should return 200 when offer is active for user role', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        status: OfferStatusEnum.ACTIVE,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        brandName: brand.name,
+      };
+
+      const createdOffer = await app.get(OffersFactory).create(offerData);
       cleanupArray.push(createdOffer);
 
       const response = await request(app.getHttpServer())
@@ -709,7 +737,7 @@ describe('OfferControllerV2 (e2e)', () => {
 
       const offer = response.body.data;
 
-      expect(offer.id).toBeDefined();
+      expect(offer.id).toBe(createdOffer.id);
       expect(offer.name).toBe(createdOffer.name);
       expect(offer.description).toBe(createdOffer.description);
       expect(offer.categoryId).toBe(createdOffer.categoryId);
@@ -768,7 +796,7 @@ describe('OfferControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when getting offer without auth token', async () => {
-      const offerData = generateOfferData({
+      const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
       });
@@ -782,6 +810,117 @@ describe('OfferControllerV2 (e2e)', () => {
         .expect(401);
 
       expect(response.body.message).toBe('Unauthorized');
+    });
+  });
+
+  // CRON JOB: handleOfferStatus
+  describe('CRON JOB: handleOfferStatus', () => {
+    it('should update offer from upcoming to active', async () => {
+      // Create 30 offers with upcoming status
+      const offersDataArray = Array.from({ length: 30 }, () => {
+        const offerData = {
+          ...generateCreateOfferDto({
+            brandId: brand.id as Types.ObjectId,
+            categoryId: CATEGORIES.footwear_sneakers.id,
+            startsAt: new Date(Date.now() - 1000 * 60 * 60 * 24), // 1 day ago
+          }),
+          status: OfferStatusEnum.UPCOMING,
+          categoryName: CATEGORIES.footwear_sneakers.name,
+          brandName: brand.name,
+        };
+        return offerData;
+      });
+
+      await Promise.all(
+        offersDataArray.map(async (offerData) => {
+          const offer = await app.get(OffersFactory).create(offerData);
+
+          // Push the offer to the cleanup array
+          cleanupArray.push(offer);
+          return offer;
+        }),
+      );
+
+      // Before cron job, there should be 0 offers with active status
+      const responseBeforeCron = await request(app.getHttpServer())
+        .get('/api/v2/offers')
+        .query({ status: OfferStatusEnum.ACTIVE })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      expect(responseBeforeCron.body.data.length).toBe(0);
+      expect(responseBeforeCron.body.meta.total).toBe(0);
+      expect(responseBeforeCron.body.meta.page).toBe(1);
+      expect(responseBeforeCron.body.meta.limit).toBe(25);
+
+      // RUN CRON JOB
+      await app.get(OffersService).handleOfferStatusCron();
+
+      // After cron job, there should be 25 offers with active status
+      const responseAfterCron = await request(app.getHttpServer())
+        .get('/api/v2/offers')
+        .query({ status: OfferStatusEnum.ACTIVE })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      expect(responseAfterCron.body.data.length).toBe(25);
+      expect(responseAfterCron.body.meta.total).toBe(30);
+      expect(responseAfterCron.body.meta.page).toBe(1);
+      expect(responseAfterCron.body.meta.limit).toBe(25);
+    });
+
+    it('should update offer from upcoming to expired', async () => {
+      // Create 30 offers with upcoming status
+      const offersDataArray = Array.from({ length: 30 }, () => {
+        const offerData = {
+          ...generateCreateOfferDto({
+            brandId: brand.id as Types.ObjectId,
+            categoryId: CATEGORIES.footwear_sneakers.id,
+            startsAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2), // 2 days from now
+            expiresAt: new Date(Date.now() - 1000 * 60 * 60 * 24), // 1 day ago
+          }),
+          status: OfferStatusEnum.ACTIVE,
+          categoryName: CATEGORIES.footwear_sneakers.name,
+          brandName: brand.name,
+        };
+        return offerData;
+      });
+
+      await Promise.all(
+        offersDataArray.map(async (offerData) => {
+          const offer = await app.get(OffersFactory).create(offerData);
+
+          // Push the offer to the cleanup array
+          cleanupArray.push(offer);
+          return offer;
+        }),
+      );
+      // Before cron job, there should be 0 offers with expired status
+      const responseBeforeCron = await request(app.getHttpServer())
+        .get('/api/v2/offers')
+        .query({ status: OfferStatusEnum.EXPIRED })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      expect(responseBeforeCron.body.data.length).toBe(0);
+      expect(responseBeforeCron.body.meta.total).toBe(0);
+      expect(responseBeforeCron.body.meta.page).toBe(1);
+      expect(responseBeforeCron.body.meta.limit).toBe(25);
+
+      // RUN CRON JOB
+      await app.get(OffersService).handleOfferStatusCron();
+
+      // After cron job, there should be 30 offers with expired status
+      const responseAfterCron = await request(app.getHttpServer())
+        .get('/api/v2/offers')
+        .query({ status: OfferStatusEnum.EXPIRED })
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .expect(200);
+
+      expect(responseAfterCron.body.data.length).toBe(25);
+      expect(responseAfterCron.body.meta.total).toBe(30);
+      expect(responseAfterCron.body.meta.page).toBe(1);
+      expect(responseAfterCron.body.meta.limit).toBe(25);
     });
   });
 });

@@ -93,4 +93,3 @@ class ProductByIdDto {
 export class DeleteProductDto extends ProductByIdDto {}
 
 export class GetProductByIdDto extends ProductByIdDto {}
-

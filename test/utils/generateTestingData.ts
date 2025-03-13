@@ -4,7 +4,6 @@ import { GenderEnum } from '../../src/v2/products/types';
 import { CreateProductDto } from '../../src/v2/products/products.dto';
 import { CreateBrandDto } from '../../src/v2/brands/brands.dto';
 import { CreateOfferDto } from '../../src/v2/offers/offers.dto';
-
 export function generateBrandData(): CreateBrandDto {
   return {
     name: `E2E:Brand ${new Types.ObjectId().toString()}`,
@@ -38,12 +37,16 @@ export function generateProductData({
   };
 }
 
-export function generateOfferData({
+export function generateCreateOfferDto({
   brandId,
   categoryId,
+  startsAt,
+  expiresAt,
 }: {
   brandId: Types.ObjectId;
   categoryId: string;
+  startsAt?: Date;
+  expiresAt?: Date;
 }): CreateOfferDto {
   const product = generateProductData({
     brandId,
@@ -52,13 +55,15 @@ export function generateOfferData({
 
   const THIRTY_DAYS_IN_MS = 1000 * 60 * 60 * 24 * 30;
   const THIRTY_MINUTES_IN_MS = 1000 * 60 * 30;
-  const expiresAt = new Date(Date.now() + THIRTY_DAYS_IN_MS).toISOString();
-  const startsAt = new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString();
 
   return {
     ...product,
     name: `E2E:Offer ${new Types.ObjectId().toString()}`,
-    expiresAt,
-    startsAt,
+    expiresAt:
+      expiresAt?.toISOString() ||
+      new Date(Date.now() + THIRTY_DAYS_IN_MS).toISOString(),
+    startsAt:
+      startsAt?.toISOString() ||
+      new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString(),
   };
 }
