@@ -72,11 +72,13 @@ describe('ProductControllerV2 (e2e)', () => {
     authTokenUser = loginUserResponse.body.token;
 
     // Create a brand that will be used for testing
-    brand = (await app.get(BrandsService).create(generateCreateBrandDto())).data;
+    brand = (await app.get(BrandsService).create(generateCreateBrandDto()))
+      .data;
     brandUsedInSearch = (
-      await app
-        .get(BrandsService)
-        .create({ ...generateCreateBrandDto(), name: 'Find me' })
+      await app.get(BrandsService).create({
+        ...generateCreateBrandDto(),
+        name: 'Find me E2E:Product',
+      })
     ).data;
   });
 

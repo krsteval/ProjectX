@@ -1,5 +1,3 @@
-// create a service for the offers
-
 import {
   BadRequestException,
   ConflictException,
@@ -22,7 +20,7 @@ import {
   ACTIVE_OFFER_QUERY,
   ACTIVE_TO_EXPIRED_OFFER_QUERY,
   UPCOMING_TO_ACTIVE_OFFER_QUERY,
-} from './consts';
+} from './constants';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RoleEnum } from '../../roles/roles.enum';
 @Injectable()
@@ -74,6 +72,13 @@ export class OffersService {
     });
 
     return { data: await newOffer.save() };
+  }
+
+  async update(id: string, updates: UpdateOfferDto) {
+    const offer = await this.offerModel.findByIdAndUpdate(id, updates, {
+      new: true,
+    });
+    return { data: offer };
   }
 
   async findAll({

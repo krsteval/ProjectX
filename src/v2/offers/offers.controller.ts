@@ -9,6 +9,7 @@ import {
   UseGuards,
   UseInterceptors,
   Req,
+  Patch,
 } from '@nestjs/common';
 import { OffersService } from './offers.service';
 import { CreateOfferDto, FindAllOffersDto } from './offers.dto';
@@ -30,6 +31,12 @@ export class OffersController {
   @Roles(RoleEnum.admin)
   create(@Body() offer: CreateOfferDto) {
     return this.offersService.create(offer);
+  }
+
+  @Patch(':id')
+  @Roles(RoleEnum.admin)
+  update(@Param('id') id: string, @Body() updates: UpdateOfferDto) {
+    return this.offersService.update(id, updates);
   }
 
   @Get()

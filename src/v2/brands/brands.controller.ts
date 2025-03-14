@@ -1,5 +1,3 @@
-// create a controller for the brand service
-
 import {
   Controller,
   Get,

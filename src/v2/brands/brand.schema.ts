@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { IsString, IsUrl, MaxLength } from 'class-validator';
+import { IsString, IsUrl } from 'class-validator';
 
 @Schema({
   timestamps: true,
