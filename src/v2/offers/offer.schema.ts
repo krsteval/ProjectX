@@ -14,9 +14,6 @@ import { IsDate } from 'class-validator';
       return ret;
     },
   },
-  // The discriminatorKey allows Mongoose to store and retrieve different models 
-  // that inherit from the same base schema (Product in this case)
-  discriminatorKey: 'type',
 })
 export class Offer extends Product {
   @Prop({
@@ -41,10 +38,12 @@ export const OfferSchema = SchemaFactory.createForClass(Offer);
 // ProductSchema.index({ name: 1 });
 // ProductSchema.index({ categoryName: 1 });
 // ProductSchema.index({ brandName: 1 });
-OfferSchema.index({ status: 1 });
 
-OfferSchema.index({
-  status: 1,
-  startsAt: 1,
-  expiresAt: 1,
-});
+// categoryId and brandId are used get the active filters
+OfferSchema.index({ categoryId: 1 });
+OfferSchema.index({ brandId: 1 });
+
+// status, startsAt and expiresAt are used to get the active offers
+OfferSchema.index({ status: 1 });
+OfferSchema.index({ startsAt: 1 });
+OfferSchema.index({ expiresAt: 1 });

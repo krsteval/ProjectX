@@ -24,6 +24,7 @@ import {
   UPCOMING_TO_ACTIVE_OFFER_QUERY,
 } from './consts';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { RoleEnum } from '../../roles/roles.enum';
 @Injectable()
 export class OffersService {
   constructor(
@@ -82,6 +83,7 @@ export class OffersService {
     status,
     page = 1,
     limit = 25,
+    role,
   }: {
     search?: string;
     brand?: string;
@@ -89,7 +91,13 @@ export class OffersService {
     status?: OfferStatusEnum;
     page?: number;
     limit?: number;
+    role?: RoleEnum;
   }): Promise<ServiceResponseArray<Product>> {
+    // If the role is user, only return active offers
+    if (role === RoleEnum.user) {
+      status = OfferStatusEnum.ACTIVE;
+    }
+
     const skip = (page - 1) * limit;
     let query = {};
 
@@ -104,26 +112,12 @@ export class OffersService {
       };
     }
 
-    if (status) {
-      query = {
-        ...query,
-        status,
-      };
-    }
-
-    if (brand) {
-      query = {
-        ...query,
-        brandName: brand,
-      };
-    }
-
-    if (category) {
-      query = {
-        ...query,
-        categoryName: category,
-      };
-    }
+    query = {
+      ...query,
+      ...(status && { status }),
+      ...(brand && { brandName: brand }),
+      ...(category && { categoryName: category }),
+    };
 
     const [offers, total] = await Promise.all([
       this.offerModel
@@ -143,26 +137,14 @@ export class OffersService {
     };
   }
 
-  async findById(id: string): Promise<ServiceResponseObject<Offer>> {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Offer not found');
-    }
-
-    const offer = await this.offerModel.findById(id);
-
-    if (!offer) {
-      throw new NotFoundException('Offer not found');
-    }
-
-    return { data: offer };
-  }
-
-  async findOne(filters: {
+  async findOne(query: {
     id: string;
-    status?: OfferStatusEnum;
-    // add additional filters below
+    role: RoleEnum;
   }): Promise<ServiceResponseObject<Offer>> {
-    const { id, status } = filters;
+    const { id, role } = query;
+
+    // If the role is user, only return active offer
+    const status = role === RoleEnum.user ? OfferStatusEnum.ACTIVE : undefined;
 
     if (!id || !Types.ObjectId.isValid(id)) {
       throw new NotFoundException('Offer not found');
@@ -170,7 +152,7 @@ export class OffersService {
 
     const offer = await this.offerModel.findOne({
       _id: id,
-      status,
+      ...(status && { status }),
     });
 
     if (!offer) {

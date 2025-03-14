@@ -668,7 +668,6 @@ describe('OfferControllerV2 (e2e)', () => {
       const createdOffer = (await app.get(OffersService).create(offerData))
         .data;
       cleanupArray.push(createdOffer);
-      console.log('createdOffer1', createdOffer, createdOffer.id);
 
       const response = await request(app.getHttpServer())
         .get(`/api/v2/offers/${createdOffer.id}`)
