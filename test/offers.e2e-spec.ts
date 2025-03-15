@@ -161,7 +161,83 @@ describe('OfferControllerV2 (e2e)', () => {
       ]);
     });
 
-    it('should return 400 if startsAt and expiresAt are not valid', async () => {
+    it('should return 400 if availableSizes is an array', async () => {
+      const offerData = generateCreateOfferDto({
+        brandId: brand.id as Types.ObjectId,
+        categoryId: CATEGORIES.footwear_sneakers.id,
+      });
+
+      const invalidOfferData = {
+        ...offerData,
+        availableSizes: [],
+      };
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/offers')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(invalidOfferData)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'availableSizes must be an object',
+      ]);
+    });
+
+    it('should return 400 if availableSizes is not an object with string keys and number values', async () => {
+      const offerData = generateCreateOfferDto({
+        brandId: brand.id as Types.ObjectId,
+        categoryId: CATEGORIES.footwear_sneakers.id,
+      });
+
+      const invalidOfferData = {
+        ...offerData,
+        availableSizes: {
+          S: 'invalid',
+          M: 'invalid',
+        },
+      };
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/offers')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(invalidOfferData)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'each value in availableSizes must be a number',
+      ]);
+    });
+
+    it('should return 400 if availableSizes is an object with all sizes having quantity 0', async () => {
+      const offerData = generateCreateOfferDto({
+        brandId: brand.id as Types.ObjectId,
+        categoryId: CATEGORIES.footwear_sneakers.id,
+      });
+
+      const invalidOfferData = {
+        ...offerData,
+        availableSizes: {
+          S: 0,
+          M: 0,
+          L: 0,
+        },
+      };
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/offers')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(invalidOfferData)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'at least one size must have quantity > 0',
+      ]);
+    });
+
+    it('should return 400 if startsAt and expiresAt are not valid ISO 8601 date strings', async () => {
       const offerData = generateCreateOfferDto({
         brandId: brand.id as Types.ObjectId,
         categoryId: CATEGORIES.footwear_sneakers.id,
@@ -181,8 +257,33 @@ describe('OfferControllerV2 (e2e)', () => {
         .expect(400);
 
       expect(response.body.message).toEqual([
+        'expiresAt must be in the future',
         'expiresAt must be a valid ISO 8601 date string',
         'startsAt must be a valid ISO 8601 date string',
+      ]);
+    });
+
+    it('should return 400 if expiresAt is in the past', async () => {
+      const offerData = generateCreateOfferDto({
+        brandId: brand.id as Types.ObjectId,
+        categoryId: CATEGORIES.footwear_sneakers.id,
+      });
+
+      const invalidOfferData = {
+        ...offerData,
+        expiresAt: new Date(Date.now() - 100000).toISOString(),
+        startsAt: new Date(Date.now() - 100000).toISOString(),
+      };
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v2/offers')
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(invalidOfferData)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'expiresAt must be in the future',
       ]);
     });
 
@@ -199,7 +300,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .send(offerData)
         .expect(400);
 
-      expect(response.body.message).toBe('Invalid brand');
+      expect(response.body.message).toEqual(['invalid brand']);
     });
 
     it('should return 400 if category id is not valid', async () => {
@@ -250,6 +351,13 @@ describe('OfferControllerV2 (e2e)', () => {
       expect(createdOffer.price).toBe(offerData.price);
       expect(createdOffer.startsAt).toBe(offerData.startsAt);
       expect(createdOffer.expiresAt).toBe(offerData.expiresAt);
+      expect(createdOffer.status).toBe(OfferStatusEnum.UPCOMING);
+      expect(createdOffer.availableSizes).toEqual(
+        Object.entries(offerData.availableSizes).map(([size, quantity]) => ({
+          size,
+          quantity: Number(quantity),
+        })),
+      );
     });
 
     it('should return 409 when creating an offer with the same name', async () => {
@@ -269,7 +377,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .send(offerData)
         .expect(409);
 
-      expect(response.body.message).toEqual('Offer is already active');
+      expect(response.body.message).toEqual(['offer is active or upcoming']);
     });
 
     it('should return 401 when creating offer without auth token', async () => {
@@ -712,7 +820,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenUser}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Offer not found');
+      expect(response.body.message).toEqual(['offer not found']);
     });
 
     it('should return 200 when offer is active for user role', async () => {
@@ -761,7 +869,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Offer not found');
+      expect(response.body.message).toEqual(['offer not found']);
     });
 
     it('should return 404 when id is not a valid mongo object id for user role', async () => {
@@ -771,7 +879,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenUser}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Offer not found');
+      expect(response.body.message).toEqual(['offer not found']);
     });
 
     it('should return 404 when offer is not found for admin role', async () => {
@@ -781,7 +889,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Offer not found');
+      expect(response.body.message).toEqual(['offer not found']);
     });
 
     it('should return 404 when offer is not found for user role', async () => {
@@ -791,7 +899,7 @@ describe('OfferControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenUser}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Offer not found');
+      expect(response.body.message).toEqual(['offer not found']);
     });
 
     it('should return 401 when getting offer without auth token', async () => {

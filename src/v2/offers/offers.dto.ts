@@ -1,34 +1,65 @@
-import { IsISO8601, IsNumber, Min } from 'class-validator';
+import {
+  IsISO8601,
+  IsNumber,
+  IsObject,
+  Min,
+  registerDecorator,
+  Validate,
+  ValidationOptions,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+} from 'class-validator';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 import { OfferStatusEnum } from './types';
 import { CreateProductDto } from '../products/products.dto';
 import { Type } from 'class-transformer';
-import { Prop } from '@nestjs/mongoose';
+
+// Custom validator to check if a date string is in the future
+function IsFutureDate(validationOptions?: ValidationOptions) {
+  return function (object: object, propertyName: string) {
+    registerDecorator({
+      name: 'isFutureDate',
+      target: object.constructor,
+      propertyName: propertyName,
+      options: validationOptions,
+      validator: {
+        validate(value: unknown) {
+          // Ensure that the value is a string and a valid date in the future.
+          return typeof value === 'string' && new Date(value) > new Date();
+        },
+      },
+    });
+  };
+}
+
+// Custom validator to check if a map has only number values.
+// Used for availableSizes
+@ValidatorConstraint({ name: 'isNumberMap', async: false })
+class IsNumberMapConstraint implements ValidatorConstraintInterface {
+  validate(obj: Record<string, any>) {
+    return (
+      obj &&
+      typeof obj === 'object' &&
+      Object.values(obj).every((value) => typeof value === 'number')
+    );
+  }
+
+  defaultMessage() {
+    return 'each value in availableSizes must be a number';
+  }
+}
 
 export class CreateOfferDto extends CreateProductDto {
   @IsISO8601({ strict: true })
-  @Prop({
-    required: true,
-    validate: {
-      validator: function (value: Date) {
-        return value > new Date();
-      },
-      message: 'expiresAt must be in the future',
-    },
-  })
+  @IsFutureDate({ message: 'expiresAt must be in the future' })
   expiresAt: string;
 
   @IsISO8601({ strict: true })
-  @Prop({
-    required: true,
-    validate: {
-      validator: function (value: Date) {
-        return value > new Date();
-      },
-      message: 'startsAt must be in the future',
-    },
-  })
   startsAt: string;
+
+  @IsObject()
+  @Validate(IsNumberMapConstraint)
+  availableSizes: Record<string, number>;
 }
 
 export class FindAllOffersDto {

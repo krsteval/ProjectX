@@ -10,6 +10,10 @@ import { IsDate } from 'class-validator';
     versionKey: false,
     transform: (_, ret) => {
       ret.id = ret._id;
+      ret.availableSizes = Object.keys(ret.availableSizes).map((size) => ({
+        size,
+        quantity: ret.availableSizes[size],
+      }));
       delete ret._id;
       return ret;
     },
@@ -30,6 +34,20 @@ export class Offer extends Product {
 
   @Prop({ required: true, enum: OfferStatusEnum })
   status: OfferStatusEnum;
+  @Prop({
+    required: true,
+    type: Object,
+    validate: {
+      validator: function (obj: Record<string, any>) {
+        return Object.entries(obj).every(
+          ([key, value]) =>
+            typeof key === 'string' && typeof value === 'number',
+        );
+      },
+      message: 'available sizes must have string keys and number values',
+    },
+  })
+  availableSizes: Record<string, number>;
 }
 
 export const OfferSchema = SchemaFactory.createForClass(Offer);

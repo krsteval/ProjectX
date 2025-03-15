@@ -57,6 +57,11 @@ export function generateCreateOfferDto({
   const THIRTY_DAYS_IN_MS = 1000 * 60 * 60 * 24 * 30;
   const THIRTY_MINUTES_IN_MS = 1000 * 60 * 30;
 
+  const availableSizes = product.sizes.reduce((acc, size) => {
+    acc[size] = 1;
+    return acc;
+  }, {});
+
   return {
     ...product,
     name: `E2E:Offer ${new Types.ObjectId().toString()}`,
