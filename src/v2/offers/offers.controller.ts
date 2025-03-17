@@ -12,7 +12,7 @@ import {
   Patch,
 } from '@nestjs/common';
 import { OffersService } from './offers.service';
-import { CreateOfferDto, FindAllOffersDto } from './offers.dto';
+import { CreateOfferDto, FindAllOffersDto, UpdateOfferDto } from './offers.dto';
 import { ValidationPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { RoleEnum } from '../../roles/roles.enum';

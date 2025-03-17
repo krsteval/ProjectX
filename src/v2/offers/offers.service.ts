@@ -7,13 +7,13 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Offer } from './offer.schema';
-import { OfferStatusEnum } from './types';
+import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
 import { Product } from '../products/product.schema';
 import {
   ServiceResponseArray,
   ServiceResponseObject,
 } from '../../utils/json-api-response.interceptor';
-import { CreateOfferDto } from './offers.dto';
+import { CreateOfferDto, UpdateOfferDto } from './offers.dto';
 import { BrandsService } from '../brands/brands.service';
 import { CATEGORIES } from '../categories/consts';
 import {
@@ -30,6 +30,8 @@ export class OffersService {
     private readonly brandService: BrandsService,
   ) {}
 
+  // FIRST CREATE A PRODUCT AND THEN CREATE AN OFFER BASED ON THAT PRODUCT
+  // DO NOT CREATE AN OFFER WITHOUT A PRODUCT AS IT WILL NOT BE ABLE TO BE UPDATED
   async create(
     offerData: CreateOfferDto,
   ): Promise<ServiceResponseObject<Offer>> {
@@ -92,54 +94,83 @@ export class OffersService {
     }
   }
 
-  // async updateOfferStatus(id: string, updates: UpdateOfferDto) {
-  //   if (!Types.ObjectId.isValid(id)) {
-  //     throw new NotFoundException('Offer not found');
-  //   }
-  //   // create a transaction
-  //   const session = await this.offerModel.startSession();
-  //   session.startTransaction();
+  // DO NOT CHANGE this function to update the other offer properties
+  // THIS IS DONE ON PURPOSE TO AVOID UNINTENDED BEHAVIOR
+  // 1. Either update the product
+  // 2. Or cancel the offer and create a new one
+  async update(id: string, updates: UpdateOfferDto) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException(['offer not found']);
+    }
 
-  //   const offer = await this.offerModel.findById(id);
+    if (!updates.expiresAt && !updates.startsAt && !updates.status) {
+      throw new BadRequestException([
+        'at least one of expiresAt, startsAt and status must be provided',
+      ]);
+    }
 
-  //   if (!offer) {
-  //     throw new NotFoundException('Offer not found');
-  //   }
+    const offer = await this.offerModel.findById(id);
 
-  //   // update the expiresAt if the status is upcoming
-  //   if (updates.status === OfferStatusEnum.UPCOMING) {
-  //     offer.expiresAt = new Date(updates.expiresAt);
-  //   }
+    if (!offer) {
+      throw new NotFoundException(['offer not found']);
+    }
 
-  //   // Change an upcoming offer to active now
-  //   if (
-  //     offer.status === OfferStatusEnum.UPCOMING &&
-  //     updates.status === OfferStatusEnum.ACTIVE
-  //   ) {
-  //     offer.startsAt = new Date();
-  //     offer.status = OfferStatusEnum.ACTIVE;
-  //   }
+    if (
+      offer.status !== OfferStatusEnum.UPCOMING &&
+      offer.status !== OfferStatusEnum.ACTIVE
+    ) {
+      throw new ConflictException([
+        'cannot update offer that is not upcoming or active',
+      ]);
+    }
 
-  //   // cancel or close an active offer
-  //   if (
-  //     offer.status === OfferStatusEnum.ACTIVE &&
-  //     [OfferStatusEnum.CLOSED, OfferStatusEnum.CANCELED].includes(
-  //       updates.status,
-  //     )
-  //   ) {
-  //     offer.status = updates.status;
-  //     await offer.save({ session });
+    // update the expiresAt if it is provided
+    if (updates.expiresAt) {
+      offer.expiresAt = new Date(updates.expiresAt);
+    }
 
-  //     // deal with group_purchases
-  //     const groupPurchases = await this.groupPurchaseModel.findAll({
-  //       offerId: offer._id,
-  //     });
-  //   }
+    // only update the startsAt if the offer is upcoming (active offers already have a startsAt date in the past)
+    if (updates.startsAt && offer.status === OfferStatusEnum.UPCOMING) {
+      offer.startsAt = new Date(updates.startsAt);
+    }
 
-  //   await session.commitTransaction();
+    // admins can mark as completed or cancel an active offer (Check OfferStatusEnum)
+    // admins can only activate or cancel an upcoming offer (Check OfferStatusEnum)
+    if (updates.status) {
+      if (
+        offer.status === OfferStatusEnum.UPCOMING &&
+        updates.status === AdminAllowedOfferStatusEnum.COMPLETED
+      ) {
+        throw new ConflictException([
+          'cannot mark as completed an upcoming offer',
+        ]);
+      }
 
-  //   return { data: offer };
-  // }
+      if (
+        offer.status === OfferStatusEnum.ACTIVE &&
+        updates.status === AdminAllowedOfferStatusEnum.ACTIVE
+      ) {
+        throw new ConflictException(['cannot mark as active an active offer']);
+      }
+
+      // if the offer is set from upcoming to active, set the startsAt date to the current date
+      if (
+        offer.status === OfferStatusEnum.UPCOMING &&
+        updates.status === AdminAllowedOfferStatusEnum.ACTIVE
+      ) {
+        offer.startsAt = new Date();
+      }
+
+      offer.status = updates.status as unknown as OfferStatusEnum;
+    }
+
+    try {
+      return { data: await offer.save() };
+    } catch (error) {
+      console.log('error updating offer', error);
+      throw new BadRequestException([error.message]);
+    }
+  }
 
   async findAll({
     search,

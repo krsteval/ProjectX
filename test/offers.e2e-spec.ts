@@ -20,7 +20,10 @@ import { CATEGORIES } from '../src/v2/categories/consts';
 import { OffersService } from '../src/v2/offers/offers.service';
 import { OffersFactory } from '../src/v2/offers/offers.factory';
 import { Offer } from '../src/v2/offers/offer.schema';
-import { OfferStatusEnum } from '../src/v2/offers/types';
+import {
+  AdminAllowedOfferStatusEnum,
+  OfferStatusEnum,
+} from '../src/v2/offers/types';
 
 describe('OfferControllerV2 (e2e)', () => {
   let app: INestApplication;
@@ -30,7 +33,7 @@ describe('OfferControllerV2 (e2e)', () => {
   let mongoConnection: Connection;
   let brand: Brand;
   let brandUsedInSearch: Brand;
-
+  let offer: Offer;
   // Increase Jest timeout for all tests in this suite
   jest.setTimeout(30000);
 
@@ -70,12 +73,24 @@ describe('OfferControllerV2 (e2e)', () => {
     authTokenUser = loginUserResponse.body.token;
 
     // Create a brand that will be used for testing
-    brand = (await app.get(BrandsService).create(generateCreateBrandDto())).data;
+    brand = (await app.get(BrandsService).create(generateCreateBrandDto()))
+      .data;
     brandUsedInSearch = (
       await app
         .get(BrandsService)
         .create({ ...generateCreateBrandDto(), name: 'Find me offers.e2e' })
     ).data;
+
+    // Create an offer that will be used for testing (update)
+    offer = (
+      await app.get(OffersService).create(
+        generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+      )
+    ).data;
+    cleanupArray.push(offer);
   });
 
   afterEach(async () => {
@@ -409,134 +424,354 @@ describe('OfferControllerV2 (e2e)', () => {
     });
   });
 
-  // describe.skip('/offers/:id (PUT) - Update Product', () => {
-  //   it('should return 400 if offer data is not valid', async () => {
-  //     const offerData = generateOfferData({
-  //       brandId: brand.id as Types.ObjectId,
-  //       categoryId: CATEGORIES.footwear_sneakers.id,
-  //     });
+  describe('/offers/:id (PATCH) - Update Offer', () => {
+    it('should return 404 if offer id is not valid', async () => {
+      const invalidId = 'invalid';
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
 
-  //     const createdOffer = (await app.get(OffersService).create(offerData))
-  //       .data;
-  //     cleanupArray.push(createdOffer);
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${invalidId}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(404);
 
-  //     const invalidUpdatedProductData = {
-  //       ...offerData,
-  //       name: undefined,
-  //       description: undefined,
-  //       gender: 'invalid',
-  //       season: 'invalid',
-  //       sizes: [],
-  //       images: ['invalid'],
-  //     };
+      expect(response.body.message).toEqual(['offer not found']);
+    });
 
-  //     const response = await request(app.getHttpServer())
-  //       .put(`/api/v2/offers/${createdOffer.id}`)
-  //       .set('Content-Type', 'application/json')
-  //       .set('Authorization', `Bearer ${authTokenAdmin}`)
-  //       .send(invalidUpdatedProductData)
-  //       .expect(400);
+    it('should return 404 if offer with id is not found', async () => {
+      const invalidId = new Types.ObjectId();
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
 
-  //     expect(response.body.message).toEqual([
-  //       'name should not be empty',
-  //       'name must be a string',
-  //       'description should not be empty',
-  //       'description must be a string',
-  //       'gender must be one of the following values: male, female, unisex',
-  //       'season must be one of the following values: spring_summer, fall_winter',
-  //       'sizes must contain at least 1 elements',
-  //       'each value in images must be a URL address',
-  //     ]);
-  //   });
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${invalidId}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(404);
 
-  //   it('should return 404 if product id is not valid', async () => {
-  //     const productData = generateProductData({
-  //       brandId: new Types.ObjectId(),
-  //       categoryId: CATEGORIES.footwear_sneakers.id,
-  //     });
+      expect(response.body.message).toEqual(['offer not found']);
+    });
 
-  //     const response = await request(app.getHttpServer())
-  //       .put('/api/v2/products/123')
-  //       .set('Content-Type', 'application/json')
-  //       .set('Authorization', `Bearer ${authTokenAdmin}`)
-  //       .send(productData)
-  //       .expect(404);
+    it('should return 400 if no updates are provided', async () => {
+      const updates = {};
 
-  //     expect(response.body.message).toBe('Product not found');
-  //   });
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${offer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(400);
 
-  //   it('should return 200 and update a product', async () => {
-  //     const productData = generateProductData({
-  //       brandId: brand.id as Types.ObjectId,
-  //       categoryId: CATEGORIES.footwear_sneakers.id,
-  //     });
+      expect(response.body.message).toEqual([
+        'at least one of expiresAt, startsAt and status must be provided',
+      ]);
+    });
 
-  //     const createdProduct = (
-  //       await app.get(ProductsService).create(productData)
-  //     ).data;
-  //     cleanupArray.push(createdProduct);
+    it('should return 409 if offer is expired and update status is active', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() - 100000).toISOString(),
+        startsAt: new Date(Date.now() - 100000).toISOString(),
+        status: OfferStatusEnum.EXPIRED,
+      };
 
-  //     const updatedProductData = {
-  //       ...productData,
-  //       name: 'Updated Product',
-  //       description: 'Updated Description',
-  //       categoryId: CATEGORIES.footwear_boots.id,
-  //     };
-  //     const response = await request(app.getHttpServer())
-  //       .put(`/api/v2/products/${createdProduct.id}`)
-  //       .set('Content-Type', 'application/json')
-  //       .set('Authorization', `Bearer ${authTokenAdmin}`)
-  //       .send(updatedProductData)
-  //       .expect(200);
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
 
-  //     const updatedProduct = response.body.data;
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
 
-  //     expect(updatedProduct.id).toBeDefined();
-  //     expect(updatedProduct.name).toBe(updatedProductData.name);
-  //     expect(updatedProduct.description).toBe(updatedProductData.description);
-  //     expect(updatedProduct.categoryId).toBe(updatedProductData.categoryId);
-  //     expect(updatedProduct.categoryName).toBe(createdProduct.categoryName);
-  //     expect(updatedProduct.brandId).toBe(createdProduct.brandId);
-  //     expect(updatedProduct.brandName).toBe(createdProduct.brandName);
-  //   });
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(409);
 
-  //   it('should return 401 when updating product without auth token', async () => {
-  //     const productData = generateProductData({
-  //       brandId: brand.id as Types.ObjectId,
-  //       categoryId: CATEGORIES.footwear_sneakers.id,
-  //     });
+      expect(response.body.message).toEqual([
+        'cannot update offer that is not upcoming or active',
+      ]);
+    });
 
-  //     const createdOffer = (await app.get(OffersService).create(offerData))
-  //       .data;
-  //     cleanupArray.push(createdOffer);
+    it('should return 409 if offer is canceled and update status is active', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() - 100000).toISOString(),
+        startsAt: new Date(Date.now() - 100000).toISOString(),
+        status: OfferStatusEnum.CANCELED,
+      };
 
-  //     await request(app.getHttpServer())
-  //       .put(`/api/v2/products/${createdProduct.id}`)
-  //       .send(productData)
-  //       .expect(401);
-  //   });
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
 
-  //   it('should return 403 when updating product with user auth token', async () => {
-  //     const productData = generateProductData({
-  //       brandId: brand.id as Types.ObjectId,
-  //       categoryId: CATEGORIES.footwear_sneakers.id,
-  //     });
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
 
-  //     const createdProduct = (
-  //       await app.get(ProductsService).create(productData)
-  //     ).data;
-  //     cleanupArray.push(createdProduct);
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(409);
 
-  //     const response = await request(app.getHttpServer())
-  //       .put(`/api/v2/products/${createdProduct.id}`)
-  //       .set('Authorization', `Bearer ${authTokenUser}`)
-  //       .send(productData)
-  //       .expect(403);
+      expect(response.body.message).toEqual([
+        'cannot update offer that is not upcoming or active',
+      ]);
+    });
 
-  //     expect(response.body.message).toBe('Forbidden resource');
-  //     expect(response.body.error).toBe('Forbidden');
-  //   });
-  // });
+    it('should return 409 if offer is completed and update status is active', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() - 100000).toISOString(),
+        startsAt: new Date(Date.now() - 100000).toISOString(),
+        status: OfferStatusEnum.COMPLETED,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(409);
+
+      expect(response.body.message).toEqual([
+        'cannot update offer that is not upcoming or active',
+      ]);
+    });
+
+    it('should return 409 if offer is upcoming and update status is completed', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() + 100000).toISOString(),
+        startsAt: new Date(Date.now() + 100000).toISOString(),
+        status: OfferStatusEnum.UPCOMING,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.COMPLETED,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(409);
+
+      expect(response.body.message).toEqual([
+        'cannot mark as completed an upcoming offer',
+      ]);
+    });
+
+    it('should return 400 if offer is upcoming and update status is expired', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() + 100000).toISOString(),
+        startsAt: new Date(Date.now() + 100000).toISOString(),
+        status: OfferStatusEnum.UPCOMING,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        status: OfferStatusEnum.EXPIRED,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'status must be a completed, canceled or active',
+      ]);
+    });
+
+    it('should return 409 if offer is active and update status is active', async () => {
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() + 100000).toISOString(),
+        startsAt: new Date(Date.now() + 100000).toISOString(),
+        status: OfferStatusEnum.ACTIVE,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(409);
+
+      expect(response.body.message).toEqual([
+        'cannot mark as active an active offer',
+      ]);
+    });
+
+    it('should return 200 if offer is upcoming and update status is active', async () => {
+      const oldStartsAt = new Date(Date.now() - 10000);
+
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() + 100000).toISOString(),
+        startsAt: oldStartsAt.toISOString(),
+        status: OfferStatusEnum.UPCOMING,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        status: AdminAllowedOfferStatusEnum.ACTIVE,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(200);
+
+      expect(response.body.data.status).toBe(OfferStatusEnum.ACTIVE);
+      // startsAt should be updated to the current date
+      expect(response.body.data.startsAt).not.toBe(oldStartsAt.toISOString());
+    });
+
+    it('should return 200 if offer is upcoming and expiresAt and startsAt are updated', async () => {
+      const newExpiresAt = new Date(Date.now() + 300000).toISOString();
+      const newStartsAt = new Date(Date.now() + 200000).toISOString();
+
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() + 100000).toISOString(),
+        startsAt: new Date(Date.now() + 100000).toISOString(),
+        status: OfferStatusEnum.UPCOMING,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        expiresAt: newExpiresAt,
+        startsAt: newStartsAt,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(200);
+
+      expect(response.body.data.status).toBe(OfferStatusEnum.UPCOMING);
+      expect(response.body.data.expiresAt).toBe(newExpiresAt);
+      expect(response.body.data.startsAt).toBe(newStartsAt);
+    });
+
+    it('should return 200 if offer is active and expiresAt is updated', async () => {
+      const newExpiresAt = new Date(Date.now() + 300000).toISOString();
+      const newStartsAt = new Date(Date.now() + 200000).toISOString();
+
+      const offerData = {
+        ...generateCreateOfferDto({
+          brandId: brand.id as Types.ObjectId,
+          categoryId: CATEGORIES.footwear_sneakers.id,
+        }),
+        brandName: brand.name,
+        categoryName: CATEGORIES.footwear_sneakers.name,
+        expiresAt: new Date(Date.now() + 100000).toISOString(),
+        startsAt: new Date(Date.now() + 100000).toISOString(),
+        status: OfferStatusEnum.ACTIVE,
+      };
+
+      const expiredOffer = await app.get(OffersFactory).create(offerData);
+      cleanupArray.push(expiredOffer);
+
+      const updates = {
+        expiresAt: newExpiresAt,
+        startsAt: newStartsAt,
+      };
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/v2/offers/${expiredOffer.id}`)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenAdmin}`)
+        .send(updates)
+        .expect(200);
+
+      expect(response.body.data.status).toBe(OfferStatusEnum.ACTIVE);
+      // expiresAt should be updated for active offers
+      expect(response.body.data.expiresAt).toBe(newExpiresAt);
+      // startsAt should not be updated for active offers
+      expect(response.body.data.startsAt).not.toBe(newStartsAt);
+    });
+  });
 
   describe('/offers (GET) - Get Offers', () => {
     it('should return 200 and return all offers without query params (default page & limit)', async () => {

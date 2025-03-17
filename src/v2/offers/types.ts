@@ -4,10 +4,16 @@ export enum OfferStatusEnum {
   // DURING STATES
   ACTIVE = 'active', // Published and startsAt is in the past (User can see the offer and buy)
   // AFTER STATES
-  COMPLETED = 'completed', // Users bought all the items (User can't see the offer anymore)
-  CLOSED = 'closed', // Closed by the admin (User can't see the offer anymore, users will get their items)
+  COMPLETED = 'completed', // Users bought all the items or admin closed the offer. Users will get their items and users can't see the offer anymore.
   CANCELED = 'canceled', // Canceled by the admin (User can't see the offer anymore, users will NOT get their items)
   EXPIRED = 'expired', // expiresAt is in the past and users didn't buy all the items (User can't see the offer anymore)
+}
+
+// Use for admin update offer actions
+export enum AdminAllowedOfferStatusEnum {
+  ACTIVE = OfferStatusEnum.ACTIVE,
+  COMPLETED = OfferStatusEnum.COMPLETED,
+  CANCELED = OfferStatusEnum.CANCELED,
 }
 
 export enum FootwearSize {

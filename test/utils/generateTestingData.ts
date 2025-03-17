@@ -71,5 +71,6 @@ export function generateCreateOfferDto({
     startsAt:
       startsAt?.toISOString() ||
       new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString(),
+    availableSizes,
   };
 }

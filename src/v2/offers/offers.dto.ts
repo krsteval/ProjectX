@@ -10,7 +10,7 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { OfferStatusEnum } from './types';
+import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
 import { CreateProductDto } from '../products/products.dto';
 import { Type } from 'class-transformer';
 
@@ -60,6 +60,24 @@ export class CreateOfferDto extends CreateProductDto {
   @IsObject()
   @Validate(IsNumberMapConstraint)
   availableSizes: Record<string, number>;
+}
+
+export class UpdateOfferDto {
+  @IsEnum(AdminAllowedOfferStatusEnum, {
+    message: 'status must be a completed, canceled or active',
+  })
+  @IsOptional()
+  status?: AdminAllowedOfferStatusEnum;
+
+  @IsISO8601({ strict: true })
+  @IsOptional()
+  @IsFutureDate({ message: 'expiresAt must be in the future' })
+  expiresAt?: string;
+
+  @IsISO8601({ strict: true })
+  @IsOptional()
+  @IsFutureDate({ message: 'startsAt must be in the future' })
+  startsAt?: string;
 }
 
 export class FindAllOffersDto {
