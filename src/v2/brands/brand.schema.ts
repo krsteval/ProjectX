@@ -8,7 +8,7 @@ import { IsString, IsUrl } from 'class-validator';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id;
+      ret.id = ret._id.toString();
       delete ret._id;
       return ret;
     },

@@ -9,7 +9,7 @@ import { IsDate } from 'class-validator';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id;
+      ret.id = ret._id.toString();
       ret.availableSizes = Object.keys(ret.availableSizes).map((size) => ({
         size,
         quantity: ret.availableSizes[size],

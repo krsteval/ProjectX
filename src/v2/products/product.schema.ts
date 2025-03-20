@@ -16,7 +16,7 @@ import { GenderEnum, SeasonEnum } from './types';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id;
+      ret.id = ret._id.toString();
       delete ret._id;
       return ret;
     },
