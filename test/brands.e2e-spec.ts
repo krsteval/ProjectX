@@ -131,7 +131,7 @@ describe('BrandControllerV2 (e2e)', () => {
         .send(brandData)
         .expect(409);
 
-      expect(response.body.message).toEqual('Brand already exists');
+      expect(response.body.message).toEqual(['brand already exists']);
     });
 
     it('should return 400 when creating brand with invalid data', async () => {
@@ -368,7 +368,7 @@ describe('BrandControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Brand not found');
+      expect(response.body.message).toEqual(['brand not found']);
     });
 
     it('should return 404 when brand is not found', async () => {
@@ -378,7 +378,7 @@ describe('BrandControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Brand not found');
+      expect(response.body.message).toEqual(['brand not found']);
     });
 
     it('should return 401 when getting brand without auth token', async () => {
@@ -428,7 +428,7 @@ describe('BrandControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toEqual('Brand not found');
+      expect(response.body.message).toEqual(['brand not found']);
     });
 
     it('should return 401 when deleting brand without auth token', async () => {
