@@ -29,7 +29,7 @@ export class CategoriesController {
       search?: string;
       page?: number;
       limit?: number;
-      type?: string;
+      type?: string; // 'category' or 'subcategory'
     },
   ) {
     const page = Number(query.page) ?? 1;

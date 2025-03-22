@@ -16,7 +16,7 @@ import { GenderEnum, SeasonEnum } from './types';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id;
+      ret.id = ret._id.toString();
       delete ret._id;
       return ret;
     },
@@ -96,4 +96,6 @@ export class Product extends Document {
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
 
-ProductSchema.index({ name: 1, category: 1 });
+ProductSchema.index({ name: 1 });
+ProductSchema.index({ categoryName: 1 });
+ProductSchema.index({ brandName: 1 });

@@ -3,8 +3,9 @@ import { Types } from 'mongoose';
 import { GenderEnum } from '../../src/v2/products/types';
 import { CreateProductDto } from '../../src/v2/products/products.dto';
 import { CreateBrandDto } from '../../src/v2/brands/brands.dto';
+import { CreateOfferDto } from '../../src/v2/offers/offers.dto';
 
-export function generateBrandData(): CreateBrandDto {
+export function generateCreateBrandDto(): CreateBrandDto {
   return {
     name: `E2E:Brand ${new Types.ObjectId().toString()}`,
     description: 'Test Description',
@@ -12,7 +13,7 @@ export function generateBrandData(): CreateBrandDto {
   };
 }
 
-export function generateProductData({
+export function generateCreateProductDto({
   brandId,
   categoryId,
 }: {
@@ -34,5 +35,42 @@ export function generateProductData({
     ],
     baseColor: 'red',
     sizes: ['S', 'M', 'L'],
+  };
+}
+
+export function generateCreateOfferDto({
+  brandId,
+  categoryId,
+  startsAt,
+  expiresAt,
+}: {
+  brandId: Types.ObjectId;
+  categoryId: string;
+  startsAt?: Date;
+  expiresAt?: Date;
+}): CreateOfferDto {
+  const product = generateCreateProductDto({
+    brandId,
+    categoryId,
+  });
+
+  const THIRTY_DAYS_IN_MS = 1000 * 60 * 60 * 24 * 30;
+  const THIRTY_MINUTES_IN_MS = 1000 * 60 * 30;
+
+  const availableSizes = product.sizes.reduce((acc, size) => {
+    acc[size] = 1;
+    return acc;
+  }, {});
+
+  return {
+    ...product,
+    name: `E2E:Offer ${new Types.ObjectId().toString()}`,
+    expiresAt:
+      expiresAt?.toISOString() ||
+      new Date(Date.now() + THIRTY_DAYS_IN_MS).toISOString(),
+    startsAt:
+      startsAt?.toISOString() ||
+      new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString(),
+    availableSizes,
   };
 }

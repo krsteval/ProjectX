@@ -1,0 +1,397 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { Offer } from './offer.schema';
+import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
+import { Product } from '../products/product.schema';
+import {
+  ServiceResponseArray,
+  ServiceResponseObject,
+} from '../../utils/json-api-response.interceptor';
+import { CreateOfferDto, UpdateOfferDto } from './offers.dto';
+import { BrandsService } from '../brands/brands.service';
+import { CATEGORIES } from '../categories/consts';
+import {
+  ACTIVE_OFFER_QUERY,
+  ACTIVE_TO_EXPIRED_OFFER_QUERY,
+  UPCOMING_TO_ACTIVE_OFFER_QUERY,
+} from './constants';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import { RoleEnum } from '../../roles/roles.enum';
+@Injectable()
+export class OffersService {
+  constructor(
+    @InjectModel(Offer.name) private offerModel: Model<Offer>,
+    private readonly brandService: BrandsService,
+  ) {}
+
+  // FIRST CREATE A PRODUCT AND THEN CREATE AN OFFER BASED ON THAT PRODUCT
+  // DO NOT CREATE AN OFFER WITHOUT A PRODUCT AS IT WILL NOT BE ABLE TO BE UPDATED
+  async create(
+    offerData: CreateOfferDto,
+  ): Promise<ServiceResponseObject<Offer>> {
+    const { brandId, categoryId, availableSizes, sizes } = offerData;
+    // Retrieve brand or throw error if not found
+    const brand = await this.brandService.findById(brandId).catch(() => {
+      throw new BadRequestException(['invalid brand']);
+    });
+
+    // Check if an offer with the same name (case-insensitive) exists
+    const existingOffer = await this.offerModel.findOne({
+      name: { $regex: `^${offerData.name}$`, $options: 'i' },
+    });
+
+    if (
+      existingOffer &&
+      [OfferStatusEnum.ACTIVE, OfferStatusEnum.UPCOMING].includes(
+        existingOffer.status,
+      )
+    ) {
+      throw new ConflictException(['offer is active or upcoming']);
+    }
+
+    // Determine offer status based on start date
+    const now = new Date();
+    const status =
+      new Date(offerData.startsAt) < now
+        ? OfferStatusEnum.ACTIVE
+        : OfferStatusEnum.UPCOMING;
+
+    // check if there is a availableSizes key with value > 0
+    const hasAvailableSizes = Object.values(availableSizes).some(
+      (quantity) => typeof quantity === 'number' && quantity > 0,
+    );
+
+    if (!hasAvailableSizes) {
+      throw new BadRequestException([
+        'at least one size must have quantity > 0',
+      ]);
+    }
+    const formattedAvailableSizes = sizes.reduce((acc, size) => {
+      acc[size] = availableSizes[size] || 0;
+      return acc;
+    }, {});
+
+    // Create and save the new offer
+    const newOffer = new this.offerModel({
+      ...offerData,
+      status,
+      brandName: brand.data.name,
+      categoryName: CATEGORIES[categoryId].name,
+      availableSizes: formattedAvailableSizes,
+    });
+
+    try {
+      return { data: await newOffer.save() };
+    } catch (error) {
+      console.log('error creating offer', error);
+      throw new BadRequestException([error.message]);
+    }
+  }
+
+  // DO NOT CHANGE this function to update the other offer properties
+  // THIS IS DONE ON PURPOSE TO AVOID UNINTENDED BEHAVIOR
+  // 1. Either update the product
+  // 2. Or cancel the offer and create a new one
+  async update(id: string, updates: UpdateOfferDto) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException(['offer not found']);
+    }
+
+    if (!updates.expiresAt && !updates.startsAt && !updates.status) {
+      throw new BadRequestException([
+        'at least one of expiresAt, startsAt and status must be provided',
+      ]);
+    }
+
+    const offer = await this.offerModel.findById(id);
+
+    if (!offer) {
+      throw new NotFoundException(['offer not found']);
+    }
+
+    if (
+      offer.status !== OfferStatusEnum.UPCOMING &&
+      offer.status !== OfferStatusEnum.ACTIVE
+    ) {
+      throw new ConflictException([
+        'cannot update offer that is not upcoming or active',
+      ]);
+    }
+
+    // update the expiresAt if it is provided
+    if (updates.expiresAt) {
+      offer.expiresAt = new Date(updates.expiresAt);
+    }
+
+    // only update the startsAt if the offer is upcoming (active offers already have a startsAt date in the past)
+    if (updates.startsAt && offer.status === OfferStatusEnum.UPCOMING) {
+      offer.startsAt = new Date(updates.startsAt);
+    }
+
+    // admins can mark as completed or cancel an active offer (Check OfferStatusEnum)
+    // admins can only activate or cancel an upcoming offer (Check OfferStatusEnum)
+    if (updates.status) {
+      if (
+        offer.status === OfferStatusEnum.UPCOMING &&
+        updates.status === AdminAllowedOfferStatusEnum.COMPLETED
+      ) {
+        throw new ConflictException([
+          'cannot mark as completed an upcoming offer',
+        ]);
+      }
+
+      if (
+        offer.status === OfferStatusEnum.ACTIVE &&
+        updates.status === AdminAllowedOfferStatusEnum.ACTIVE
+      ) {
+        throw new ConflictException(['cannot mark as active an active offer']);
+      }
+
+      // if the offer is set from upcoming to active, set the startsAt date to the current date
+      if (
+        offer.status === OfferStatusEnum.UPCOMING &&
+        updates.status === AdminAllowedOfferStatusEnum.ACTIVE
+      ) {
+        offer.startsAt = new Date();
+      }
+
+      offer.status = updates.status as unknown as OfferStatusEnum;
+    }
+
+    try {
+      return { data: await offer.save() };
+    } catch (error) {
+      console.log('error updating offer', error);
+      throw new BadRequestException([error.message]);
+    }
+  }
+
+  async findAll({
+    search,
+    brand,
+    category,
+    status,
+    page = 1,
+    limit = 25,
+    role,
+  }: {
+    search?: string;
+    brand?: string;
+    category?: string;
+    status?: OfferStatusEnum;
+    page?: number;
+    limit?: number;
+    role?: RoleEnum;
+  }): Promise<ServiceResponseArray<Product>> {
+    // If the role is user, only return active offers
+    if (role === RoleEnum.user) {
+      status = OfferStatusEnum.ACTIVE;
+    }
+
+    const skip = (page - 1) * limit;
+    let query = {};
+
+    // If search is provided, add a query to the search
+    if (search && search.length > 0) {
+      query = {
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { brandName: { $regex: search, $options: 'i' } },
+          { categoryName: { $regex: search, $options: 'i' } },
+        ],
+      };
+    }
+
+    query = {
+      ...query,
+      ...(status && { status }),
+      ...(brand && { brandName: brand }),
+      ...(category && { categoryName: category }),
+    };
+
+    const [offers, total] = await Promise.all([
+      this.offerModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.offerModel.countDocuments(query),
+    ]);
+
+    return {
+      data: offers,
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async findOne(query: {
+    id: string;
+    role: RoleEnum;
+  }): Promise<ServiceResponseObject<Offer>> {
+    const { id, role } = query;
+
+    // If the role is user, only return active offer
+    const status = role === RoleEnum.user ? OfferStatusEnum.ACTIVE : undefined;
+
+    if (!id || !Types.ObjectId.isValid(id)) {
+      throw new NotFoundException(['offer not found']);
+    }
+
+    const offer = await this.offerModel.findOne({
+      _id: id,
+      ...(status && { status }),
+    });
+
+    if (!offer) {
+      throw new NotFoundException(['offer not found']);
+    }
+
+    return { data: offer };
+  }
+
+  async findAllBrandsWithActiveOffers({
+    category,
+    page = 1,
+    limit = 25,
+  }: {
+    category?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ServiceResponseArray<string>> {
+    const skip = (page - 1) * limit;
+    // Filter active offers by category if provided
+    const query = {
+      ...(category && { categoryName: category }),
+      ...ACTIVE_OFFER_QUERY,
+    };
+    const result = await this.offerModel.aggregate([
+      { $match: query },
+      {
+        $group: {
+          _id: {
+            id: '$brandId',
+            name: '$brandName',
+          },
+        },
+      }, // Get unique brand id/name pairs
+      { $sort: { '_id.name': -1 } }, // Sort by brand name descending
+      {
+        $facet: {
+          paginatedBrands: [
+            { $skip: skip }, // Skip for pagination
+            { $limit: limit }, // Limit results
+          ],
+          totalCount: [{ $count: 'total' }], // Count unique brands
+        },
+      },
+    ]);
+
+    // Extract results
+    const brands = result[0].paginatedBrands.map((b) => b._id);
+    const total = result[0].totalCount[0]?.total || 0;
+
+    return {
+      data: brands,
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async findAllCategoriesWithActiveOffers({
+    brand,
+    page = 1,
+    limit = 25,
+  }: {
+    brand?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ServiceResponseArray<string>> {
+    const skip = (page - 1) * limit;
+
+    // Filter active offers by brand if provided
+    const query = {
+      ...(brand && { brandName: brand }),
+      ...ACTIVE_OFFER_QUERY,
+    };
+
+    const result = await this.offerModel.aggregate([
+      { $match: query },
+      {
+        $group: {
+          _id: {
+            id: '$categoryId',
+            name: '$categoryName',
+          },
+        },
+      }, // Get unique category names
+      { $sort: { '_id.name': -1 } }, // Sort category names in descending order
+      {
+        $facet: {
+          paginatedCategories: [{ $skip: skip }, { $limit: limit }],
+          totalCount: [{ $count: 'total' }],
+        },
+      },
+    ]);
+
+    const categories = result[0].paginatedCategories.map((c) => c._id);
+    const total = result[0].totalCount[0]?.total || 0;
+
+    return {
+      data: categories,
+      total,
+      page,
+      limit,
+    };
+  }
+
+  @Cron(CronExpression.EVERY_2_HOURS)
+  async handleOfferStatusCron() {
+    console.log('handleOfferStatusCron: Cron job started');
+
+    try {
+      // Update offers that were upcoming to active
+      const result1 = await this.offerModel
+        .find(UPCOMING_TO_ACTIVE_OFFER_QUERY)
+        .updateMany({}, { $set: { status: OfferStatusEnum.ACTIVE } });
+
+      console.log(
+        'handleOfferStatusCron: UPCOMING_TO_ACTIVE_OFFER_QUERY',
+        result1,
+      );
+    } catch (error) {
+      console.error(
+        'handleOfferStatusCron: UPCOMING_TO_ACTIVE_OFFER_QUERY: Error',
+        error,
+      );
+    }
+
+    try {
+      // Update offers that were active to expired
+      const result2 = await this.offerModel
+        .find(ACTIVE_TO_EXPIRED_OFFER_QUERY)
+        .updateMany({}, { $set: { status: OfferStatusEnum.EXPIRED } });
+
+      console.log(
+        'handleOfferStatusCron: ACTIVE_TO_EXPIRED_OFFER_QUERY',
+        result2,
+      );
+    } catch (error) {
+      console.error(
+        'handleOfferStatusCron: ACTIVE_TO_EXPIRED_OFFER_QUERY: Error',
+        error,
+      );
+    }
+
+    console.log('handleOfferStatusCron: Cron job executed');
+  }
+}

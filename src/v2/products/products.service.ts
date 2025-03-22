@@ -37,7 +37,7 @@ export class ProductsService {
     let query = {};
 
     // If search is provided, add a query to the search
-    if(search && search.length > 0){
+    if (search && search.length > 0) {
       query = {
         $or: [
           { name: { $regex: search, $options: 'i' } },
@@ -46,9 +46,14 @@ export class ProductsService {
         ],
       };
     }
-    
+
     const [products, total] = await Promise.all([
-      this.productModel.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
+      this.productModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
       this.productModel.countDocuments(query),
     ]);
 
@@ -107,12 +112,17 @@ export class ProductsService {
     return { data: await product.save() };
   }
 
-  async update(id: Types.ObjectId, data: UpdateProductDto): Promise<ServiceResponseObject<Product>> {
+  async update(
+    id: Types.ObjectId,
+    data: UpdateProductDto,
+  ): Promise<ServiceResponseObject<Product>> {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException('Product not found');
     }
 
-    const product = await this.productModel.findByIdAndUpdate(id, data, { new: true }).exec();
+    const product = await this.productModel
+      .findByIdAndUpdate(id, data, { new: true })
+      .exec();
 
     if (!product) {
       throw new NotFoundException('Product not found');

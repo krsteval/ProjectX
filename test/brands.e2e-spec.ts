@@ -12,7 +12,7 @@ import {
   TESTER_PASSWORD,
 } from './utils/constants';
 import { getConnectionToken } from '@nestjs/mongoose';
-import { generateBrandData } from './utils/generateTestingData';
+import { generateCreateBrandDto } from './utils/generateTestingData';
 
 describe('BrandControllerV2 (e2e)', () => {
   let app: INestApplication;
@@ -99,7 +99,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
   describe('/brands (POST) - Create Brand', () => {
     it('should return 201 and create a new brand', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const response = await request(app.getHttpServer())
         .post('/api/v2/brands')
@@ -118,7 +118,7 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 409 when creating a brand with the same name', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const createdBrand = (await app.get(BrandsService).create(brandData))
         .data;
@@ -156,7 +156,7 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when creating brand without auth token', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       await request(app.getHttpServer())
         .post('/api/v2/brands')
@@ -165,7 +165,7 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 403 when creating brand with user auth token', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const response = await request(app.getHttpServer())
         .post('/api/v2/brands')
@@ -180,7 +180,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
   describe('/brands (GET) - Get Brands', () => {
     it('should return 200 and get all brands with pagination', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const brand = (await app.get(BrandsService).create(brandData)).data;
       cleanupArray.push(brand);
@@ -203,7 +203,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
     it('should return 200 and get all brands on page 2 and limit 10', async () => {
       const brandDataArray = Array.from({ length: 25 }, () =>
-        generateBrandData(),
+        generateCreateBrandDto(),
       );
 
       await Promise.all(
@@ -226,7 +226,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
     it('should return 200 and get all brands on page 3 and limit 10', async () => {
       const brandDataArray = Array.from({ length: 25 }, () =>
-        generateBrandData(),
+        generateCreateBrandDto(),
       );
 
       await Promise.all(
@@ -252,7 +252,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
     it('should return 200 and get empty array if page is out of bounds', async () => {
       const brandDataArray = Array.from({ length: 25 }, () =>
-        generateBrandData(),
+        generateCreateBrandDto(),
       );
       const OUT_OF_BOUNDS_PAGE = 100;
 
@@ -278,8 +278,8 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and get all brands that match the name', async () => {
-      const brandData1 = generateBrandData();
-      const brandData2 = generateBrandData();
+      const brandData1 = generateCreateBrandDto();
+      const brandData2 = generateCreateBrandDto();
 
       const brand1 = (await app.get(BrandsService).create(brandData1)).data;
       const brand2 = (await app.get(BrandsService).create(brandData2)).data;
@@ -304,10 +304,10 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 200 and return only brands that match the partial name', async () => {
-      const brandData1 = generateBrandData();
-      const brandData2 = generateBrandData();
+      const brandData1 = generateCreateBrandDto();
+      const brandData2 = generateCreateBrandDto();
       const dontMatchBrandData = {
-        ...generateBrandData(),
+        ...generateCreateBrandDto(),
         name: 'Dont Match',
       };
 
@@ -342,7 +342,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
   describe('/brands/:id (GET) - Get Brand by Id', () => {
     it('should return 200 and get brand by id', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const createdBrand = (await app.get(BrandsService).create(brandData))
         .data;
@@ -382,7 +382,7 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when getting brand without auth token', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const createdBrand = (await app.get(BrandsService).create(brandData))
         .data;
@@ -398,7 +398,7 @@ describe('BrandControllerV2 (e2e)', () => {
 
   describe('/brands/delete/:id (DELETE) - Delete Brand', () => {
     it('should return 204 when deleting brand', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const createdBrand = (await app.get(BrandsService).create(brandData))
         .data;
@@ -432,7 +432,7 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 401 when deleting brand without auth token', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const createdBrand = (await app.get(BrandsService).create(brandData))
         .data;
@@ -446,7 +446,7 @@ describe('BrandControllerV2 (e2e)', () => {
     });
 
     it('should return 403 when deleting brand with user auth token', async () => {
-      const brandData = generateBrandData();
+      const brandData = generateCreateBrandDto();
 
       const createdBrand = (await app.get(BrandsService).create(brandData))
         .data;

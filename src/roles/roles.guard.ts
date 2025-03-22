@@ -1,6 +1,14 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
+export interface RequestWithUser extends Request {
+  user?: {
+    role?: {
+      id: number;
+    };
+  };
+}
+
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
@@ -13,8 +21,11 @@ export class RolesGuard implements CanActivate {
     if (!roles.length) {
       return true;
     }
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<RequestWithUser>();
 
-    return roles.includes(request.user?.role?.id);
+    return (
+      request.user?.role?.id !== undefined &&
+      roles.includes(request.user.role.id)
+    );
   }
 }
