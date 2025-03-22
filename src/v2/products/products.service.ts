@@ -67,13 +67,13 @@ export class ProductsService {
 
   async findById(id: Types.ObjectId): Promise<ServiceResponseObject<Product>> {
     if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException(['product not found']);
     }
 
     const product = await this.productModel.findById(id).exec();
 
     if (!product) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException(['product not found']);
     }
 
     return {
@@ -91,7 +91,7 @@ export class ProductsService {
       // Will throw an error if the brand is not found
       brand = await this.brandService.findById(brandId);
     } catch (error) {
-      throw new BadRequestException('Invalid brand');
+      throw new BadRequestException(['invalid brand']);
     }
 
     const existingProduct = await this.productModel.findOne({
@@ -99,7 +99,7 @@ export class ProductsService {
     });
 
     if (existingProduct) {
-      throw new ConflictException('Product already exists');
+      throw new ConflictException(['product already exists']);
     }
 
     const newProductData = {
@@ -117,7 +117,7 @@ export class ProductsService {
     data: UpdateProductDto,
   ): Promise<ServiceResponseObject<Product>> {
     if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException(['product not found']);
     }
 
     const product = await this.productModel
@@ -125,7 +125,7 @@ export class ProductsService {
       .exec();
 
     if (!product) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException(['product not found']);
     }
 
     return { data: product };
@@ -133,7 +133,7 @@ export class ProductsService {
 
   async deleteById(id: Types.ObjectId): Promise<void> {
     if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException(['product not found']);
     }
 
     await this.productModel.deleteOne({ _id: id }).exec();
