@@ -3,7 +3,10 @@ import { Types } from 'mongoose';
 import { GenderEnum } from '../../src/v2/products/types';
 import { CreateProductDto } from '../../src/v2/products/products.dto';
 import { CreateBrandDto } from '../../src/v2/brands/brands.dto';
-import { CreateOfferDto } from '../../src/v2/offers/offers.dto';
+import {
+  CreateOfferDto,
+  CreateOfferPurchaseDto,
+} from '../../src/v2/offers/offers.dto';
 
 export function generateCreateBrandDto(): CreateBrandDto {
   return {
@@ -72,5 +75,26 @@ export function generateCreateOfferDto({
       startsAt?.toISOString() ||
       new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString(),
     availableSizes,
+  };
+}
+
+export function generateOfferPurchaseDto(): CreateOfferPurchaseDto {
+  return {
+    size: 'M',
+    shippingName: 'John Doe',
+    shippingEmail: 'john.doe@example.com',
+    shippingAddress: '123 Main St',
+    shippingCity: 'Anytown',
+    shippingState: 'CA',
+    shippingCountry: 'USA',
+    shippingZip: '12345',
+    shippingPhone: '+12345678901',
+    billingName: 'John Doe',
+    billingEmail: 'john.doe@example.com',
+    billingAddress: '123 Main St',
+    billingCity: 'Anytown',
+    billingState: 'CA',
+    billingCountry: 'USA',
+    billingZip: '12345',
   };
 }

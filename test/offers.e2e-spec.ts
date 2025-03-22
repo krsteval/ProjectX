@@ -14,6 +14,7 @@ import {
 import { getConnectionToken } from '@nestjs/mongoose';
 import {
   generateCreateBrandDto,
+  generateOfferPurchaseDto,
   generateCreateOfferDto,
 } from './utils/generateTestingData';
 import { CATEGORIES } from '../src/v2/categories/consts';
@@ -24,10 +25,12 @@ import {
   AdminAllowedOfferStatusEnum,
   OfferStatusEnum,
 } from '../src/v2/offers/types';
+import { RoleEnum } from '../src/roles/roles.enum';
 
 describe('OfferControllerV2 (e2e)', () => {
   let app: INestApplication;
   let authTokenAdmin: string;
+  let authTokenUserId: string;
   let authTokenUser: string;
   let cleanupArray: Offer[] = [];
   let mongoConnection: Connection;
@@ -61,6 +64,7 @@ describe('OfferControllerV2 (e2e)', () => {
       });
 
     authTokenAdmin = loginAdminResponse.body.token;
+    authTokenUserId = loginAdminResponse.body.user.id;
 
     // Get auth token by logging in as user
     const loginUserResponse = await request(app.getHttpServer())
@@ -80,7 +84,9 @@ describe('OfferControllerV2 (e2e)', () => {
         .get(BrandsService)
         .create({ ...generateCreateBrandDto(), name: 'Find me offers.e2e' })
     ).data;
+  });
 
+  beforeEach(async () => {
     // Create an offer that will be used for testing (update)
     offer = (
       await app.get(OffersService).create(
@@ -1152,6 +1158,229 @@ describe('OfferControllerV2 (e2e)', () => {
         .expect(401);
 
       expect(response.body.message).toBe('Unauthorized');
+    });
+  });
+
+  describe('/offers/:id/purchases (POST) - Create Purchase', () => {
+    it('should return 400 if group purchase shipping info is not valid', async () => {
+      const groupPurchaseData = generateOfferPurchaseDto();
+      const ENDPOINT = `/api/v2/offers/${offer.id}/purchases`;
+
+      const invalidOfferData = {
+        ...groupPurchaseData,
+        shippingName: undefined,
+        shippingEmail: undefined,
+        shippingAddress: undefined,
+        shippingCity: undefined,
+        shippingState: undefined,
+        shippingCountry: undefined,
+        shippingZip: undefined,
+      };
+
+      const response = await request(app.getHttpServer())
+        .post(ENDPOINT)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(invalidOfferData)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'shippingName must be a string',
+        'shippingName should not be empty',
+        'shippingEmail must be an email',
+        'shippingAddress must be a string',
+        'shippingAddress should not be empty',
+        'shippingCity must be a string',
+        'shippingCity should not be empty',
+        'shippingState must be a string',
+        'shippingState should not be empty',
+        'shippingCountry must be a string',
+        'shippingCountry should not be empty',
+        'shippingZip must be a string',
+        'shippingZip should not be empty',
+      ]);
+    });
+
+    it('should return 400 if group purchase billing info is not valid', async () => {
+      const groupPurchaseData = generateOfferPurchaseDto();
+      const ENDPOINT = `/api/v2/offers/${offer.id}/purchases`;
+      const invalidOfferData = {
+        ...groupPurchaseData,
+        billingName: undefined,
+        billingEmail: undefined,
+        billingAddress: undefined,
+        billingCity: undefined,
+        billingState: undefined,
+        billingCountry: undefined,
+        billingZip: undefined,
+      };
+
+      const response = await request(app.getHttpServer())
+        .post(ENDPOINT)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(invalidOfferData)
+        .expect(400);
+
+      expect(response.body.message).toEqual([
+        'billingName must be a string',
+        'billingName should not be empty',
+        'billingEmail must be an email',
+        'billingAddress must be a string',
+        'billingAddress should not be empty',
+        'billingCity must be a string',
+        'billingCity should not be empty',
+        'billingState must be a string',
+        'billingState should not be empty',
+        'billingCountry must be a string',
+        'billingCountry should not be empty',
+        'billingZip must be a string',
+        'billingZip should not be empty',
+      ]);
+    });
+
+    it('should return 400 if offerId is not valid mongo object id', async () => {
+      const groupPurchaseData = generateOfferPurchaseDto();
+      const invalidEndpoint = `/api/v2/offers/invalid/purchases`;
+
+      const response = await request(app.getHttpServer())
+        .post(invalidEndpoint)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(groupPurchaseData)
+        .expect(400);
+
+      expect(response.body.message).toEqual(['invalid offer id']);
+    });
+
+    it('should return 422 if offer does not exist', async () => {
+      const groupPurchaseData = generateOfferPurchaseDto();
+      const invalidOfferId = new Types.ObjectId();
+      const invalidEndpoint = `/api/v2/offers/${invalidOfferId}/purchases`;
+
+      const response = await request(app.getHttpServer())
+        .post(invalidEndpoint)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(groupPurchaseData)
+        .expect(422);
+
+      expect(response.body.message).toEqual(['offer is not active']);
+    });
+
+    it('should return 422 if offer is upcoming', async () => {
+      // Set the offer to upcoming
+      offer.status = OfferStatusEnum.UPCOMING;
+      await offer.save();
+
+      const groupPurchaseData = generateOfferPurchaseDto();
+      const ENDPOINT = `/api/v2/offers/${offer.id}/purchases`;
+
+      const response = await request(app.getHttpServer())
+        .post(ENDPOINT)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(groupPurchaseData)
+        .expect(422);
+
+      expect(response.body.message).toEqual(['offer is not active']);
+    });
+
+    it('should return 409 if size is invalid', async () => {
+      // Set the offer to active
+      offer.status = OfferStatusEnum.ACTIVE;
+      await offer.save();
+
+      const groupPurchaseData = {
+        ...generateOfferPurchaseDto(),
+        size: 'invalid',
+      };
+
+      const ENDPOINT = `/api/v2/offers/${offer.id}/purchases`;
+
+      const response = await request(app.getHttpServer())
+        .post(ENDPOINT)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(groupPurchaseData)
+        .expect(409);
+
+      expect(response.body.message).toEqual([
+        'insufficient stock for selected size',
+      ]);
+    });
+
+    it('should return 409 if size is not available', async () => {
+      // Set the offer to active
+      offer.status = OfferStatusEnum.ACTIVE;
+      // Set the size to 0
+      offer.availableSizes = {
+        M: 0,
+      };
+      await offer.save();
+
+      const ENDPOINT = `/api/v2/offers/${offer.id}/purchases`;
+      const groupPurchaseData = {
+        ...generateOfferPurchaseDto(),
+        size: 'M',
+      };
+
+      const response = await request(app.getHttpServer())
+        .post(ENDPOINT)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(groupPurchaseData)
+        .expect(409);
+
+      expect(response.body.message).toEqual([
+        'insufficient stock for selected size',
+      ]);
+    });
+
+    it('should return 201 if group purchase is created successfully', async () => {
+      // Set the size to 0
+      offer.status = OfferStatusEnum.ACTIVE;
+      offer.availableSizes = {
+        M: 1,
+      };
+      await offer.save();
+
+      const ENDPOINT = `/api/v2/offers/${offer.id}/purchases`;
+
+      // Create a group purchase for size M
+      const groupPurchaseData = {
+        ...generateOfferPurchaseDto(),
+        size: 'M',
+      };
+
+      const availableSizeQuantity =
+        offer.availableSizes[groupPurchaseData.size];
+
+      const response = await request(app.getHttpServer())
+        .post(ENDPOINT)
+        .set('Content-Type', 'application/json')
+        .set('Authorization', `Bearer ${authTokenUser}`)
+        .send(groupPurchaseData)
+        .expect(201);
+
+      const createdGroupPurchase = response.body.data;
+      cleanupArray.push(createdGroupPurchase);
+
+      expect(createdGroupPurchase.id).toBeDefined();
+      expect(createdGroupPurchase.offerId).toBe(offer.id);
+      expect(createdGroupPurchase.userId).toBe(authTokenUserId);
+      expect(createdGroupPurchase.size).toBe(groupPurchaseData.size);
+      expect(createdGroupPurchase.price).toBe(offer.price);
+
+      // Check that the offer stock has been updated
+      const updatedOffer = (
+        await app
+          .get(OffersService)
+          .findOne({ id: offer.id, role: RoleEnum.user })
+      ).data;
+      expect(updatedOffer.availableSizes[groupPurchaseData.size]).toBe(
+        availableSizeQuantity - 1,
+      );
     });
   });
 

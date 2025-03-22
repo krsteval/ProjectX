@@ -1,7 +1,9 @@
 import {
   IsISO8601,
+  IsNotEmpty,
   IsNumber,
   IsObject,
+  IsPhoneNumber,
   Min,
   registerDecorator,
   Validate,
@@ -9,7 +11,7 @@ import {
   ValidatorConstraint,
   ValidatorConstraintInterface,
 } from 'class-validator';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString, IsEmail } from 'class-validator';
 import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
 import { CreateProductDto } from '../products/products.dto';
 import { Type } from 'class-transformer';
@@ -108,4 +110,68 @@ export class FindAllOffersDto {
   @IsOptional()
   @Min(1)
   limit?: number;
+}
+
+export class CreateOfferPurchaseDto {
+  @IsNotEmpty()
+  @IsString()
+  size: string;
+
+  @IsNotEmpty()
+  @IsString()
+  shippingName: string;
+
+  @IsEmail()
+  shippingEmail: string;
+
+  @IsNotEmpty()
+  @IsString()
+  shippingAddress: string;
+
+  @IsNotEmpty()
+  @IsString()
+  shippingCity: string;
+
+  @IsNotEmpty()
+  @IsString()
+  shippingState: string;
+
+  @IsNotEmpty()
+  @IsString()
+  shippingCountry: string;
+
+  @IsNotEmpty()
+  @IsString()
+  shippingZip: string;
+
+  @IsNotEmpty()
+  @IsPhoneNumber('US')
+  shippingPhone: string;
+
+  @IsNotEmpty()
+  @IsString()
+  billingName: string;
+
+  @IsEmail()
+  billingEmail: string;
+
+  @IsNotEmpty()
+  @IsString()
+  billingAddress: string;
+
+  @IsNotEmpty()
+  @IsString()
+  billingCity: string;
+
+  @IsNotEmpty()
+  @IsString()
+  billingState: string;
+
+  @IsNotEmpty()
+  @IsString()
+  billingCountry: string;
+
+  @IsNotEmpty()
+  @IsString()
+  billingZip: string;
 }

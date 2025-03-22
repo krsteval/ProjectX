@@ -6,6 +6,7 @@ export interface RequestWithUser extends Request {
     role?: {
       id: number;
     };
+    id: string;
   };
 }
 
