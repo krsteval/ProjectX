@@ -50,7 +50,12 @@ export class GroupPurchasesService {
     };
 
     const [groupPurchases, total] = await Promise.all([
-      this.groupPurchaseModel.find(query).skip(skip).limit(limit).exec(),
+      this.groupPurchaseModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
       this.groupPurchaseModel.countDocuments(query),
     ]);
 
@@ -78,41 +83,6 @@ export class GroupPurchasesService {
       console.log('Error in findOne group purchase', error);
       throw new BadRequestException(error);
     }
-  }
-
-  async __findById(id: string) {
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-      throw new NotFoundException(['group purchase not found']);
-    }
-
-    const groupPurchase = await this.groupPurchaseModel.findById(id);
-
-    if (!groupPurchase) {
-      throw new NotFoundException(['group purchase not found']);
-    }
-
-    return { data: groupPurchase };
-  }
-
-  async __findByIdAndUserId(id: string, userId: string) {
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-      throw new NotFoundException(['group purchase not found']);
-    }
-
-    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
-      throw new BadRequestException(['invalid user id']);
-    }
-
-    const groupPurchase = await this.groupPurchaseModel.findOne({
-      _id: id,
-      userId,
-    });
-
-    if (!groupPurchase) {
-      throw new NotFoundException(['group purchase not found']);
-    }
-
-    return { data: groupPurchase };
   }
 
   async findAllByUserId({
@@ -163,24 +133,38 @@ export class GroupPurchasesService {
     };
   }
 
-  async findOneByIdAndUserId({ id, userId }: { id: string; userId: string }) {
+  private async __findById(id: string) {
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-      throw new BadRequestException('Invalid group purchase id');
+      throw new NotFoundException(['group purchase not found']);
+    }
+
+    const groupPurchase = await this.groupPurchaseModel.findById(id);
+
+    if (!groupPurchase) {
+      throw new NotFoundException(['group purchase not found']);
+    }
+
+    return { data: groupPurchase };
+  }
+
+  private async __findByIdAndUserId(id: string, userId: string) {
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      throw new NotFoundException(['group purchase not found']);
     }
 
     if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
-      throw new BadRequestException('Invalid user id');
+      throw new BadRequestException(['invalid user id']);
     }
 
     const groupPurchase = await this.groupPurchaseModel.findOne({
       _id: id,
-      userId: userId,
+      userId,
     });
 
     if (!groupPurchase) {
-      throw new NotFoundException('Group purchase not found');
+      throw new NotFoundException(['group purchase not found']);
     }
 
-    return groupPurchase;
+    return { data: groupPurchase };
   }
 }

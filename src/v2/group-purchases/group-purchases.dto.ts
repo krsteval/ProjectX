@@ -22,9 +22,6 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {
-  @Exclude()
-  search?: string;
-
   @IsOptional()
   @IsMongoId()
   userId?: string;
@@ -32,21 +29,16 @@ export class FindAllGroupPurchasesDto extends FindAllDto {
   @IsOptional()
   @IsMongoId()
   offerId?: string;
+
+  @Exclude()
+  search?: string;
 }
 
-export class FindAllGroupPurchasesByUserIdDto {
+export class FindAllGroupPurchasesByUserIdDto extends FindAllDto {
   @IsMongoId()
   userId: string;
 
   @IsOptional()
   @IsString()
   status?: string;
-
-  @IsOptional()
-  @IsNumber()
-  page?: number;
-
-  @IsOptional()
-  @IsNumber()
-  limit?: number;
 }

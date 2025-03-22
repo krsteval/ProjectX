@@ -26,6 +26,8 @@ import {
   OfferStatusEnum,
 } from '../src/v2/offers/types';
 import { RoleEnum } from '../src/roles/roles.enum';
+import { GroupPurchase } from '../src/v2/group-purchases/group-purchase.schema';
+import { GroupPurchasesFactory } from '../src/v2/group-purchases/group-purchases.factory';
 
 describe('OfferControllerV2 (e2e)', () => {
   let app: INestApplication;
@@ -37,6 +39,8 @@ describe('OfferControllerV2 (e2e)', () => {
   let brand: Brand;
   let brandUsedInSearch: Brand;
   let offer: Offer;
+  let groupPurchase: GroupPurchase | null = null;
+
   // Increase Jest timeout for all tests in this suite
   jest.setTimeout(30000);
 
@@ -131,6 +135,11 @@ describe('OfferControllerV2 (e2e)', () => {
         await app
           .get(BrandsService)
           .deleteById(brandUsedInSearch.id as Types.ObjectId);
+      }
+      if (groupPurchase) {
+        await app
+          .get(GroupPurchasesFactory)
+          .deleteById(groupPurchase.id as Types.ObjectId);
       }
 
       // Close mongoose connection first
@@ -1363,14 +1372,13 @@ describe('OfferControllerV2 (e2e)', () => {
         .send(groupPurchaseData)
         .expect(201);
 
-      const createdGroupPurchase = response.body.data;
-      cleanupArray.push(createdGroupPurchase);
+      groupPurchase = response.body.data as GroupPurchase;
 
-      expect(createdGroupPurchase.id).toBeDefined();
-      expect(createdGroupPurchase.offerId).toBe(offer.id);
-      expect(createdGroupPurchase.userId).toBe(authTokenUserId);
-      expect(createdGroupPurchase.size).toBe(groupPurchaseData.size);
-      expect(createdGroupPurchase.price).toBe(offer.price);
+      expect(groupPurchase.id).toBeDefined();
+      expect(groupPurchase.offerId).toBe(offer.id);
+      expect(groupPurchase.userId).toBe(authTokenUserId);
+      expect(groupPurchase.size).toBe(groupPurchaseData.size);
+      expect(groupPurchase.price).toBe(offer.price);
 
       // Check that the offer stock has been updated
       const updatedOffer = (
