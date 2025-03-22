@@ -7,6 +7,7 @@ import {
   CreateOfferDto,
   CreateOfferPurchaseDto,
 } from '../../src/v2/offers/offers.dto';
+import { CreateGroupPurchaseDto } from '../../src/v2/group-purchases/group-purchases.dto';
 
 export function generateCreateBrandDto(): CreateBrandDto {
   return {
@@ -96,5 +97,20 @@ export function generateOfferPurchaseDto(): CreateOfferPurchaseDto {
     billingState: 'CA',
     billingCountry: 'USA',
     billingZip: '12345',
+  };
+}
+
+export function generateCreateGroupPurchaseDto({
+  offerId,
+  userId,
+}: {
+  offerId: Types.ObjectId;
+  userId: Types.ObjectId;
+}): CreateGroupPurchaseDto {
+  return {
+    ...generateOfferPurchaseDto(),
+    offerId: offerId.toString(),
+    userId: userId.toString(),
+    price: 100,
   };
 }

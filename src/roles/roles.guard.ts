@@ -1,10 +1,11 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { RoleEnum } from './roles.enum';
 
 export interface RequestWithUser extends Request {
-  user?: {
-    role?: {
-      id: number;
+  user: {
+    role: {
+      id: RoleEnum;
     };
     id: string;
   };
