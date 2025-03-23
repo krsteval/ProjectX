@@ -55,6 +55,7 @@ export class GroupPurchasesService {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
+        .populate('offer', 'status name price retailPrice')
         .exec(),
       this.groupPurchaseModel.countDocuments(query),
     ]);
@@ -138,7 +139,10 @@ export class GroupPurchasesService {
       throw new NotFoundException(['group purchase not found']);
     }
 
-    const groupPurchase = await this.groupPurchaseModel.findById(id);
+    const groupPurchase = await this.groupPurchaseModel
+      .findById(id)
+      .populate('offer', 'status name price retailPrice')
+      .exec();
 
     if (!groupPurchase) {
       throw new NotFoundException(['group purchase not found']);
@@ -156,10 +160,13 @@ export class GroupPurchasesService {
       throw new BadRequestException(['invalid user id']);
     }
 
-    const groupPurchase = await this.groupPurchaseModel.findOne({
-      _id: id,
-      userId,
-    });
+    const groupPurchase = await this.groupPurchaseModel
+      .findOne({
+        _id: id,
+        userId,
+      })
+      .populate('offer', 'status name price retailPrice')
+      .exec();
 
     if (!groupPurchase) {
       throw new NotFoundException(['group purchase not found']);

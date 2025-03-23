@@ -10,10 +10,14 @@ import { IsDate } from 'class-validator';
     versionKey: false,
     transform: (_, ret) => {
       ret.id = ret._id.toString();
-      ret.availableSizes = Object.keys(ret.availableSizes).map((size) => ({
-        size,
-        quantity: ret.availableSizes[size],
-      }));
+
+      // when using populate in group-purchases we might not select the availableSizes field
+      if (ret.availableSizes) {
+        ret.availableSizes = Object.keys(ret.availableSizes).map((size) => ({
+          size,
+          quantity: ret.availableSizes[size],
+        }));
+      }
       delete ret._id;
       return ret;
     },

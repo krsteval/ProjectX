@@ -9,6 +9,15 @@ import { Document, Types } from 'mongoose';
     transform: (_, ret) => {
       ret.id = ret._id;
       delete ret._id;
+
+      // for each property in offer create a new property in ret appending 'offer' to the key and making it camelCase
+      if (ret.offer) {
+        Object.keys(ret.offer).forEach((key) => {
+          ret[`offer${key.charAt(0).toUpperCase() + key.slice(1)}`] =
+            ret.offer[key];
+        });
+        ret.offer = undefined;
+      }
       return ret;
     },
   },
@@ -17,8 +26,11 @@ export class GroupPurchase extends Document {
   @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
   userId: Types.ObjectId;
 
-  @Prop({ required: true, type: Types.ObjectId, ref: 'Offer' })
+  @Prop({ type: Types.ObjectId, ref: 'Offer', required: true })
   offerId: Types.ObjectId;
+
+  // Here we will populate offer data from offerId
+  offer: any;
 
   @Prop({ required: true })
   size: string;
@@ -67,3 +79,11 @@ export const GroupPurchaseSchema = SchemaFactory.createForClass(GroupPurchase);
 // we need this index to find all group purchases for a user (in app)
 GroupPurchaseSchema.index({ userId: 1 });
 GroupPurchaseSchema.index({ offerId: 1 });
+
+// Define virtual for offer population
+GroupPurchaseSchema.virtual('offer', {
+  ref: 'Offer',
+  localField: 'offerId',
+  foreignField: '_id',
+  justOne: true,
+});
