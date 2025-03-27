@@ -178,7 +178,7 @@ describe('ProductControllerV2 (e2e)', () => {
         .send(productData)
         .expect(400);
 
-      expect(response.body.message).toBe('Invalid brand');
+      expect(response.body.message).toEqual(['invalid brand']);
     });
 
     it('should return 400 if category id is not valid', async () => {
@@ -247,7 +247,7 @@ describe('ProductControllerV2 (e2e)', () => {
         .send(productData)
         .expect(409);
 
-      expect(response.body.message).toEqual('Product already exists');
+      expect(response.body.message).toEqual(['product already exists']);
     });
 
     it('should return 401 when creating product without auth token', async () => {
@@ -333,7 +333,7 @@ describe('ProductControllerV2 (e2e)', () => {
         .send(productData)
         .expect(404);
 
-      expect(response.body.message).toBe('Product not found');
+      expect(response.body.message).toEqual(['product not found']);
     });
 
     it('should return 200 and update a product', async () => {
@@ -466,8 +466,6 @@ describe('ProductControllerV2 (e2e)', () => {
         .query({ page: 3, limit: 5 })
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(200);
-
-      console.log(response.body);
 
       expect(response.body.meta.total).toBe(25);
       expect(response.body.meta.page).toBe(3);
@@ -694,7 +692,7 @@ describe('ProductControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Product not found');
+      expect(response.body.message).toEqual(['product not found']);
     });
 
     it('should return 404 when product is not found', async () => {
@@ -704,7 +702,7 @@ describe('ProductControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toBe('Product not found');
+      expect(response.body.message).toEqual(['product not found']);
     });
 
     it('should return 401 when getting product without auth token', async () => {
@@ -747,7 +745,7 @@ describe('ProductControllerV2 (e2e)', () => {
 
       await expect(
         app.get(ProductsService).findById(createdProduct.id),
-      ).rejects.toThrow(new NotFoundException('Product not found'));
+      ).rejects.toThrow(new NotFoundException(['product not found']));
     });
 
     it('should return 204 when product is not found', async () => {
@@ -766,7 +764,7 @@ describe('ProductControllerV2 (e2e)', () => {
         .set('Authorization', `Bearer ${authTokenAdmin}`)
         .expect(404);
 
-      expect(response.body.message).toEqual('Product not found');
+      expect(response.body.message).toEqual(['product not found']);
     });
 
     it('should return 401 when deleting product without auth token', async () => {

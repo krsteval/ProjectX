@@ -28,6 +28,7 @@ import { CategoriesV2Module } from './v2/categories/categories.module';
 import { ProductsV2Module } from './v2/products/products.module';
 import { OffersV2Module } from './v2/offers/offers.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { GroupPurchasesModuleV2 } from './v2/group-purchases/group-purchases.module';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     CategoriesV2Module,
     ProductsV2Module,
     OffersV2Module,
+    GroupPurchasesModuleV2,
   ],
 })
 export class AppModule {}

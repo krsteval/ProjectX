@@ -56,13 +56,13 @@ export class BrandsService {
     id: Types.ObjectId | string,
   ): Promise<ServiceResponseObject<Brand>> {
     if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Brand not found');
+      throw new NotFoundException(['brand not found']);
     }
 
     const brand = await this.brandModel.findById(id).exec();
 
     if (!brand) {
-      throw new NotFoundException('Brand not found');
+      throw new NotFoundException(['brand not found']);
     }
     return {
       data: brand,
@@ -75,7 +75,7 @@ export class BrandsService {
     });
 
     if (existingBrand) {
-      throw new ConflictException('Brand already exists');
+      throw new ConflictException(['brand already exists']);
     }
 
     const brand = new this.brandModel(data);
@@ -84,7 +84,7 @@ export class BrandsService {
 
   async deleteById(id: Types.ObjectId): Promise<void> {
     if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Brand not found');
+      throw new NotFoundException(['brand not found']);
     }
 
     await this.brandModel.deleteOne({ _id: id }).exec();

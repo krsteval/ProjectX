@@ -2,10 +2,12 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Connection, Model, Types } from 'mongoose';
 import { Offer } from './offer.schema';
 import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
 import { Product } from '../products/product.schema';
@@ -13,7 +15,11 @@ import {
   ServiceResponseArray,
   ServiceResponseObject,
 } from '../../utils/json-api-response.interceptor';
-import { CreateOfferDto, UpdateOfferDto } from './offers.dto';
+import {
+  CreateOfferDto,
+  CreateOfferPurchaseDto,
+  UpdateOfferDto,
+} from './offers.dto';
 import { BrandsService } from '../brands/brands.service';
 import { CATEGORIES } from '../categories/consts';
 import {
@@ -23,11 +29,16 @@ import {
 } from './constants';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RoleEnum } from '../../roles/roles.enum';
+import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
+
 @Injectable()
 export class OffersService {
   constructor(
     @InjectModel(Offer.name) private offerModel: Model<Offer>,
     private readonly brandService: BrandsService,
+    private readonly groupPurchaseService: GroupPurchasesService,
+    @InjectConnection()
+    private readonly connection: Connection,
   ) {}
 
   // FIRST CREATE A PRODUCT AND THEN CREATE AN OFFER BASED ON THAT PRODUCT
@@ -352,6 +363,84 @@ export class OffersService {
       page,
       limit,
     };
+  }
+
+  async createPurchase(
+    data: CreateOfferPurchaseDto & {
+      offerId: string;
+      userId: string;
+      userRole: RoleEnum;
+    },
+  ) {
+    const { offerId, userId, size } = data;
+    // TODO: Get quantity from the purchaseData
+    const quantity = 1;
+
+    if (!offerId || !Types.ObjectId.isValid(offerId)) {
+      throw new BadRequestException(['invalid offer id']);
+    }
+
+    if (!userId) {
+      throw new BadRequestException(['user not found']);
+    }
+
+    // 1. Checks if offer exists and it is active
+    const offerExists = await this.offerModel.findOne({
+      _id: offerId,
+      status: OfferStatusEnum.ACTIVE,
+    });
+
+    if (!offerExists) {
+      throw new UnprocessableEntityException(['offer is not active']);
+    }
+
+    let session;
+
+    try {
+      session = await this.connection.startSession();
+      session.startTransaction();
+
+      // 2. Checks if the size is available and has enough stock and update the stock
+      const updatedStockOffer = await this.offerModel.findOneAndUpdate(
+        {
+          _id: offerId,
+          status: OfferStatusEnum.ACTIVE,
+          [`availableSizes.${size}`]: { $gte: quantity },
+        },
+        { $inc: { [`availableSizes.${size}`]: -quantity } },
+        { new: true, session },
+      );
+
+      if (!updatedStockOffer) {
+        throw new ConflictException(['insufficient stock for selected size']);
+      }
+
+      // 3. Create the purchase
+      const purchase = await this.groupPurchaseService.create(
+        { ...data, price: offerExists.price },
+        { session },
+      );
+
+      await session.commitTransaction();
+
+      return { data: purchase.data };
+    } catch (error) {
+      await session?.abortTransaction();
+
+      // Rethrow the error if it is a known exception
+      if (
+        error instanceof ConflictException ||
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      console.error('error creating purchase', error);
+      throw new InternalServerErrorException([error.message]);
+    } finally {
+      await session?.endSession();
+    }
   }
 
   @Cron(CronExpression.EVERY_2_HOURS)
