@@ -20,7 +20,9 @@ import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
 @UseGuards(AuthGuard('jwt'), RolesGuard)

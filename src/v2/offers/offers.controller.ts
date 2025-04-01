@@ -1,19 +1,19 @@
 import {
+  Body,
   Controller,
   Get,
-  Post,
-  Body,
   Param,
+  Patch,
+  Post,
   Query,
-  UsePipes,
+  Req,
   UseGuards,
   UseInterceptors,
-  Req,
-  Patch,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { OffersService } from './offers.service';
 import { CreateOfferDto, FindAllOffersDto, UpdateOfferDto } from './offers.dto';
-import { ValidationPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Roles } from '../../roles/roles.decorator';

@@ -15,6 +15,7 @@ import { Wishlist } from './wishlist.schema';
 import { CreateWishlistDto } from './wishlist.dto';
 import { OfferStatusEnum } from '../offers/types';
 import { OffersService } from '../offers/offers.service';
+import { Offer } from '../offers/offer.schema';
 
 @Injectable()
 export class WishlistService {
@@ -28,6 +29,7 @@ export class WishlistService {
   // DO NOT CREATE AN OFFER WITHOUT A PRODUCT AS IT WILL NOT BE ABLE TO BE UPDATED
   async create(
     wishlistDto: CreateWishlistDto,
+    userId: string,
   ): Promise<ServiceResponseObject<Wishlist>> {
     // Check if an offer with the same name (case-insensitive) exists
     const existingOffer = await this.offersService.findAllByIds({
@@ -36,15 +38,29 @@ export class WishlistService {
 
     const data: any = [];
     if (existingOffer) {
+      // TODO check the once that are exist to be removed
       for (let i = 0; i < existingOffer.data.length; i++) {
+        const offer: Offer = existingOffer.data[i].toJSON();
+        // Transform into a required object with string keys and number values
+        const sizesArray: any = offer.availableSizes; // assume offer.availableSizes is array
+        const availableSizes: Record<string, number> = {};
+
+        // transform an array to object correctly first
+        sizesArray.forEach(({ size, quantity }) => {
+          availableSizes[size] = quantity;
+        });
+
         // Create and save the new wishlist
         const newWishlist = new this.wishlistModel({
-          ...wishlistDto,
-          temporaryReserved: false, // check if we have available size
+          ...offer,
+          offerId: offer.id,
+          userId,
+          temporaryReserved: Object.values(offer.availableSizes).includes(0), // check if we have available size
+          availableSizes,
         });
 
         const dbRecord = await newWishlist.save();
-        data.push(dbRecord);
+        data.push(dbRecord.toJSON());
       }
     } else {
       throw new NotFoundException(['Wishlist not found']);
