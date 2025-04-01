@@ -244,6 +244,28 @@ export class OffersService {
     };
   }
 
+  async findAllByIds({
+    ids,
+  }: {
+    ids: string[];
+  }): Promise<ServiceResponseArray<Product>> {
+    const [offers] = await Promise.all([
+      this.offerModel
+        .find({
+          _id: { $in: ids },
+        })
+        .sort({ createdAt: -1 })
+        .exec(),
+    ]);
+
+    return {
+      data: offers,
+      total: offers.length,
+      page: 1,
+      limit: offers.length,
+    };
+  }
+
   async findOne(query: {
     id: string;
     role: RoleEnum;

@@ -52,7 +52,7 @@ export class BrandsController {
     @Param('id') id: Types.ObjectId,
     @Body() createBrandDto: CreateBrandDto,
   ) {
-    return this.brandService.updateById(id, createBrandDto);
+    return await this.brandService.updateById(id, createBrandDto);
   }
 
   @Get()

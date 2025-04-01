@@ -10,7 +10,6 @@ import {
   ServiceResponseObject,
 } from '../../utils/json-api-response.interceptor';
 import { BrandsService } from '../brands/brands.service';
-import { CATEGORIES } from '../categories/consts';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Wishlist } from './wishlist.schema';
 import { CreateWishlistDto } from './wishlist.dto';
@@ -30,46 +29,29 @@ export class WishlistService {
   async create(
     wishlistDto: CreateWishlistDto,
   ): Promise<ServiceResponseObject<Wishlist>> {
-    const { brandId, categoryId, availableSizes, sizes } = wishlistDto;
-    // Retrieve brand or throw error if not found
-    const brand = await this.brandService.findById(brandId).catch(() => {
-      throw new BadRequestException(['invalid brand']);
-    });
-
     // Check if an offer with the same name (case-insensitive) exists
-    const existingOffer = await this.offersService.findAll({
-      role: RoleEnum.user,
-      search: wishlistDto.name,
+    const existingOffer = await this.offersService.findAllByIds({
+      ids: wishlistDto.offerIds,
     });
 
-    if (existingOffer && existingOffer.data.length > 0) {
-      wishlistDto.temporaryReserved = true;
-    }
-    // check if there is a availableSizes key with value > 0
-    const hasAvailableSizes = Object.values(availableSizes).some(
-      (quantity) => typeof quantity === 'number' && quantity > 0,
-    );
+    const data: any = [];
+    if (existingOffer) {
+      for (let i = 0; i < existingOffer.data.length; i++) {
+        // Create and save the new wishlist
+        const newWishlist = new this.wishlistModel({
+          ...wishlistDto,
+          temporaryReserved: false, // check if we have available size
+        });
 
-    if (!hasAvailableSizes) {
-      throw new BadRequestException([
-        'at least one size must have quantity > 0',
-      ]);
+        const dbRecord = await newWishlist.save();
+        data.push(dbRecord);
+      }
+    } else {
+      throw new NotFoundException(['Wishlist not found']);
     }
-    const formattedAvailableSizes = sizes.reduce((acc, size) => {
-      acc[size] = availableSizes[size] || 0;
-      return acc;
-    }, {});
-
-    // Create and save the new wishlist
-    const newWishlist = new this.wishlistModel({
-      ...wishlistDto,
-      brandName: brand.data.name,
-      categoryName: CATEGORIES[categoryId].name,
-      availableSizes: formattedAvailableSizes,
-    });
 
     try {
-      return { data: await newWishlist.save() };
+      return { data };
     } catch (error) {
       console.log('error creating wishlist item', error);
       throw new BadRequestException([error.message]);

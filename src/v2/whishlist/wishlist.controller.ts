@@ -1,16 +1,16 @@
 import {
+  Body,
   Controller,
   Get,
-  Post,
-  Body,
   Param,
+  Post,
   Query,
-  UsePipes,
+  Req,
   UseGuards,
   UseInterceptors,
-  Req,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
-import { ValidationPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Roles } from '../../roles/roles.decorator';
@@ -18,7 +18,9 @@ import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interc
 import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from './wishlist.service';
 import { CreateWishlistDto, FindAllWishlistDto } from './wishlist.dto';
+import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @Controller({ path: 'wishlist', version: '2' })
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -26,6 +28,7 @@ import { CreateWishlistDto, FindAllWishlistDto } from './wishlist.dto';
 export class WishlistController {
   constructor(private readonly wishlistService: WishlistService) {}
 
+  @ApiBody({ type: CreateWishlistDto })
   @Post()
   @Roles(RoleEnum.admin)
   create(@Body() wishlist: CreateWishlistDto) {

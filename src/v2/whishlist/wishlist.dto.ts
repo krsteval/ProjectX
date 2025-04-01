@@ -1,6 +1,8 @@
 import {
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
-  IsISO8601,
+  IsISO8601, IsNotEmpty,
   IsNumber,
   IsObject,
   IsOptional,
@@ -10,10 +12,11 @@ import {
   Validate,
   ValidationOptions,
   ValidatorConstraint,
-  ValidatorConstraintInterface,
+  ValidatorConstraintInterface
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateProductDto } from '../products/products.dto';
+import { ApiProperty } from '@nestjs/swagger';
 
 // Custom validator to check if a date string is in the future
 function IsFutureDate(validationOptions?: ValidationOptions) {
@@ -50,23 +53,13 @@ class IsNumberMapConstraint implements ValidatorConstraintInterface {
   }
 }
 
-export class CreateWishlistDto extends CreateProductDto {
-  @IsISO8601({ strict: true })
-  @IsFutureDate({ message: 'expiresAt must be in the future' })
-  expiresAt: string;
-
-  @IsISO8601({ strict: true })
-  startsAt: string;
-
-  @IsBoolean()
-  temporaryReserved: boolean;
-
-  @IsObject()
-  @Validate(IsNumberMapConstraint)
-  availableSizes: Record<string, number>;
-
-  @IsString()
-  userId: string;
+export class CreateWishlistDto {
+  @ApiProperty()
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @ArrayMinSize(1)
+  offerIds: string[];
 }
 
 export class UpdateWishlistDto {
