@@ -9,20 +9,24 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateBrandDto {
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
   @MaxLength(36)
   name: string;
 
+  @ApiProperty()
   @IsOptional()
   @IsString()
   @MinLength(2)
   @MaxLength(255)
   description?: string;
 
+  @ApiProperty()
   @IsUrl()
   @MaxLength(255)
   logoUrl: string;
