@@ -7,7 +7,7 @@ import { Document, Types } from 'mongoose';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id;
+      ret.id = ret._id.toString();
       delete ret._id;
 
       // for each property in offer create a new property in ret appending 'offer' to the key and making it camelCase

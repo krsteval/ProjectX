@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Query,
+  Request,
   UseGuards,
   UseInterceptors,
   UsePipes,
@@ -17,6 +18,8 @@ import { Roles } from '../../roles/roles.decorator';
 import { RoleEnum } from '../../roles/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
+import { WishlistService } from '../whishlist/wishlist.service';
+import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
 
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -24,7 +27,10 @@ import { RolesGuard } from '../../roles/roles.guard';
 @Roles(RoleEnum.admin, RoleEnum.user)
 @UseInterceptors(JsonApiResponseInterceptor)
 export class FiltersController {
-  constructor(private readonly offersService: OffersService) {}
+  constructor(
+    private readonly offersService: OffersService,
+    private readonly wishlistService: WishlistService,
+  ) {}
 
   @Get('brands')
   async findAllBrandsWithActiveOffers(
@@ -38,5 +44,16 @@ export class FiltersController {
     @Query() query: FindAllCategoriesWithActiveOffersDto,
   ) {
     return this.offersService.findAllCategoriesWithActiveOffers(query);
+  }
+
+  @Get('wishlists')
+  async findAllWishlists(
+    @Request() request,
+    @Query() query: FindAllWishlistDto,
+  ) {
+    return this.wishlistService.findAllByUserId({
+      ...query,
+      userId: request.user.id,
+    });
   }
 }
