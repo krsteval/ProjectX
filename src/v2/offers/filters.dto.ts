@@ -1,9 +1,6 @@
-import { Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 import { Type } from 'class-transformer';
-import { IsNumber } from 'class-validator';
-
-import { IsOptional, IsString } from 'class-validator';
 
 export class FindAllBrandsWithActiveOffersDto {
   @IsString()

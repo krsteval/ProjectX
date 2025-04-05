@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from '../products/product.schema';
-import { IsBoolean, IsDate } from 'class-validator';
+import { IsBoolean, IsDate, IsString } from 'class-validator';
 
 @Schema({
   timestamps: true,
@@ -28,6 +28,18 @@ export class Wishlist extends Product {
   })
   @IsDate()
   expiresAt: Date;
+
+  @Prop({
+    required: true,
+  })
+  @IsString()
+  offerId: string;
+
+  @Prop({
+    required: true,
+  })
+  @IsString()
+  userId: string;
 
   @Prop({
     required: true,

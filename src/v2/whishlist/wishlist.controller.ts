@@ -30,9 +30,10 @@ export class WishlistController {
 
   @ApiBody({ type: CreateWishlistDto })
   @Post()
-  @Roles(RoleEnum.admin)
-  create(@Body() wishlist: CreateWishlistDto) {
-    return this.wishlistService.create(wishlist);
+  @Roles(RoleEnum.admin, RoleEnum.user)
+  create(@Body() wishlist: CreateWishlistDto, @Req() request: RequestWithUser) {
+    const user = request.user;
+    return this.wishlistService.create(wishlist, user.id);
   }
 
   // @Patch(':id')
