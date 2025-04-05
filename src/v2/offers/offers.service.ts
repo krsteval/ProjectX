@@ -46,7 +46,16 @@ export class OffersService {
   async create(
     offerData: CreateOfferDto,
   ): Promise<ServiceResponseObject<Offer>> {
-    const { brandId, categoryId, availableSizes, sizes } = offerData;
+    const {
+      brandId,
+      categoryId,
+      availableSizes,
+      sizes,
+      referenceNumber,
+      compositionCare,
+      deliveryReturns,
+      productId,
+    } = offerData;
     // Retrieve brand or throw error if not found
     const brand = await this.brandService.findById(brandId).catch(() => {
       throw new BadRequestException(['invalid brand']);
@@ -95,6 +104,10 @@ export class OffersService {
       brandName: brand.data.name,
       categoryName: CATEGORIES[categoryId].name,
       availableSizes: formattedAvailableSizes,
+      referenceNumber: referenceNumber || 'N/A',
+      compositionCare: compositionCare || 'N/A',
+      deliveryReturns: deliveryReturns || 'N/A',
+      productId,
     });
 
     try {
@@ -173,6 +186,25 @@ export class OffersService {
       }
 
       offer.status = updates.status as unknown as OfferStatusEnum;
+
+      // update the optional params
+      if (updates.referenceNumber) {
+        offer.referenceNumber = updates.referenceNumber;
+      }
+      if (updates.compositionCare) {
+        offer.compositionCare = updates.compositionCare;
+      }
+      if (updates.deliveryReturns) {
+        offer.deliveryReturns = updates.deliveryReturns;
+      }
+      if (updates.productId) {
+        offer.productId = updates.productId;
+      }
+
+      // update the expiresAt if it is provided
+      if (updates.expiresAt) {
+        offer.expiresAt = new Date(updates.expiresAt);
+      }
     }
 
     try {

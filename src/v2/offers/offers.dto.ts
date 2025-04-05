@@ -15,6 +15,7 @@ import { IsEnum, IsOptional, IsString, IsEmail } from 'class-validator';
 import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
 import { CreateProductDto } from '../products/products.dto';
 import { Type } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
 
 // Custom validator to check if a date string is in the future
 function IsFutureDate(validationOptions?: ValidationOptions) {
@@ -62,6 +63,26 @@ export class CreateOfferDto extends CreateProductDto {
   @IsObject()
   @Validate(IsNumberMapConstraint)
   availableSizes: Record<string, number>;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  referenceNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  compositionCare?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  deliveryReturns?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  productId?: string;
 }
 
 export class UpdateOfferDto {
@@ -80,6 +101,26 @@ export class UpdateOfferDto {
   @IsOptional()
   @IsFutureDate({ message: 'startsAt must be in the future' })
   startsAt?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  referenceNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  compositionCare?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  deliveryReturns?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  productId?: string;
 }
 
 export class FindAllOffersDto {
