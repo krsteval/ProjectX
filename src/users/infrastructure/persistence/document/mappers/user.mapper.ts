@@ -39,6 +39,8 @@ export class UserMapper {
     user.country = raw.country ? raw.country : '';
     user.dateOfBirthday = raw.dateOfBirthday ? raw.dateOfBirthday : null;
 
+    user.favoriteBrands = raw.favoriteBrands;
+
     return user;
   }
 
@@ -85,6 +87,8 @@ export class UserMapper {
     userEntity.deletedAt = user.deletedAt;
     userEntity.favProducts = user.favProducts;
     userEntity.productBag = user.productBag;
+
+    userEntity.favoriteBrands = user.favoriteBrands;
 
     userEntity.address = user.address;
     userEntity.address2 = user.address2;

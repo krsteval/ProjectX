@@ -1,10 +1,17 @@
 import { Transform, Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  MinLength,
+} from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
+import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'test1@example.com' })
@@ -65,4 +72,8 @@ export class CreateUserDto {
   dateOfBirthday?: Date | null;
 
   hash?: string | null;
+
+  @ApiPropertyOptional({ example: [CreateBrandDto] })
+  @IsArray()
+  favoriteBrands?: [CreateBrandDto] | [];
 }

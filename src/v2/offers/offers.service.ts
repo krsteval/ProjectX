@@ -30,6 +30,7 @@ import {
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RoleEnum } from '../../roles/roles.enum';
 import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
+import { Brand } from '../brands/brand.schema';
 
 @Injectable()
 export class OffersService {
@@ -328,7 +329,7 @@ export class OffersService {
     category?: string;
     page?: number;
     limit?: number;
-  }): Promise<ServiceResponseArray<string>> {
+  }): Promise<ServiceResponseArray<Brand>> {
     const skip = (page - 1) * limit;
     // Filter active offers by category if provided
     const query = {
@@ -341,7 +342,6 @@ export class OffersService {
         $group: {
           _id: {
             id: '$brandId',
-            name: '$brandName',
           },
         },
       }, // Get unique brand id/name pairs
@@ -358,11 +358,14 @@ export class OffersService {
     ]);
 
     // Extract results
-    const brands = result[0].paginatedBrands.map((b) => b._id);
+    const brandIds = result[0].paginatedBrands.map(
+      (b: { _id: { id: string } }) => b._id.id,
+    );
+    const brands = await this.brandService.findAllByIds(brandIds);
     const total = result[0].totalCount[0]?.total || 0;
 
     return {
-      data: brands,
+      data: brands.data,
       total,
       page,
       limit,

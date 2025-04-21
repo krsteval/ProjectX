@@ -11,6 +11,7 @@ import { Role } from '../../../../../roles/domain/role';
 import { Status } from '../../../../../statuses/domain/status';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
 import { ProductItem } from '../../../../../products/domain/product-item.model';
+import { CreateBrandDto } from '../../../../../v2/brands/brands.dto';
 
 export type UserSchemaDocument = HydratedDocument<UserSchemaClass>;
 
@@ -139,6 +140,12 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => ProductItem)
   productBag?: ProductItem[] | null | [];
+
+  @Prop({
+    type: [CreateBrandDto],
+  })
+  @Type(() => CreateBrandDto)
+  favoriteBrands?: CreateBrandDto[] | [] | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

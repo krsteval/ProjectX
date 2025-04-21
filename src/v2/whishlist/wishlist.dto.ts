@@ -2,21 +2,19 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
-  IsISO8601, IsNotEmpty,
+  IsISO8601,
+  IsNotEmpty,
   IsNumber,
-  IsObject,
   IsOptional,
   IsString,
   Min,
   registerDecorator,
-  Validate,
   ValidationOptions,
   ValidatorConstraint,
-  ValidatorConstraintInterface
+  ValidatorConstraintInterface,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CreateProductDto } from '../products/products.dto';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // Custom validator to check if a date string is in the future
 function IsFutureDate(validationOptions?: ValidationOptions) {
@@ -78,28 +76,34 @@ export class UpdateWishlistDto {
 }
 
 export class FindAllWishlistDto {
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   userId?: string;
 
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   search?: string;
 
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   brand?: string;
 
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   category?: string;
 
+  @ApiPropertyOptional()
   @IsNumber({}, { message: 'page must be a number' })
   @Type(() => Number)
   @IsOptional()
   @Min(1)
   page?: number;
 
+  @ApiPropertyOptional()
   @IsNumber({}, { message: 'limit must be a number' })
   @Type(() => Number)
   @IsOptional()

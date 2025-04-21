@@ -3,6 +3,7 @@ import { FileType } from '../../files/domain/file';
 import { Role } from '../../roles/domain/role';
 import { Status } from '../../statuses/domain/status';
 import { ProductItem } from '../../products/domain/product-item.model';
+import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
 export class User {
   id: number | string;
@@ -27,6 +28,9 @@ export class User {
 
   @Expose({ groups: ['me', 'admin'] })
   productBag?: ProductItem[] | null; // filter them by expiration date
+
+  @Expose({ groups: ['me', 'admin'] })
+  favoriteBrands?: CreateBrandDto[] | [] | null;
 
   firstName: string | null;
   lastName: string | null;

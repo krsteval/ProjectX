@@ -69,6 +69,21 @@ export class BrandsService {
     };
   }
 
+  async findAllByIds(ids: string[]): Promise<ServiceResponseArray<Brand>> {
+    const brands = await this.brandModel
+      .find({
+        _id: { $in: ids },
+      })
+      .exec();
+
+    return {
+      data: brands,
+      total: brands.length,
+      page: 1,
+      limit: brands.length,
+    };
+  }
+
   async updateById(
     id: Types.ObjectId | string,
     data: Partial<Brand>,
