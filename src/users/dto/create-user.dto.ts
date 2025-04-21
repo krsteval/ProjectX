@@ -11,7 +11,6 @@ import { FileDto } from '../../files/dto/file.dto';
 import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
-import { CreateBrandDto } from '../../v2/brands/brands.dto';
 import { Brand } from '../../v2/brands/brand.schema';
 
 export class CreateUserDto {
