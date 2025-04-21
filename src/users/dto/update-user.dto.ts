@@ -76,9 +76,9 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
 
   hash?: string | null;
 
-  @ApiPropertyOptional({ example: [Brand] })
+  @ApiPropertyOptional({ example: [CreateBrandDto] })
   @IsArray()
-  favoriteBrands?: Brand[] | [];
+  favoriteBrands?: CreateBrandDto[] | [];
 
   @ApiPropertyOptional({ example: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] })
   @IsArray()

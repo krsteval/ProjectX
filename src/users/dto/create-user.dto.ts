@@ -12,6 +12,7 @@ import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
 import { Brand } from '../../v2/brands/brand.schema';
+import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'test1@example.com' })
@@ -73,9 +74,9 @@ export class CreateUserDto {
 
   hash?: string | null;
 
-  @ApiPropertyOptional({ example: [Brand] })
+  @ApiPropertyOptional({ example: [CreateBrandDto] })
   @IsArray()
-  favoriteBrands?: Brand[] | [];
+  favoriteBrands?: CreateBrandDto[] | [];
 
   @ApiPropertyOptional({ example: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] })
   @IsArray()
