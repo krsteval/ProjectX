@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from '../products/product.schema';
 import { OfferStatusEnum } from './types';
-import { IsDate } from 'class-validator';
+import { IsDate, IsString } from 'class-validator';
 
 @Schema({
   timestamps: true,
@@ -52,6 +52,22 @@ export class Offer extends Product {
     },
   })
   availableSizes: Record<string, number>;
+
+  @Prop({ required: false })
+  @IsString()
+  referenceNumber: string;
+
+  @Prop({ required: false })
+  @IsString()
+  compositionCare: string;
+
+  @Prop({ required: false })
+  @IsString()
+  deliveryReturns: string;
+
+  @Prop({ required: false })
+  @IsString()
+  productId: string;
 }
 
 export const OfferSchema = SchemaFactory.createForClass(Offer);

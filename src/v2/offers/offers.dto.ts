@@ -15,6 +15,7 @@ import { IsEnum, IsOptional, IsString, IsEmail } from 'class-validator';
 import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
 import { CreateProductDto } from '../products/products.dto';
 import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // Custom validator to check if a date string is in the future
 function IsFutureDate(validationOptions?: ValidationOptions) {
@@ -52,16 +53,39 @@ class IsNumberMapConstraint implements ValidatorConstraintInterface {
 }
 
 export class CreateOfferDto extends CreateProductDto {
+  @ApiProperty()
   @IsISO8601({ strict: true })
   @IsFutureDate({ message: 'expiresAt must be in the future' })
   expiresAt: string;
 
+  @ApiProperty()
   @IsISO8601({ strict: true })
   startsAt: string;
 
+  @ApiProperty()
   @IsObject()
   @Validate(IsNumberMapConstraint)
   availableSizes: Record<string, number>;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  referenceNumber: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  compositionCare?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  deliveryReturns?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  productId?: string;
 }
 
 export class UpdateOfferDto {
@@ -80,31 +104,57 @@ export class UpdateOfferDto {
   @IsOptional()
   @IsFutureDate({ message: 'startsAt must be in the future' })
   startsAt?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  referenceNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  compositionCare?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  deliveryReturns?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  productId?: string;
 }
 
 export class FindAllOffersDto {
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   search?: string;
 
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   brand?: string;
 
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   category?: string;
 
+  @ApiPropertyOptional()
   @IsEnum(OfferStatusEnum)
   @IsOptional()
   status?: OfferStatusEnum;
 
+  @ApiPropertyOptional()
   @IsNumber({}, { message: 'page must be a number' })
   @Type(() => Number)
   @IsOptional()
   @Min(1)
   page?: number;
 
+  @ApiPropertyOptional()
   @IsNumber({}, { message: 'limit must be a number' })
   @Type(() => Number)
   @IsOptional()

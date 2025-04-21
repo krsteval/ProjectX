@@ -12,44 +12,55 @@ import {
 import { GenderEnum, SeasonEnum } from './types';
 import { CATEGORY_IDS } from '../categories/consts';
 import { FindAllDto } from '../core/core.dto';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateProductDto {
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   name: string;
 
+  @ApiProperty()
   @IsEnum(CATEGORY_IDS, { message: 'invalid category' })
   @IsNotEmpty()
   categoryId: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsMongoId()
   brandId: string;
 
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   description: string;
 
+  @ApiProperty()
   @IsEnum(GenderEnum)
   @IsNotEmpty()
   gender: GenderEnum;
 
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   baseColor: string;
 
+  @ApiProperty()
   @IsEnum(SeasonEnum)
   @IsNotEmpty()
   season: SeasonEnum;
 
+  @ApiProperty()
   @IsNumber()
   @Min(0)
   retailPrice: number;
 
+  @ApiProperty()
   @IsNumber()
   @Min(0)
   price: number;
 
+  @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
@@ -68,6 +79,7 @@ export class UpdateProductDto extends CreateProductDto {}
 export class FindAllProductsDto extends FindAllDto {}
 
 class ProductByIdDto {
+  @ApiProperty()
   @IsMongoId()
   @IsNotEmpty()
   id: string;

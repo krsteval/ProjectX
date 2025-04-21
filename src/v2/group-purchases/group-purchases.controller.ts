@@ -17,7 +17,9 @@ import { RoleEnum } from '../../roles/roles.enum';
 import { RequestWithUser } from '../../roles/roles.guard';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @Controller({ path: 'group-purchases', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
 @UseInterceptors(JsonApiResponseInterceptor)

@@ -16,7 +16,9 @@ import { OffersService } from './offers.service';
 import { RoleEnum } from '../../roles/roles.enum';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../../roles/roles.decorator';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @Controller({ path: 'offers/:offerId/purchases', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
 @UseInterceptors(JsonApiResponseInterceptor)
