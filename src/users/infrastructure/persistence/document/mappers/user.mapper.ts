@@ -40,6 +40,15 @@ export class UserMapper {
     user.dateOfBirthday = raw.dateOfBirthday ? raw.dateOfBirthday : null;
 
     user.favoriteBrands = raw.favoriteBrands;
+    user.preferredSizesTop = raw.preferredSizesTop;
+    user.preferredSizesBottoms = raw.preferredSizesBottoms;
+    user.preferredSizesShoes = raw.preferredSizesShoes;
+    user.language = raw.language ? raw.language : 'English (USA)';
+    user.region = raw.region ? raw.region : 'United States';
+    user.describeYourself = raw.describeYourself ? raw.describeYourself : '';
+    user.shoppingPreference = raw.shoppingPreference
+      ? raw.shoppingPreference
+      : [];
 
     return user;
   }
@@ -89,6 +98,13 @@ export class UserMapper {
     userEntity.productBag = user.productBag;
 
     userEntity.favoriteBrands = user.favoriteBrands;
+    userEntity.preferredSizesTop = user.preferredSizesTop;
+    userEntity.preferredSizesBottoms = user.preferredSizesBottoms;
+    userEntity.preferredSizesShoes = user.preferredSizesShoes;
+    userEntity.language = user.language ? user.language : 'English (USA)';
+    userEntity.region = user.region ? user.region : 'United States';
+    userEntity.describeYourself = user.describeYourself;
+    userEntity.shoppingPreference = user.shoppingPreference;
 
     userEntity.address = user.address;
     userEntity.address2 = user.address2;

@@ -8,6 +8,7 @@ import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
 import { CreateProductDto } from '../../products/dto/create-product.dto';
 import { CreateBrandDto } from '../../v2/brands/brands.dto';
+import { Brand } from '../../v2/brands/brand.schema';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional({ example: 'test1@example.com' })
@@ -75,7 +76,32 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
 
   hash?: string | null;
 
-  @ApiPropertyOptional({ example: [CreateBrandDto] })
+  @ApiPropertyOptional({ example: [Brand] })
   @IsArray()
-  favoriteBrands?: [CreateBrandDto] | [];
+  favoriteBrands?: Brand[] | [];
+
+  @ApiPropertyOptional({ example: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] })
+  @IsArray()
+  preferredSizesTop?: string[] | [];
+
+  @ApiPropertyOptional({ example: ['4', '6'] })
+  @IsArray()
+  preferredSizesBottoms?: string[] | [];
+
+  @ApiPropertyOptional({ example: ['4', '4.5', '6'] })
+  @IsArray()
+  preferredSizesShoes?: string[] | [];
+
+  @ApiProperty({ example: 'English (USA)' })
+  language?: string | null;
+
+  @ApiProperty({ example: 'United States' })
+  region?: string | null;
+
+  @ApiProperty({ example: 'Minimalist' })
+  describeYourself?: string | null;
+
+  @ApiPropertyOptional({ example: ['Male', 'Female'] })
+  @IsArray()
+  shoppingPreference?: string[] | [];
 }

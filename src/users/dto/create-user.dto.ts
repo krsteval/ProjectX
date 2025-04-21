@@ -12,6 +12,7 @@ import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
 import { CreateBrandDto } from '../../v2/brands/brands.dto';
+import { Brand } from '../../v2/brands/brand.schema';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'test1@example.com' })
@@ -73,7 +74,32 @@ export class CreateUserDto {
 
   hash?: string | null;
 
-  @ApiPropertyOptional({ example: [CreateBrandDto] })
+  @ApiPropertyOptional({ example: [Brand] })
   @IsArray()
-  favoriteBrands?: [CreateBrandDto] | [];
+  favoriteBrands?: Brand[] | [];
+
+  @ApiPropertyOptional({ example: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] })
+  @IsArray()
+  preferredSizesTop?: string[] | [];
+
+  @ApiPropertyOptional({ example: ['4', '6'] })
+  @IsArray()
+  preferredSizesBottoms?: string[] | [];
+
+  @ApiPropertyOptional({ example: ['4', '4.5', '6'] })
+  @IsArray()
+  preferredSizesShoes?: string[] | [];
+
+  @ApiProperty({ example: 'English (USA)' })
+  language?: string | null;
+
+  @ApiProperty({ example: 'United States' })
+  region?: string | null;
+
+  @ApiProperty({ example: 'Minimalist' })
+  describeYourself?: string | null;
+
+  @ApiPropertyOptional({ example: ['Male', 'Female'] })
+  @IsArray()
+  shoppingPreference?: string[] | [];
 }

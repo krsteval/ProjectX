@@ -32,6 +32,20 @@ export class User {
   @Expose({ groups: ['me', 'admin'] })
   favoriteBrands?: CreateBrandDto[] | [] | null;
 
+  @Expose({ groups: ['me', 'admin'] })
+  preferredSizesTop?: string[] | [] | null;
+
+  @Expose({ groups: ['me', 'admin'] })
+  preferredSizesBottoms?: string[] | [] | null;
+
+  @Expose({ groups: ['me', 'admin'] })
+  preferredSizesShoes?: string[] | [] | null;
+
+  language?: string | null;
+  region?: string | null;
+  describeYourself?: string | null;
+  shoppingPreference?: string[] | [] | null;
+
   firstName: string | null;
   lastName: string | null;
   photo?: FileType | null;

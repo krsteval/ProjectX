@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { now, HydratedDocument } from 'mongoose';
+import { HydratedDocument, now } from 'mongoose';
 
 // We use class-transformer in schema and domain entity.
 // We duplicate these rules because you can choose not to use adapters
@@ -146,6 +146,41 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => CreateBrandDto)
   favoriteBrands?: CreateBrandDto[] | [] | null;
+
+  @Prop({
+    type: [String],
+  })
+  preferredSizesTop?: string[] | [] | null;
+
+  @Prop({
+    type: [String],
+  })
+  preferredSizesBottoms?: string[] | [] | null;
+
+  @Prop({
+    type: [String],
+  })
+  preferredSizesShoes?: string[] | [] | null;
+
+  @Prop({
+    type: String,
+  })
+  language?: string | 'English (USA)';
+
+  @Prop({
+    type: String,
+  })
+  region?: string | 'United States';
+
+  @Prop({
+    type: String,
+  })
+  describeYourself?: string | null;
+
+  @Prop({
+    type: String,
+  })
+  shoppingPreference?: string[] | [] | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);
