@@ -2,10 +2,10 @@ import {
   Controller,
   Get,
   Query,
-  ValidationPipe,
+  UseGuards,
   UseInterceptors,
   UsePipes,
-  UseGuards,
+  ValidationPipe,
 } from '@nestjs/common';
 import { CategoryService } from './categories.service';
 import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
@@ -13,7 +13,10 @@ import { Roles } from '../../roles/roles.decorator';
 import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
 import { RoleEnum } from '../../roles/roles.enum';
+import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { CategoriesDtoFilter } from './categories.dto.filter';
 
+@ApiBearerAuth()
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @Roles(RoleEnum.admin)
 @UsePipes(new ValidationPipe())
@@ -22,6 +25,7 @@ import { RoleEnum } from '../../roles/roles.enum';
 export class CategoriesController {
   constructor(private readonly categoryService: CategoryService) {}
 
+  @ApiQuery({ type: CategoriesDtoFilter })
   @Get()
   findAll(
     @Query()

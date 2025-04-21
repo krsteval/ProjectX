@@ -187,24 +187,21 @@ export class OffersService {
 
       offer.status = updates.status as unknown as OfferStatusEnum;
 
-      // update the optional params
-      if (updates.referenceNumber) {
-        offer.referenceNumber = updates.referenceNumber;
-      }
-      if (updates.compositionCare) {
-        offer.compositionCare = updates.compositionCare;
-      }
-      if (updates.deliveryReturns) {
-        offer.deliveryReturns = updates.deliveryReturns;
-      }
-      if (updates.productId) {
-        offer.productId = updates.productId;
-      }
-
       // update the expiresAt if it is provided
       if (updates.expiresAt) {
         offer.expiresAt = new Date(updates.expiresAt);
       }
+    }
+
+    // update the optional params
+    if (updates.referenceNumber) {
+      offer.referenceNumber = updates.referenceNumber;
+    }
+    if (updates.compositionCare) {
+      offer.compositionCare = updates.compositionCare;
+    }
+    if (updates.deliveryReturns) {
+      offer.deliveryReturns = updates.deliveryReturns;
     }
 
     try {

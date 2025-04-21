@@ -65,7 +65,7 @@ export class Offer extends Product {
   @IsString()
   deliveryReturns: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   @IsString()
   productId: string;
 }
