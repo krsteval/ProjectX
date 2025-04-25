@@ -8,7 +8,6 @@ import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
 import { CreateProductDto } from '../../products/dto/create-product.dto';
 import { CreateBrandDto } from '../../v2/brands/brands.dto';
-import { Brand } from '../../v2/brands/brand.schema';
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional({ example: 'test1@example.com' })

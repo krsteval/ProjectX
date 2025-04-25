@@ -52,6 +52,30 @@ export class BrandsService {
     };
   }
 
+  async findAllHome({
+    page = 1,
+    limit = 10,
+  }: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<Brand[]> {
+    const skip = (page - 1) * limit;
+    const query = {};
+    const brands = await this.brandModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+    return brands.map((brand) => ({
+      ...brand,
+      _id: brand._id.toString(),
+    }));
+  }
+
   async findById(
     id: Types.ObjectId | string,
   ): Promise<ServiceResponseObject<Brand>> {

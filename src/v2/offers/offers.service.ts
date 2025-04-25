@@ -537,4 +537,108 @@ export class OffersService {
 
     console.log('handleOfferStatusCron: Cron job executed');
   }
+
+  async findAllHome({
+    page = 1,
+    limit = 10,
+  }: {
+    search?: string;
+    brand?: string;
+    category?: string;
+    status?: OfferStatusEnum;
+    page?: number;
+    limit?: number;
+  }): Promise<ServiceResponseObject<any>> {
+    const skip = (page - 1) * limit;
+    let query = {};
+
+    query = {
+      ...query,
+      status: OfferStatusEnum.ACTIVE,
+    };
+
+    const offersJson = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+    const offers = offersJson.map((brand) => ({
+      ...brand,
+      _id: brand._id.toString(),
+    }));
+
+    const lastSizeLeftJson = await this.offerModel
+      .aggregate([
+        {
+          // Unwind "availableSizes" into array of key-value
+          $addFields: {
+            availableSizesArray: { $objectToArray: '$availableSizes' },
+          },
+        },
+        {
+          // Filter: all values must be 1, and must exist (non-empty)
+          $match: {
+            status: OfferStatusEnum.ACTIVE,
+            $expr: {
+              // Is there at least one element with value 1?
+              $gt: [
+                {
+                  $size: {
+                    $filter: {
+                      input: '$availableSizesArray',
+                      as: 'sz',
+                      cond: { $eq: ['$$sz.v', 1] },
+                    },
+                  },
+                },
+                0,
+              ],
+            },
+          },
+        },
+        { $sort: { createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+      ])
+      .exec();
+
+    const lastSizeLeft = lastSizeLeftJson.map((brand) => ({
+      ...brand,
+      _id: brand._id.toString(),
+    }));
+
+    const brands = await this.brandService.findAllHome({});
+
+    query = {
+      ...query,
+      status: OfferStatusEnum.UPCOMING,
+    };
+    const arrivingSoonJson = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+
+    const arrivingSoon = arrivingSoonJson.map((offer) => ({
+      ...offer,
+      _id: offer._id.toString(),
+    }));
+
+    return {
+      data: {
+        offers,
+        brands,
+        lastSizeLeft,
+        arrivingSoon,
+        sellingFast: [],
+        itemsForYou: [],
+      },
+    };
+  }
 }

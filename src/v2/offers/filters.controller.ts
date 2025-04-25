@@ -61,4 +61,9 @@ export class FiltersController {
       userId: request.user.id,
     });
   }
+
+  @Get('home')
+  async findAllHome() {
+    return this.offersService.findAllHome({});
+  }
 }
