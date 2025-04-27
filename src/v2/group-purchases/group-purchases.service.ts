@@ -10,6 +10,7 @@ import {
   CreateGroupPurchaseDto,
   FindAllGroupPurchasesByUserIdDto,
   FindAllGroupPurchasesDto,
+  FindAllGroupPurchasesForOfferDto,
 } from './group-purchases.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 
@@ -61,6 +62,20 @@ export class GroupPurchasesService {
     ]);
 
     return { data: groupPurchases, total, page, limit };
+  }
+  async findAllUserOffer({ offerIds }: FindAllGroupPurchasesForOfferDto) {
+    const query = {
+      offerId: {
+        $in: offerIds,
+      },
+    };
+
+    const groupPurchases = await this.groupPurchaseModel
+      .find(query)
+      .populate('user', 'firstName lastName photo')
+      .lean()
+      .exec();
+    return { data: groupPurchases };
   }
   async findAllHome({ page = 1, limit = 5 }: FindAllGroupPurchasesDto) {
     const skip = (page - 1) * limit;

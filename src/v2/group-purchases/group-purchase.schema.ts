@@ -18,6 +18,14 @@ import { Document, Types } from 'mongoose';
         });
         ret.offer = undefined;
       }
+      // for each property in user create a new property in ret appending 'user' to the key and making it camelCase
+      if (ret.user) {
+        Object.keys(ret.user).forEach((key) => {
+          ret[`user${key.charAt(0).toUpperCase() + key.slice(1)}`] =
+            ret.user[key];
+        });
+        ret.user = undefined;
+      }
       return ret;
     },
   },
@@ -25,6 +33,8 @@ import { Document, Types } from 'mongoose';
 export class GroupPurchase extends Document {
   @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
   userId: Types.ObjectId;
+  // Here we will populate user data from userId
+  user: any;
 
   @Prop({ type: Types.ObjectId, ref: 'Offer', required: true })
   offerId: Types.ObjectId;
@@ -84,6 +94,14 @@ GroupPurchaseSchema.index({ offerId: 1 });
 GroupPurchaseSchema.virtual('offer', {
   ref: 'Offer',
   localField: 'offerId',
+  foreignField: '_id',
+  justOne: true,
+});
+
+// Define virtual for offer population
+GroupPurchaseSchema.virtual('user', {
+  ref: 'UserSchemaClass',
+  localField: 'userId',
   foreignField: '_id',
   justOne: true,
 });

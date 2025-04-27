@@ -1,9 +1,10 @@
 import {
+  IsArray,
   IsMongoId,
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsString,
+  IsString
 } from 'class-validator';
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
@@ -32,6 +33,11 @@ export class FindAllGroupPurchasesDto extends FindAllDto {
 
   @Exclude()
   search?: string;
+}
+
+export class FindAllGroupPurchasesForOfferDto {
+  @IsArray()
+  offerIds?: string[];
 }
 
 export class FindAllGroupPurchasesByUserIdDto extends FindAllDto {

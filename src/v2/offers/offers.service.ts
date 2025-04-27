@@ -268,6 +268,27 @@ export class OffersService {
       this.offerModel.countDocuments(query),
     ]);
 
+    const offerIds: string[] = offers.map((o) => o._id.toString());
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds,
+    });
+    for (let i = 0; i < offers.length; i++) {
+      const purchase = groupPurchase.data.filter(
+        (item) => item.offerId === offers[i].id,
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id = purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      offers[i] = {
+        ...offers[i].toObject(),
+        id: offers[i]._id.toString(),
+        _id: offers[i]._id.toString(),
+        buyBy,
+      } as any;
+    }
     return {
       data: offers,
       total,
