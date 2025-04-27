@@ -9,6 +9,7 @@ import { OffersFactory } from './offers.factory';
 import { PurchasesController } from './purchases.controller';
 import { GroupPurchasesModuleV2 } from '../group-purchases/group-purchases.module';
 import { WishlistV2Module } from '../whishlist/wishlist.module';
+import { UsersModule } from '../../users/users.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { WishlistV2Module } from '../whishlist/wishlist.module';
     BrandsV2Module,
     GroupPurchasesModuleV2,
     WishlistV2Module,
+    UsersModule,
   ],
   controllers: [OffersController, FiltersController, PurchasesController],
   providers: [OffersService, OffersFactory],

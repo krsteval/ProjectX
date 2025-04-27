@@ -62,6 +62,29 @@ export class GroupPurchasesService {
 
     return { data: groupPurchases, total, page, limit };
   }
+  async findAllHome({ page = 1, limit = 5 }: FindAllGroupPurchasesDto) {
+    const skip = (page - 1) * limit;
+    const now = new Date();
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(now.getDate() - 14);
+
+    const groupPurchases = await this.groupPurchaseModel
+      .find({
+        // status: OfferStatusEnum.COMPLETED,
+        createdAt: { $gte: twoWeeksAgo, $lte: now },
+      })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate(
+        'offer',
+        'status name price retailPrice expiresAt brandName images',
+      )
+      .lean()
+      .exec();
+
+    return { data: groupPurchases };
+  }
 
   async findOne({
     id,

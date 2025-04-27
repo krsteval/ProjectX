@@ -178,7 +178,7 @@ export class UserSchemaClass extends EntityDocumentHelper {
   describeYourself?: string | null;
 
   @Prop({
-    type: String,
+    type: [String],
   })
   shoppingPreference?: string[] | [] | null;
 }

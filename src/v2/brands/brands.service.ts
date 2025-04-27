@@ -73,6 +73,7 @@ export class BrandsService {
     return brands.map((brand) => ({
       ...brand,
       _id: brand._id.toString(),
+      id: brand._id.toString(),
     }));
   }
 

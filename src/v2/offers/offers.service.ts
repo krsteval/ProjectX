@@ -31,6 +31,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { RoleEnum } from '../../roles/roles.enum';
 import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
 import { Brand } from '../brands/brand.schema';
+import { UsersService } from '../../users/users.service';
 
 @Injectable()
 export class OffersService {
@@ -38,6 +39,7 @@ export class OffersService {
     @InjectModel(Offer.name) private offerModel: Model<Offer>,
     private readonly brandService: BrandsService,
     private readonly groupPurchaseService: GroupPurchasesService,
+    private readonly usersService: UsersService,
     @InjectConnection()
     private readonly connection: Connection,
   ) {}
@@ -539,9 +541,11 @@ export class OffersService {
   }
 
   async findAllHome({
+    userId,
     page = 1,
-    limit = 10,
+    limit = 5,
   }: {
+    userId?: string;
     search?: string;
     brand?: string;
     category?: string;
@@ -552,6 +556,12 @@ export class OffersService {
     const skip = (page - 1) * limit;
     let query = {};
 
+    if (!userId || !Types.ObjectId.isValid(userId)) {
+      throw new NotFoundException(['User not found']);
+    }
+    const user = await this.usersService.findOne({
+      id: userId,
+    });
     query = {
       ...query,
       status: OfferStatusEnum.ACTIVE,
@@ -565,9 +575,10 @@ export class OffersService {
       .lean()
       .exec();
 
-    const offers = offersJson.map((brand) => ({
-      ...brand,
-      _id: brand._id.toString(),
+    const offers = offersJson.map((offer) => ({
+      ...offer,
+      id: offer._id.toString(),
+      _id: offer._id.toString(),
     }));
 
     const lastSizeLeftJson = await this.offerModel
@@ -605,9 +616,10 @@ export class OffersService {
       ])
       .exec();
 
-    const lastSizeLeft = lastSizeLeftJson.map((brand) => ({
-      ...brand,
-      _id: brand._id.toString(),
+    const lastSizeLeft = lastSizeLeftJson.map((offer) => ({
+      ...offer,
+      id: offer._id.toString(),
+      _id: offer._id.toString(),
     }));
 
     const brands = await this.brandService.findAllHome({});
@@ -624,20 +636,60 @@ export class OffersService {
       .lean()
       .exec();
 
-
     const arrivingSoon = arrivingSoonJson.map((offer) => ({
       ...offer,
       _id: offer._id.toString(),
+      id: offer._id.toString(),
     }));
 
+    if (user?.shoppingPreference && user?.shoppingPreference.length > 0) {
+      (user.shoppingPreference as string[]).push('unisex');
+    }
+    let favBrands: string[] = [];
+    if (user?.favoriteBrands) {
+      favBrands = user.favoriteBrands.map((brand) => brand.name);
+    }
+
+    query = {
+      ...query,
+      status: OfferStatusEnum.ACTIVE,
+      gender: {
+        $in: user?.shoppingPreference,
+      },
+      brandName: {
+        $in: favBrands,
+      },
+      sizes: {
+        $in: user?.preferredSizesTop,
+      },
+    };
+    const offersPreferanceJson = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+    const itemsForYou = offersPreferanceJson.map((purchase) => ({
+      ...purchase,
+      _id: purchase._id.toString(),
+      id: purchase._id.toString(),
+    }));
+
+    const sellingFastJson = await this.groupPurchaseService.findAllHome({});
+    const sellingFast = sellingFastJson.data.map((purchase) => ({
+      ...purchase,
+      _id: purchase._id.toString(),
+      id: purchase._id.toString(),
+    }));
     return {
       data: {
         offers,
         brands,
         lastSizeLeft,
         arrivingSoon,
-        sellingFast: [],
-        itemsForYou: [],
+        sellingFast,
+        itemsForYou,
       },
     };
   }
