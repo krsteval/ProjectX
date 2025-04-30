@@ -181,6 +181,12 @@ export class UserSchemaClass extends EntityDocumentHelper {
     type: [String],
   })
   shoppingPreference?: string[] | [] | null;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  additionalSteps: boolean;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

@@ -62,6 +62,7 @@ export class User {
   postalCode?: string | null;
   phone?: string | null;
 
+  additionalSteps?: boolean | false;
   country?: string | null;
   dateOfBirthday?: Date | null;
 }

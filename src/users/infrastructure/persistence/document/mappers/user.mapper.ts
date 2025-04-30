@@ -50,6 +50,7 @@ export class UserMapper {
       ? raw.shoppingPreference
       : [];
 
+    user.additionalSteps = raw.additionalSteps;
     return user;
   }
 
@@ -105,6 +106,9 @@ export class UserMapper {
     userEntity.region = user.region ? user.region : 'United States';
     userEntity.describeYourself = user.describeYourself;
     userEntity.shoppingPreference = user.shoppingPreference;
+    userEntity.additionalSteps = user.additionalSteps
+      ? user.additionalSteps
+      : false;
 
     userEntity.address = user.address;
     userEntity.address2 = user.address2;

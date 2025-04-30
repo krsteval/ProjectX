@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty, IsOptional, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsNotEmpty,
+  IsOptional,
+  MinLength,
+} from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
@@ -59,4 +65,22 @@ export class AuthUpdateDto {
   @ApiPropertyOptional({ example: [CreateBrandDto] })
   @IsArray()
   favoriteBrands: [CreateBrandDto] | [];
+
+  @ApiPropertyOptional({ example: ['male', 'female'], default: [] })
+  @IsArray()
+  shoppingPreference?: [string];
+
+  @ApiPropertyOptional({ example: 'Minimalist' })
+  describeYourself?: string;
+
+  @ApiPropertyOptional({ example: 'English (USA)' })
+  language?: string;
+
+  @ApiPropertyOptional({ example: 'United States' })
+  region?: string;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  additionalSteps: boolean;
 }

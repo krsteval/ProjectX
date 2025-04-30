@@ -20,7 +20,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
-import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiBearerAuth()
 @Controller({ path: 'offers/filters', version: '2' })
@@ -34,7 +34,6 @@ export class FiltersController {
     private readonly wishlistService: WishlistService,
   ) {}
 
-  @ApiQuery({ type: FindAllBrandsWithActiveOffersDto })
   @Get('brands')
   async findAllBrandsWithActiveOffers(
     @Query() query: FindAllBrandsWithActiveOffersDto,
@@ -42,7 +41,6 @@ export class FiltersController {
     return this.offersService.findAllBrandsWithActiveOffers(query);
   }
 
-  @ApiQuery({ type: FindAllCategoriesWithActiveOffersDto })
   @Get('categories')
   async findAllCategoriesWithActiveOffers(
     @Query() query: FindAllCategoriesWithActiveOffersDto,
@@ -50,7 +48,6 @@ export class FiltersController {
     return this.offersService.findAllCategoriesWithActiveOffers(query);
   }
 
-  @ApiQuery({ type: FindAllWishlistDto })
   @Get('wishlists')
   async findAllWishlists(
     @Request() request,
