@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -32,6 +33,13 @@ import { RoleEnum } from '../../roles/roles.enum';
 import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
 import { Brand } from '../brands/brand.schema';
 import { UsersService } from '../../users/users.service';
+import Stripe from 'stripe';
+import { countryCodes } from '../../utils/county-codes-config';
+import { User } from '../../users/domain/user';
+
+const stripe = new Stripe(
+  'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
+);
 
 @Injectable()
 export class OffersService {
@@ -278,7 +286,8 @@ export class OffersService {
       );
       const buyBy: any[] = [];
       for (let j = 0; j < purchase.length; j++) {
-        purchase[j].user.id = purchase[j].user._id.toString();
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
         delete purchase[j].user._id;
         buyBy.push(purchase[j].user);
       }
@@ -499,8 +508,71 @@ export class OffersService {
       );
 
       await session.commitTransaction();
+      const currentUser = await this.usersService.findOne({
+        id: userId,
+      });
 
-      return { data: purchase.data };
+      if (!currentUser) {
+        throw new UnprocessableEntityException({
+          status: HttpStatus.UNPROCESSABLE_ENTITY,
+          message: 'User not found. Try with new one!',
+        });
+      }
+      const customer: any = await stripe.customers.create({
+        name: currentUser.firstName + ' ' + currentUser.lastName,
+        email: currentUser.email?.toString(),
+        phone: currentUser.phone?.toString(),
+        address: {
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+      });
+      // // Lookup the payment methods available for the customer
+      // const paymentMethods = await stripe.paymentMethods.list({
+      //   customer: customer.customerId,
+      //   type: 'card',
+      // });
+      // Create a Tax Calculation for the items being sold
+      const taxCalculation = await this.calculateTax(
+        { amount: offerExists.price, id: offerId },
+        'usd',
+        currentUser,
+      );
+      // Create a PaymentIntent with the order amount and currency
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Number(offerExists.price) * 100,
+        currency: 'usd',
+        setup_future_usage: 'off_session',
+        receipt_email: data.billingEmail,
+        description: offerExists.description,
+        customer: customer.id,
+        // payment_method: paymentMethods.data[0].id,
+        // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+        automatic_payment_methods: {
+          enabled: true,
+        },
+        metadata: {
+          tax_calculation: taxCalculation.id,
+          offerId: offerExists.id,
+          status: 'pending',
+          userId,
+          productName: offerExists.name,
+          size,
+          imageUrl: offerExists.images[0],
+        },
+        capture_method: 'automatic', // or 'manual' if you want to capture later
+        // Optionally set: confirmation_method: 'manual'
+      });
+
+      return {
+        data: {
+          ...purchase.data.toJSON(),
+          clientSecret: paymentIntent.client_secret,
+          // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
+          dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
+        } as any,
+      };
     } catch (error) {
       await session?.abortTransaction();
 
@@ -518,6 +590,38 @@ export class OffersService {
     } finally {
       await session?.endSession();
     }
+  }
+
+  private checkCountry(country: string) {
+    const output = country.replace(/(\w+)(?:\s+|$)/g, function (_, word) {
+      // uppercase first letter and add rest unchanged
+      return word.charAt(0).toUpperCase() + word.substr(1);
+    });
+    return countryCodes[output];
+  }
+
+  private async calculateTax(item: any, currency: string, currentUser: User) {
+    return await stripe.tax.calculations.create({
+      currency,
+      customer_details: {
+        address: {
+          line1: currentUser.address,
+          city: currentUser.city,
+          state: currentUser.state,
+          postal_code: currentUser.postalCode,
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+        address_source: 'shipping',
+      },
+      line_items: [
+        {
+          amount: item.amount, // Amount in cents
+          reference: item.id, // Unique reference for the item in the scope of the calculation
+        },
+      ],
+    });
   }
 
   @Cron(CronExpression.EVERY_2_HOURS)
@@ -713,5 +817,28 @@ export class OffersService {
         itemsForYou,
       },
     };
+  }
+
+  handleStripeWebhook(rawBody, sig: any) {
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(
+        rawBody,
+        sig,
+        'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
+      );
+    } catch (err) {
+      throw new BadRequestException(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle PaymentIntent successful
+    if (event.type === 'payment_intent.succeeded') {
+      const intent = event.data.object as Stripe.PaymentIntent;
+      const offerId = intent.metadata.offerId;
+      // Update your Offer/Order status
+      // await this.offersService.markOfferAsPaid(offerId, intent.id);
+    }
+
+    return { data: { received: true } };
   }
 }

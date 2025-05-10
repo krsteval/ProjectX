@@ -43,7 +43,7 @@ export class Product extends Document {
   @IsString()
   brandName: string;
 
-  @Prop({ required: true, minlength: 2, maxlength: 255 })
+  @Prop({ required: true, minlength: 2, maxlength: 555 })
   @IsString()
   description: string;
 

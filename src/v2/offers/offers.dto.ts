@@ -9,7 +9,7 @@ import {
   Validate,
   ValidationOptions,
   ValidatorConstraint,
-  ValidatorConstraintInterface,
+  ValidatorConstraintInterface
 } from 'class-validator';
 import { IsEnum, IsOptional, IsString, IsEmail } from 'class-validator';
 import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
@@ -19,7 +19,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // Custom validator to check if a date string is in the future
 function IsFutureDate(validationOptions?: ValidationOptions) {
-  return function (object: object, propertyName: string) {
+  return function(object: object, propertyName: string) {
     registerDecorator({
       name: 'isFutureDate',
       target: object.constructor,
@@ -29,8 +29,8 @@ function IsFutureDate(validationOptions?: ValidationOptions) {
         validate(value: unknown) {
           // Ensure that the value is a string and a valid date in the future.
           return typeof value === 'string' && new Date(value) > new Date();
-        },
-      },
+        }
+      }
     });
   };
 }
@@ -90,7 +90,7 @@ export class CreateOfferDto extends CreateProductDto {
 
 export class UpdateOfferDto {
   @IsEnum(AdminAllowedOfferStatusEnum, {
-    message: 'status must be a completed, canceled or active',
+    message: 'status must be a completed, canceled or active'
   })
   @IsOptional()
   status?: AdminAllowedOfferStatusEnum;
@@ -163,64 +163,80 @@ export class FindAllOffersDto {
 }
 
 export class CreateOfferPurchaseDto {
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   size: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingName: string;
 
+  @ApiProperty()
   @IsEmail()
   shippingEmail: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingAddress: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingCity: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingState: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingCountry: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingZip: string;
 
+  @ApiProperty({ example: '+1 718 222 2222' })
   @IsNotEmpty()
   @IsPhoneNumber('US')
   shippingPhone: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingName: string;
 
+  @ApiProperty()
   @IsEmail()
   billingEmail: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingAddress: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingCity: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingState: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingCountry: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingZip: string;
