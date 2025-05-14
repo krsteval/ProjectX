@@ -1,4 +1,5 @@
 import {
+  IsArray,
   IsISO8601,
   IsNotEmpty,
   IsNumber,
@@ -19,7 +20,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // Custom validator to check if a date string is in the future
 function IsFutureDate(validationOptions?: ValidationOptions) {
-  return function(object: object, propertyName: string) {
+  return function (object: object, propertyName: string) {
     registerDecorator({
       name: 'isFutureDate',
       target: object.constructor,
@@ -29,8 +30,8 @@ function IsFutureDate(validationOptions?: ValidationOptions) {
         validate(value: unknown) {
           // Ensure that the value is a string and a valid date in the future.
           return typeof value === 'string' && new Date(value) > new Date();
-        }
-      }
+        },
+      },
     });
   };
 }
@@ -90,7 +91,7 @@ export class CreateOfferDto extends CreateProductDto {
 
 export class UpdateOfferDto {
   @IsEnum(AdminAllowedOfferStatusEnum, {
-    message: 'status must be a completed, canceled or active'
+    message: 'status must be a completed, canceled or active',
   })
   @IsOptional()
   status?: AdminAllowedOfferStatusEnum;
@@ -240,4 +241,10 @@ export class CreateOfferPurchaseDto {
   @IsNotEmpty()
   @IsString()
   billingZip: string;
+}
+
+export class CreateMultipleOfferPurchasesDto extends CreateOfferPurchaseDto {
+  @ApiProperty({ type: () => [String] })
+  @IsArray()
+  offerIds: string[];
 }

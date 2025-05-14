@@ -4,7 +4,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsString
+  IsString,
 } from 'class-validator';
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';

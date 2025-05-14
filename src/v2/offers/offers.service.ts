@@ -36,6 +36,7 @@ import { UsersService } from '../../users/users.service';
 import Stripe from 'stripe';
 import { countryCodes } from '../../utils/county-codes-config';
 import { User } from '../../users/domain/user';
+import { MailService } from '../../mail/mail.service';
 
 const stripe = new Stripe(
   'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
@@ -50,6 +51,7 @@ export class OffersService {
     private readonly usersService: UsersService,
     @InjectConnection()
     private readonly connection: Connection,
+    private mailService: MailService,
   ) {}
 
   // FIRST CREATE A PRODUCT AND THEN CREATE AN OFFER BASED ON THAT PRODUCT
@@ -500,10 +502,12 @@ export class OffersService {
       if (!updatedStockOffer) {
         throw new ConflictException(['insufficient stock for selected size']);
       }
+      // updatedStockOffer is last one charge all pending offers
+      // TODO
 
       // 3. Create the purchase
       const purchase = await this.groupPurchaseService.create(
-        { ...data, price: offerExists.price },
+        { ...data, price: offerExists.retailPrice },
         { session },
       );
 
@@ -535,13 +539,13 @@ export class OffersService {
       // });
       // Create a Tax Calculation for the items being sold
       const taxCalculation = await this.calculateTax(
-        { amount: offerExists.price, id: offerId },
+        { amount: offerExists.retailPrice, id: offerId },
         'usd',
         currentUser,
       );
       // Create a PaymentIntent with the order amount and currency
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Number(offerExists.price) * 100,
+        amount: Number(offerExists.retailPrice) * 100,
         currency: 'usd',
         setup_future_usage: 'off_session',
         receipt_email: data.billingEmail,
@@ -564,6 +568,21 @@ export class OffersService {
         capture_method: 'automatic', // or 'manual' if you want to capture later
         // Optionally set: confirmation_method: 'manual'
       });
+
+      try {
+        await this.mailService.offerPurchase({
+          to: data.billingEmail,
+          data: {
+            productName: offerExists.name,
+            retailPrice: offerExists.retailPrice.toString(),
+            size,
+            imageUrl: offerExists.images[0],
+            description: offerExists.description,
+          },
+        });
+      } catch (e) {
+        console.error('error mailing purchase', e);
+      }
 
       return {
         data: {

@@ -63,6 +63,7 @@ export class GroupPurchasesService {
 
     return { data: groupPurchases, total, page, limit };
   }
+
   async findAllUserOffer({ offerIds }: FindAllGroupPurchasesForOfferDto) {
     const query = {
       offerId: {
@@ -77,6 +78,7 @@ export class GroupPurchasesService {
       .exec();
     return { data: groupPurchases };
   }
+
   async findAllHome({ page = 1, limit = 5 }: FindAllGroupPurchasesDto) {
     const skip = (page - 1) * limit;
     const now = new Date();

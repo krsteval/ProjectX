@@ -7,8 +7,8 @@ import {
   UseGuards,
   UseInterceptors,
   UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
-import { ValidationPipe } from '@nestjs/common';
 import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
 import { CreateOfferPurchaseDto } from './offers.dto';
 import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
@@ -66,10 +66,5 @@ export class PurchasesController {
       userRole: req?.user?.role?.id as RoleEnum,
       ...purchaseData,
     });
-  }
-  @Post('stripe/webhook')
-  handleStripeWebhook(@Req() req) {
-    const sig = req.headers['stripe-signature'];
-    return this.offerService.handleStripeWebhook(req.rawBody, sig);
   }
 }
