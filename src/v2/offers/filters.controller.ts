@@ -22,11 +22,8 @@ import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
 import { ApiBearerAuth } from '@nestjs/swagger';
 
-@ApiBearerAuth()
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
-@UseGuards(AuthGuard('jwt'), RolesGuard)
-@Roles(RoleEnum.admin, RoleEnum.user)
 @UseInterceptors(JsonApiResponseInterceptor)
 export class FiltersController {
   constructor(
@@ -48,6 +45,9 @@ export class FiltersController {
     return this.offersService.findAllCategoriesWithActiveOffers(query);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(RoleEnum.admin, RoleEnum.user)
   @Get('wishlists')
   async findAllWishlists(
     @Request() request,
@@ -59,6 +59,9 @@ export class FiltersController {
     });
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(RoleEnum.admin, RoleEnum.user)
   @Get('home')
   async findAllHome(@Request() request) {
     return this.offersService.findAllHome({

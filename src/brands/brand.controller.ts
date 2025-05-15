@@ -47,6 +47,7 @@ export class BrandController {
   create(@Body() createBrandDto: any): Promise<Brand> {
     return this.brandService.create(createBrandDto);
   }
+
   @SerializeOptions({
     groups: ['user', 'admin'],
   })

@@ -68,6 +68,7 @@ export class Offer extends Product {
   @Prop({ required: false })
   @IsString()
   productId: string;
+
 }
 
 export const OfferSchema = SchemaFactory.createForClass(Offer);
