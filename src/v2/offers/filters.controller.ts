@@ -38,6 +38,11 @@ export class FiltersController {
     return this.offersService.findAllBrandsWithActiveOffers(query);
   }
 
+  @Get('brandsProfile')
+  async findAllBrands(@Query() query: FindAllBrandsWithActiveOffersDto) {
+    return this.offersService.findAllBrands(query);
+  }
+
   @Get('categories')
   async findAllCategoriesWithActiveOffers(
     @Query() query: FindAllCategoriesWithActiveOffersDto,

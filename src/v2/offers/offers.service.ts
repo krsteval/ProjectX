@@ -406,6 +406,22 @@ export class OffersService {
     };
   }
 
+  async findAllBrands({
+    search,
+    page = 1,
+    limit = 1000,
+  }: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ServiceResponseArray<Brand>> {
+    return await this.brandService.findAll({
+      search,
+      page,
+      limit,
+    });
+  }
+
   async findAllCategoriesWithActiveOffers({
     brand,
     page = 1,
