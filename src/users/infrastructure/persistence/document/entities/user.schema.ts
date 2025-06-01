@@ -196,7 +196,7 @@ export class UserSchemaClass extends EntityDocumentHelper {
 
   @Prop({
     type: Date,
-    default: new Date(),
+    default: null,
   })
   lastLogin?: Date | null;
 

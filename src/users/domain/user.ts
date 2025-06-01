@@ -69,5 +69,4 @@ export class User {
   pushNotification?: boolean | false;
   lastLogin?: Date | null;
   platformType?: string | null;
-
 }
