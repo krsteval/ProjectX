@@ -8,7 +8,7 @@ import {
 } from 'class-validator';
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
-import { Exclude } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
   @IsMongoId()
@@ -23,15 +23,19 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {
+  @ApiPropertyOptional()
   @IsOptional()
   @IsMongoId()
   userId?: string;
 
+  @ApiPropertyOptional()
   @IsOptional()
   @IsMongoId()
   offerId?: string;
 
-  @Exclude()
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
   search?: string;
 }
 

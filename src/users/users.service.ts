@@ -201,7 +201,7 @@ export class UsersService {
         id: clonedPayload.photo.id,
       });
     } else {
-      if (!clonedPayload.photo) {
+      if (!clonedPayload.photo && userObject?.photo) {
         clonedPayload.photo = userObject.photo;
       }
     }
