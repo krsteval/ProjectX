@@ -65,4 +65,9 @@ export class User {
   additionalSteps?: boolean | false;
   country?: string | null;
   dateOfBirthday?: Date | null;
+
+  pushNotification?: boolean | false;
+  lastLogin?: Date | null;
+  platformType?: string | null;
+
 }

@@ -2,16 +2,17 @@ import { Transform, Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
+  IsBoolean,
   IsEmail,
   IsNotEmpty,
   IsOptional,
+  IsString,
   MinLength,
 } from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
 import { lowerCaseTransformer } from '../../utils/transformers/lower-case.transformer';
-import { Brand } from '../../v2/brands/brand.schema';
 import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
 export class CreateUserDto {
@@ -102,4 +103,12 @@ export class CreateUserDto {
   @ApiPropertyOptional({ example: ['Male', 'Female'] })
   @IsArray()
   shoppingPreference?: string[] | [];
+
+  @ApiPropertyOptional({ example: 'IOS' })
+  @IsString()
+  platformType?: string;
+
+  @ApiPropertyOptional({ example: false })
+  @IsBoolean()
+  pushNotification?: boolean;
 }

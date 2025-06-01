@@ -187,6 +187,24 @@ export class UserSchemaClass extends EntityDocumentHelper {
     default: false,
   })
   additionalSteps: boolean;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  pushNotification?: boolean;
+
+  @Prop({
+    type: Date,
+    default: new Date(),
+  })
+  lastLogin?: Date | null;
+
+  @Prop({
+    type: String,
+    default: 'IOS',
+  })
+  platformType?: string | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

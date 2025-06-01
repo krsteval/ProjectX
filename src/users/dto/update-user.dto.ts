@@ -1,7 +1,14 @@
-import { PartialType, ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { CreateUserDto } from './create-user.dto';
 import { Transform, Type } from 'class-transformer';
-import { IsArray, IsEmail, IsOptional, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsEmail,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 import { FileDto } from '../../files/dto/file.dto';
 import { RoleDto } from '../../roles/dto/role.dto';
 import { StatusDto } from '../../statuses/dto/status.dto';
@@ -103,4 +110,12 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional({ example: ['Male', 'Female'] })
   @IsArray()
   shoppingPreference?: string[] | [];
+
+  @ApiPropertyOptional({ example: 'IOS' })
+  @IsString()
+  platformType?: string;
+
+  @ApiPropertyOptional({ example: false })
+  @IsBoolean()
+  pushNotification?: boolean;
 }

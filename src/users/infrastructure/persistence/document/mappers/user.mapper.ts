@@ -51,6 +51,11 @@ export class UserMapper {
       : [];
 
     user.additionalSteps = raw.additionalSteps;
+
+    user.platformType = raw.platformType ? raw.platformType : 'IOS';
+    user.lastLogin = raw.lastLogin;
+    user.pushNotification = raw.pushNotification;
+
     return user;
   }
 
@@ -120,6 +125,10 @@ export class UserMapper {
     userEntity.dateOfBirthday = user.dateOfBirthday
       ? user.dateOfBirthday
       : null;
+
+    userEntity.platformType = user.platformType;
+    userEntity.pushNotification = user.pushNotification;
+    userEntity.lastLogin = user.lastLogin;
 
     return userEntity;
   }
