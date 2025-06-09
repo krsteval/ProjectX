@@ -702,26 +702,23 @@ export class OffersService {
 
   async findAllHome({
     userId,
+    gender,
     page = 1,
     limit = 5,
   }: {
     userId?: string;
-    search?: string;
-    brand?: string;
-    category?: string;
-    status?: OfferStatusEnum;
+    gender?: string;
     page?: number;
     limit?: number;
   }): Promise<ServiceResponseObject<any>> {
     const skip = (page - 1) * limit;
     let query = {};
-
-    if (!userId || !Types.ObjectId.isValid(userId)) {
-      throw new NotFoundException(['User not found']);
+    let user;
+    if (userId && Types.ObjectId.isValid(userId)) {
+      user = await this.usersService.findOne({
+        id: userId,
+      });
     }
-    const user = await this.usersService.findOne({
-      id: userId,
-    });
     query = {
       ...query,
       status: OfferStatusEnum.ACTIVE,
@@ -782,7 +779,7 @@ export class OffersService {
       _id: offer._id.toString(),
     }));
 
-    const brands = await this.brandService.findAllHome({});
+    const brands = await this.brandService.findAllHome({ page, limit: 20 });
 
     query = {
       ...query,
@@ -801,26 +798,108 @@ export class OffersService {
       _id: offer._id.toString(),
       id: offer._id.toString(),
     }));
-
-    if (user?.shoppingPreference && user?.shoppingPreference.length > 0) {
-      (user.shoppingPreference as string[]).push('unisex');
+    const shoppingPreference: string[] = ['unisex'];
+    if (user && user.shoppingPreference && user.shoppingPreference.length > 0) {
+      shoppingPreference.push(user.shoppingPreference);
+    } else if (
+      gender &&
+      gender.length > 0 &&
+      (gender.toLowerCase() === 'male' || gender.toLowerCase() === 'female')
+    ) {
+      shoppingPreference.push(gender.toLowerCase());
+    } else {
+      shoppingPreference.push('male', 'female');
     }
     let favBrands: string[] = [];
-    if (user?.favoriteBrands) {
+    if (user && user.favoriteBrands) {
       favBrands = user.favoriteBrands.map((brand) => brand.name);
+    } else {
+      favBrands = brands.map((brand) => brand.name);
     }
 
+    const preferredSizes: string[] = [];
+    if (user && user.preferredSizesTop) {
+      preferredSizes.push(user.preferredSizesTop);
+    } else {
+      preferredSizes.push(
+        'XXS',
+        'XS',
+        'S',
+        'M',
+        'L',
+        'XL',
+        'XXL',
+        '3XL',
+        '4XL',
+        '2T',
+        '3T',
+        '4T',
+        '5',
+        '6',
+        '7',
+        '8',
+        '10',
+        '12',
+        '14',
+        '16',
+      );
+    }
+    if (user && user.preferredSizesBottoms) {
+      preferredSizes.push(user.preferredSizesBottoms);
+    }
+
+    if (user && user.preferredSizesShoes) {
+      preferredSizes.push(user.preferredSizesShoes);
+    } else {
+      preferredSizes.push(
+        '0',
+        '0.5',
+        '1',
+        '1.5',
+        '2',
+        '2.5',
+        '3',
+        '3.5',
+        '4',
+        '4.5',
+        '5',
+        '5.5',
+        '6',
+        '6.5',
+        '7',
+        '7.5',
+        '8',
+        '8.5',
+        '9',
+        '9.5',
+        '10',
+        '10.5',
+        '11',
+        '11.5',
+        '12',
+        '12.5',
+        '13',
+        '13.5',
+        '14',
+        '14.5',
+        '15',
+        '16',
+        '17',
+        '18',
+      );
+    }
     query = {
       ...query,
       status: OfferStatusEnum.ACTIVE,
       gender: {
-        $in: user?.shoppingPreference,
+        $in: shoppingPreference,
       },
       brandName: {
         $in: favBrands,
       },
       sizes: {
-        $in: user?.preferredSizesTop,
+        // Remove duplicates by creating a Set and converting it back to an array
+        $in: Array.from(new Set(preferredSizes)),
       },
     };
     const offersPreferanceJson = await this.offerModel

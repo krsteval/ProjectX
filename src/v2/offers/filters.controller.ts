@@ -20,7 +20,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -64,13 +64,12 @@ export class FiltersController {
     });
   }
 
-  @ApiBearerAuth()
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
-  @Roles(RoleEnum.admin, RoleEnum.user)
+  @ApiQuery({ name: 'gender', required: false, example: 'male' })
   @Get('home')
-  async findAllHome(@Request() request) {
+  async findAllHome(@Request() request, @Query('gender') gender: string) {
     return this.offersService.findAllHome({
-      userId: request.user.id,
+      userId: request.user?.id,
+      gender: gender,
     });
   }
 }
