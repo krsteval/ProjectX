@@ -18,7 +18,7 @@ import { Types } from 'mongoose';
 import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
 import { ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
 import { ChannelDto } from './channels.dto';
-import { FindAllBrandsDto } from '../brands/brands.dto';
+import { FindAllChannelsDto } from './find-all-channels.dto';
 
 @ApiTags('Channels')
 @UsePipes(new ValidationPipe())
@@ -51,11 +51,12 @@ export class ChannelsController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  async findAll(@Query() query: FindAllBrandsDto) {
+  async findAll(@Query() query: FindAllChannelsDto) {
     return await this.channelsService.findAll({
       search: query.search,
       page: query.page,
       limit: query.limit,
+      all: query.all,
     });
   }
 

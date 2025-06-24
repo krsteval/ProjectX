@@ -22,18 +22,21 @@ export class ChannelsService {
     search,
     page = 1,
     limit = 1000,
+    all = false,
   }: {
     search?: string;
     page?: number;
     limit?: number;
+    all?: boolean;
   }): Promise<ServiceResponseArray<Channel>> {
     const skip = (page - 1) * limit;
     let query = {};
 
     if (search && search.length > 0) {
-      query = { channelId: { $regex: search, $options: 'i' }, active: true };
-    } else {
-      query = { active: true };
+      query = { channelId: { $regex: search, $options: 'i' } };
+    }
+    if (!all) {
+      query = { ...query, isActive: true };
     }
 
     const [channels, total] = await Promise.all([

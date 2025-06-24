@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -36,18 +37,19 @@ export class WishlistController {
     return this.wishlistService.create(wishlist, user.id);
   }
 
-  // @Patch(':id')
-  // @Roles(RoleEnum.admin)
-  // update(@Param('id') id: string, @Body() updates: UpdateOfferDto) {
-  //   return this.offersService.update(id, updates);
-  // }
+  @Delete(':id')
+  @Roles(RoleEnum.admin, RoleEnum.user)
+  delete(@Param('id') id: string, @Req() request: RequestWithUser) {
+    const user = request.user;
+    return this.wishlistService.delete({ id, userId: user.id });
+  }
 
   @Get()
   @Roles(RoleEnum.admin, RoleEnum.user)
   findAll(@Query() query: FindAllWishlistDto, @Req() request: RequestWithUser) {
     const user = request.user;
     const role = user?.role?.id;
-
+    query.userId = user.id;
     return this.wishlistService.findAll({ ...query, role });
   }
 
@@ -55,8 +57,7 @@ export class WishlistController {
   @Roles(RoleEnum.admin, RoleEnum.user)
   findOne(@Param('id') id: string, @Req() request: RequestWithUser) {
     const user = request.user;
-    const role = user?.role?.id;
 
-    return this.wishlistService.findOne({ id, role: role as RoleEnum });
+    return this.wishlistService.findOne({ id, userId: user.id });
   }
 }

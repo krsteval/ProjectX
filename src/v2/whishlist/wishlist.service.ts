@@ -30,17 +30,25 @@ export class WishlistService {
   async create(
     wishlistDto: CreateWishlistDto,
     userId: string,
-  ): Promise<ServiceResponseObject<Wishlist>> {
+  ): Promise<ServiceResponseArray<Wishlist>> {
     // Check if an offer with the same name (case-insensitive) exists
     const existingOffer = await this.offersService.findAllByIds({
       ids: wishlistDto.offerIds,
     });
 
-    const data: any = [];
     if (existingOffer) {
       // TODO check the once that are exist to be removed
       for (let i = 0; i < existingOffer.data.length; i++) {
         const offer: Offer = existingOffer.data[i].toJSON();
+
+        const wishlist = await this.wishlistModel.findOne({
+          offerId: offer.id,
+          userId,
+        });
+
+        if (wishlist) {
+          continue;
+        }
         // Transform into a required object with string keys and number values
         const sizesArray: any = offer.availableSizes; // assume offer.availableSizes is array
         const availableSizes: Record<string, number> = {};
@@ -59,15 +67,32 @@ export class WishlistService {
           availableSizes,
         });
 
-        const dbRecord = await newWishlist.save();
-        data.push(dbRecord.toJSON());
+        await newWishlist.save();
       }
     } else {
       throw new NotFoundException(['Wishlist not found']);
     }
 
     try {
-      return { data };
+      const page = 1;
+      const limit = 25;
+      const skip = (page - 1) * limit;
+
+      const [wishlists, total] = await Promise.all([
+        this.wishlistModel
+          .find({ userId })
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .exec(),
+        this.wishlistModel.countDocuments({ userId }),
+      ]);
+      return {
+        data: wishlists,
+        total,
+        page,
+        limit,
+      };
     } catch (error) {
       console.log('error creating wishlist item', error);
       throw new BadRequestException([error.message]);
@@ -75,6 +100,7 @@ export class WishlistService {
   }
 
   async findAll({
+    userId,
     search,
     brand,
     category,
@@ -83,6 +109,7 @@ export class WishlistService {
     limit = 25,
     role,
   }: {
+    userId?: string;
     search?: string;
     brand?: string;
     category?: string;
@@ -91,13 +118,8 @@ export class WishlistService {
     limit?: number;
     role?: RoleEnum;
   }): Promise<ServiceResponseArray<Wishlist>> {
-    // If the role is user, only return active offers
-    if (role === RoleEnum.user) {
-      status = OfferStatusEnum.ACTIVE;
-    }
-
     const skip = (page - 1) * limit;
-    let query = {};
+    let query: any = {};
 
     // If search is provided, add a query to the search
     if (search && search.length > 0) {
@@ -106,17 +128,21 @@ export class WishlistService {
           { name: { $regex: search, $options: 'i' } },
           { brandName: { $regex: search, $options: 'i' } },
           { categoryName: { $regex: search, $options: 'i' } },
+          { userId: { $regex: userId, $options: 'i' } },
         ],
       };
     }
 
     query = {
       ...query,
+      ...(userId && { userId }),
       ...(status && { status }),
       ...(brand && { brandName: brand }),
       ...(category && { categoryName: category }),
     };
-
+    if (role === RoleEnum.admin) {
+      delete query.userId;
+    }
     const [wishlists, total] = await Promise.all([
       this.wishlistModel
         .find(query)
@@ -137,20 +163,16 @@ export class WishlistService {
 
   async findOne(query: {
     id: string;
-    role: RoleEnum;
+    userId: string;
   }): Promise<ServiceResponseObject<Wishlist>> {
-    const { id, role } = query;
-
-    // If the role is user, only return active offer
-    const status = role === RoleEnum.user ? OfferStatusEnum.ACTIVE : undefined;
-
+    const { id, userId } = query;
     if (!id || !Types.ObjectId.isValid(id)) {
       throw new NotFoundException(['Wishlist not found']);
     }
 
     const wishlist = await this.wishlistModel.findOne({
-      _id: id,
-      ...(status && { status }),
+      offerId: id,
+      userId,
     });
 
     if (!wishlist) {
@@ -158,6 +180,44 @@ export class WishlistService {
     }
 
     return { data: wishlist };
+  }
+
+  async delete(query: {
+    id: string;
+    userId: string;
+  }): Promise<ServiceResponseArray<Wishlist>> {
+    const { id, userId } = query;
+    if (!id || !Types.ObjectId.isValid(id)) {
+      throw new NotFoundException(['Wishlist not found']);
+    }
+
+    const wishlist = await this.wishlistModel.deleteOne({
+      offerId: id,
+      userId,
+    });
+
+    if (!wishlist) {
+      throw new NotFoundException(['Wishlist not found']);
+    }
+    const page = 1;
+    const limit = 25;
+    const skip = (page - 1) * limit;
+
+    const [wishlists, total] = await Promise.all([
+      this.wishlistModel
+        .find({ userId })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.wishlistModel.countDocuments({ userId }),
+    ]);
+    return {
+      data: wishlists,
+      total,
+      page,
+      limit,
+    };
   }
 
   async findAllByUserId({
