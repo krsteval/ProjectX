@@ -53,17 +53,11 @@ export class PurchasesMultipleController {
     @Body() purchaseData: CreateMultipleOfferPurchasesDto,
     @Req() req: RequestWithUser,
   ) {
-    const purchases: any = [];
-    for (let i = 0; i < purchaseData.offerIds.length; i++) {
-      const itemPurchase = await this.offerService.createPurchase({
-        offerId: purchaseData.offerIds[i],
-        userId: req?.user?.id as string,
-        userRole: req?.user?.role?.id as RoleEnum,
-        ...purchaseData,
-      });
-      purchases.push(itemPurchase.data);
-    }
-    return purchases;
+    return this.offerService.createPurchases({
+      userId: req?.user?.id as string,
+      userRole: req?.user?.role?.id as RoleEnum,
+      ...purchaseData,
+    });
   }
 
   @Post('stripe/webhook')

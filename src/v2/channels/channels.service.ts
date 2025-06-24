@@ -31,7 +31,9 @@ export class ChannelsService {
     let query = {};
 
     if (search && search.length > 0) {
-      query = { channelId: { $regex: search, $options: 'i' } };
+      query = { channelId: { $regex: search, $options: 'i' }, active: true };
+    } else {
+      query = { active: true };
     }
 
     const [channels, total] = await Promise.all([

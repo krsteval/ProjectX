@@ -110,6 +110,14 @@ export class OffersService {
       return acc;
     }, {});
 
+    let discountPercentage = 0;
+    // Avoid division by zero and undefined
+    if (offerData.price > offerData.retailPrice) {
+      const diff = offerData.retailPrice - offerData.price;
+      const percentage = (diff / offerData.retailPrice) * 100;
+      discountPercentage = Math.round(percentage * 100) / 100; // round to 2 decimals
+    }
+
     // Create and save the new offer
     const newOffer = new this.offerModel({
       ...offerData,
@@ -120,6 +128,7 @@ export class OffersService {
       referenceNumber: referenceNumber || 'N/A',
       compositionCare: compositionCare || 'N/A',
       deliveryReturns: deliveryReturns || 'N/A',
+      discountPercentage,
       productId,
     });
 
@@ -352,6 +361,15 @@ export class OffersService {
       throw new NotFoundException(['offer not found']);
     }
 
+    offer.similarOffers = await this.offerModel
+      .find({
+        brandName: offer.brandName,
+        categoryName: offer.categoryName,
+      })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean()
+      .exec();
     return { data: offer };
   }
 
@@ -627,6 +645,211 @@ export class OffersService {
     }
   }
 
+  async createPurchases(
+    data: CreateOfferPurchaseDto & {
+      offerIds: string[];
+      userId: string;
+      userRole: RoleEnum;
+    },
+  ) {
+    const { offerIds, userId, size } = data;
+    // TODO: Get quantity from the purchaseData
+    const quantity = 1;
+
+    if (!userId) {
+      throw new BadRequestException(['user not found']);
+    }
+
+    const existingOffers: any = [];
+    // check all offer ids
+    for (let i = 0; i < offerIds.length; i++) {
+      const offerId = offerIds[i];
+      // check offer
+      if (!offerId || !Types.ObjectId.isValid(offerId)) {
+        throw new BadRequestException(['invalid offer id']);
+      }
+
+      // 1. Checks if offer exists and it is active
+      const offerExists = await this.offerModel.findOne({
+        _id: offerId,
+        status: OfferStatusEnum.ACTIVE,
+      });
+
+      if (!offerExists) {
+        throw new UnprocessableEntityException(['offer is not active']);
+      }
+      if (offerExists.status !== OfferStatusEnum.ACTIVE) {
+        throw new UnprocessableEntityException(['offer is expired']);
+      }
+      if (offerExists.availableSizes[size] < quantity) {
+        throw new ConflictException([
+          'insufficient stock for selected size, for offer ' + offerExists.name,
+        ]);
+      }
+      existingOffers.push(offerExists);
+    }
+
+    const currentUser = await this.usersService.findOne({
+      id: userId,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    const purchasesData: any = [];
+
+    const session = await this.connection.startSession();
+    session.startTransaction();
+    try {
+      for (let i = 0; i < existingOffers.length; i++) {
+        const session = await this.connection.startSession();
+        session.startTransaction();
+
+        // 2. Checks if the size is available and has enough stock and update the stock
+        const updatedStockOffer = await this.offerModel.findOneAndUpdate(
+          {
+            _id: existingOffers[i].id,
+            status: OfferStatusEnum.ACTIVE,
+            [`availableSizes.${size}`]: { $gte: quantity },
+          },
+          { $inc: { [`availableSizes.${size}`]: -quantity } },
+          { new: true, session },
+        );
+
+        if (!updatedStockOffer) {
+          throw new ConflictException(['insufficient stock for selected size']);
+        }
+        // updatedStockOffer is last one charge all pending offers
+        // TODO
+
+        // 3. Create the purchase
+        const purchase = await this.groupPurchaseService.create(
+          {
+            ...data,
+            price: existingOffers[i].retailPrice,
+            offerId: existingOffers[i].id,
+          },
+          { session },
+        );
+        purchasesData.push(purchase);
+
+        try {
+          // send email for each offer
+          await this.mailService.offerPurchase({
+            to: data.billingEmail,
+            data: {
+              productName: existingOffers[i].name,
+              retailPrice: existingOffers[i].retailPrice.toString(),
+              size,
+              imageUrl: existingOffers[i].images[0],
+              description: existingOffers[i].description,
+            },
+          });
+        } catch (e) {
+          console.error('error mailing purchase', e);
+        }
+        await session.commitTransaction();
+      }
+      // create customer
+      const customer: any = await stripe.customers.create({
+        name: currentUser.firstName + ' ' + currentUser.lastName,
+        email: currentUser.email?.toString(),
+        phone: currentUser.phone?.toString(),
+        address: {
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+      });
+
+      const offers: any = [];
+      let totalAmount = 0;
+
+      // If you need to sum tax, collect all, or call calc once for cart:
+      const taxMeta: any[] = [];
+
+      for (const item of purchasesData) {
+        const { offerId, size } = item;
+        const offer = await this.offerModel.findById(offerId);
+
+        if (!offer) throw new NotFoundException(`Offer ${offerId} not found`);
+
+        // Calculate item tax (optionally, sum separately if you have cart-level tax)
+        const taxCalculation = await this.calculateTax(
+          { amount: offer.retailPrice, id: offerId },
+          'usd',
+          currentUser,
+        );
+
+        offers.push({
+          offerId: offer.id,
+          amount: offer.retailPrice,
+          name: offer.name,
+          description: offer.description,
+          imageUrl: offer.images[0],
+          size,
+          taxCalculationId: taxCalculation.id,
+          // any other metadata as needed
+        });
+        totalAmount += Number(offer.retailPrice) * 100; // cents for Stripe
+        taxMeta.push(taxCalculation.id); // Or sum taxes if needed
+      }
+
+      // Create a single PaymentIntent for totalAmount
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: totalAmount,
+        currency: 'usd',
+        setup_future_usage: 'off_session',
+        receipt_email: data.billingEmail,
+        description: offers.map((o: any) => o.name).join(', '),
+        customer: customer.id,
+        automatic_payment_methods: { enabled: true },
+        metadata: {
+          offers: JSON.stringify(
+            offers.map(({ offerId, amount, size }) => ({
+              offerId,
+              amount,
+              size,
+            })),
+          ),
+          tax_calculation_ids: JSON.stringify(taxMeta),
+          userId,
+          status: 'pending',
+          // Add more metadata as needed
+        },
+        capture_method: 'automatic',
+      });
+
+      return {
+        data: {
+          ...purchasesData,
+          clientSecret: paymentIntent.client_secret,
+          // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
+          dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
+        } as any,
+      };
+    } catch (error) {
+      await session?.abortTransaction();
+
+      // Rethrow the error if it is a known exception
+      if (
+        error instanceof ConflictException ||
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      console.error('error creating purchase', error);
+      throw new InternalServerErrorException([error.message]);
+    } finally {
+      await session?.endSession();
+    }
+  }
+
   private checkCountry(country: string) {
     const output = country.replace(/(\w+)(?:\s+|$)/g, function (_, word) {
       // uppercase first letter and add rest unchanged
@@ -732,11 +955,28 @@ export class OffersService {
       .lean()
       .exec();
 
-    const offers = offersJson.map((offer) => ({
-      ...offer,
-      id: offer._id.toString(),
-      _id: offer._id.toString(),
-    }));
+    const offerIds: string[] = offersJson.map((o) => o._id.toString());
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds,
+    });
+    const offers = offersJson.map((offer) => {
+      const purchase = groupPurchase.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        id: offer._id.toString(),
+        _id: offer._id.toString(),
+        buyBy,
+      };
+    });
 
     const lastSizeLeftJson = await this.offerModel
       .aggregate([
@@ -773,11 +1013,31 @@ export class OffersService {
       ])
       .exec();
 
-    const lastSizeLeft = lastSizeLeftJson.map((offer) => ({
-      ...offer,
-      id: offer._id.toString(),
-      _id: offer._id.toString(),
-    }));
+    const offerIdsLastSize: string[] = lastSizeLeftJson.map((o) =>
+      o._id.toString(),
+    );
+    const groupPurchaseLastSize =
+      await this.groupPurchaseService.findAllUserOffer({
+        offerIds: offerIdsLastSize,
+      });
+    const lastSizeLeft = lastSizeLeftJson.map((offer) => {
+      const purchase = groupPurchaseLastSize.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        id: offer._id.toString(),
+        _id: offer._id.toString(),
+        buyBy,
+      };
+    });
 
     const brands = await this.brandService.findAllHome({ page, limit: 20 });
 
@@ -793,11 +1053,30 @@ export class OffersService {
       .lean()
       .exec();
 
-    const arrivingSoon = arrivingSoonJson.map((offer) => ({
-      ...offer,
-      _id: offer._id.toString(),
-      id: offer._id.toString(),
-    }));
+    const offerIdsArrivingSoon: string[] = lastSizeLeftJson.map((o) =>
+      o._id.toString(),
+    );
+    const groupPurchaseArrivingSoon =
+      await this.groupPurchaseService.findAllUserOffer({
+        offerIds: offerIdsArrivingSoon,
+      });
+    const arrivingSoon = arrivingSoonJson.map((offer) => {
+      const purchase = groupPurchaseArrivingSoon.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        _id: offer._id.toString(),
+        id: offer._id.toString(),
+      };
+    });
     const shoppingPreference: string[] = ['unisex'];
     if (user && user.shoppingPreference && user.shoppingPreference.length > 0) {
       shoppingPreference.push(user.shoppingPreference);
