@@ -176,8 +176,9 @@ export class UsersService {
       clonedPayload.password = await bcrypt.hash(clonedPayload.password, salt);
     }
 
+    let userObject;
     if (clonedPayload.email) {
-      const userObject = await this.usersRepository.findOne({
+      userObject = await this.usersRepository.findOne({
         email: clonedPayload.email,
       });
 
@@ -190,16 +191,22 @@ export class UsersService {
     }
 
     if (clonedPayload.photo?.id) {
-      const fileObject = await this.filesService.findOne({
+      // if (!fileObject) {
+      //   throw new UnprocessableEntityException({
+      //     status: HttpStatus.UNPROCESSABLE_ENTITY,
+      //     message: 'Image does not exist!',
+      //   });
+      // }
+      const photo = await this.filesService.findOne({
         id: clonedPayload.photo.id,
       });
-      if (!fileObject) {
-        throw new UnprocessableEntityException({
-          status: HttpStatus.UNPROCESSABLE_ENTITY,
-          message: 'Image does not exist!',
-        });
+      if (photo) {
+        clonedPayload.photo = photo;
       }
-      clonedPayload.photo = fileObject;
+    } else {
+      if (!clonedPayload.photo && userObject?.photo) {
+        clonedPayload.photo = userObject.photo;
+      }
     }
 
     if (clonedPayload.role?.id) {

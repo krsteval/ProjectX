@@ -1,18 +1,17 @@
 import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 import { Type } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-export class FindAllBrandsWithActiveOffersDto {
-  @IsString()
-  @IsOptional()
-  category?: string;
-
+class FindAllActiveOffersDto {
+  @ApiPropertyOptional()
   @IsNumber({}, { message: 'page must be a number' })
   @Type(() => Number)
   @IsOptional()
   @Min(1)
   page?: number;
 
+  @ApiPropertyOptional()
   @IsNumber({}, { message: 'limit must be a number' })
   @Type(() => Number)
   @IsOptional()
@@ -20,20 +19,16 @@ export class FindAllBrandsWithActiveOffersDto {
   limit?: number;
 }
 
-export class FindAllCategoriesWithActiveOffersDto {
+export class FindAllBrandsWithActiveOffersDto extends FindAllActiveOffersDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  category?: string;
+}
+
+export class FindAllCategoriesWithActiveOffersDto extends FindAllActiveOffersDto {
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   brand?: string;
-
-  @IsNumber({}, { message: 'page must be a number' })
-  @Type(() => Number)
-  @IsOptional()
-  @Min(1)
-  page?: number;
-
-  @IsNumber({}, { message: 'limit must be a number' })
-  @Type(() => Number)
-  @IsOptional()
-  @Min(1)
-  limit?: number;
 }

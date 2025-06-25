@@ -8,11 +8,12 @@ import {
   IsUrl,
   Min,
   ArrayMinSize,
+  IsOptional,
 } from 'class-validator';
 import { GenderEnum, SeasonEnum } from './types';
 import { CATEGORY_IDS } from '../categories/consts';
 import { FindAllDto } from '../core/core.dto';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateProductDto {
   @ApiProperty()
@@ -34,6 +35,11 @@ export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
   description: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  shortDescription?: string;
 
   @ApiProperty()
   @IsEnum(GenderEnum)
@@ -72,6 +78,11 @@ export class CreateProductDto {
   @IsNotEmpty({ each: true })
   @ArrayMinSize(1)
   images: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  compositionCare?: string;
 }
 
 export class UpdateProductDto extends CreateProductDto {}

@@ -20,13 +20,10 @@ import { AuthGuard } from '@nestjs/passport';
 import { RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 
-@ApiBearerAuth()
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
-@UseGuards(AuthGuard('jwt'), RolesGuard)
-@Roles(RoleEnum.admin, RoleEnum.user)
 @UseInterceptors(JsonApiResponseInterceptor)
 export class FiltersController {
   constructor(
@@ -41,6 +38,11 @@ export class FiltersController {
     return this.offersService.findAllBrandsWithActiveOffers(query);
   }
 
+  @Get('brandsProfile')
+  async findAllBrands(@Query() query: FindAllBrandsWithActiveOffersDto) {
+    return this.offersService.findAllBrands(query);
+  }
+
   @Get('categories')
   async findAllCategoriesWithActiveOffers(
     @Query() query: FindAllCategoriesWithActiveOffersDto,
@@ -48,6 +50,9 @@ export class FiltersController {
     return this.offersService.findAllCategoriesWithActiveOffers(query);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(RoleEnum.admin, RoleEnum.user)
   @Get('wishlists')
   async findAllWishlists(
     @Request() request,
@@ -56,6 +61,15 @@ export class FiltersController {
     return this.wishlistService.findAllByUserId({
       ...query,
       userId: request.user.id,
+    });
+  }
+
+  @ApiQuery({ name: 'gender', required: false, example: 'male' })
+  @Get('home')
+  async findAllHome(@Request() request, @Query('gender') gender: string) {
+    return this.offersService.findAllHome({
+      userId: request.user?.id,
+      gender: gender,
     });
   }
 }

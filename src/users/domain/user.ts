@@ -3,6 +3,7 @@ import { FileType } from '../../files/domain/file';
 import { Role } from '../../roles/domain/role';
 import { Status } from '../../statuses/domain/status';
 import { ProductItem } from '../../products/domain/product-item.model';
+import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
 export class User {
   id: number | string;
@@ -28,6 +29,23 @@ export class User {
   @Expose({ groups: ['me', 'admin'] })
   productBag?: ProductItem[] | null; // filter them by expiration date
 
+  @Expose({ groups: ['me', 'admin'] })
+  favoriteBrands?: CreateBrandDto[] | [] | null;
+
+  @Expose({ groups: ['me', 'admin'] })
+  preferredSizesTop?: string[] | [] | null;
+
+  @Expose({ groups: ['me', 'admin'] })
+  preferredSizesBottoms?: string[] | [] | null;
+
+  @Expose({ groups: ['me', 'admin'] })
+  preferredSizesShoes?: string[] | [] | null;
+
+  language?: string | null;
+  region?: string | null;
+  describeYourself?: string | null;
+  shoppingPreference?: string[] | [] | null;
+
   firstName: string | null;
   lastName: string | null;
   photo?: FileType | null;
@@ -44,6 +62,11 @@ export class User {
   postalCode?: string | null;
   phone?: string | null;
 
+  additionalSteps?: boolean | false;
   country?: string | null;
   dateOfBirthday?: Date | null;
+
+  pushNotification?: boolean | false;
+  lastLogin?: Date | null;
+  platformType?: string | null;
 }

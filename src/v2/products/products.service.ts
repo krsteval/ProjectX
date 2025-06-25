@@ -119,9 +119,20 @@ export class ProductsService {
     if (!Types.ObjectId.isValid(id)) {
       throw new NotFoundException(['product not found']);
     }
+    let brand: ServiceResponseObject<Brand>;
 
+    try {
+      // Will throw an error if the brand is not found
+      brand = await this.brandService.findById(data.brandId);
+    } catch (error) {
+      throw new BadRequestException(['invalid brand']);
+    }
     const product = await this.productModel
-      .findByIdAndUpdate(id, data, { new: true })
+      .findByIdAndUpdate(
+        id,
+        { ...data, brandName: brand.data.name },
+        { new: true },
+      )
       .exec();
 
     if (!product) {

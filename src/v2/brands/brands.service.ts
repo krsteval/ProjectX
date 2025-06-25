@@ -52,6 +52,31 @@ export class BrandsService {
     };
   }
 
+  async findAllHome({
+    page = 1,
+    limit = 10,
+  }: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<Brand[]> {
+    const skip = (page - 1) * limit;
+    const query = {};
+    const brands = await this.brandModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+    return brands.map((brand) => ({
+      ...brand,
+      _id: brand._id.toString(),
+      id: brand._id.toString(),
+    }));
+  }
+
   async findById(
     id: Types.ObjectId | string,
   ): Promise<ServiceResponseObject<Brand>> {
@@ -66,6 +91,21 @@ export class BrandsService {
     }
     return {
       data: brand,
+    };
+  }
+
+  async findAllByIds(ids: string[]): Promise<ServiceResponseArray<Brand>> {
+    const brands = await this.brandModel
+      .find({
+        _id: { $in: ids },
+      })
+      .exec();
+
+    return {
+      data: brands,
+      total: brands.length,
+      page: 1,
+      limit: brands.length,
     };
   }
 

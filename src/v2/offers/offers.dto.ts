@@ -1,4 +1,5 @@
 import {
+  IsArray,
   IsISO8601,
   IsNotEmpty,
   IsNumber,
@@ -163,65 +164,87 @@ export class FindAllOffersDto {
 }
 
 export class CreateOfferPurchaseDto {
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   size: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingName: string;
 
+  @ApiProperty()
   @IsEmail()
   shippingEmail: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingAddress: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingCity: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingState: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingCountry: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   shippingZip: string;
 
+  @ApiProperty({ example: '+1 718 222 2222' })
   @IsNotEmpty()
   @IsPhoneNumber('US')
   shippingPhone: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingName: string;
 
+  @ApiProperty()
   @IsEmail()
   billingEmail: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingAddress: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingCity: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingState: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingCountry: string;
 
+  @ApiProperty()
   @IsNotEmpty()
   @IsString()
   billingZip: string;
+}
+
+export class CreateMultipleOfferPurchasesDto extends CreateOfferPurchaseDto {
+  @ApiProperty({ type: () => [String] })
+  @IsArray()
+  offerIds: string[];
 }

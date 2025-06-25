@@ -49,7 +49,6 @@ export class OffersController {
     return this.offersService.update(id, updates);
   }
 
-  @ApiQuery({ type: FindAllOffersDto })
   @Get()
   @Roles(RoleEnum.admin, RoleEnum.user)
   findAll(@Query() query: FindAllOffersDto, @Req() request: RequestWithUser) {

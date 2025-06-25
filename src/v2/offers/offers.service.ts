@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -30,6 +31,16 @@ import {
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { RoleEnum } from '../../roles/roles.enum';
 import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
+import { Brand } from '../brands/brand.schema';
+import { UsersService } from '../../users/users.service';
+import Stripe from 'stripe';
+import { countryCodes } from '../../utils/county-codes-config';
+import { User } from '../../users/domain/user';
+import { MailService } from '../../mail/mail.service';
+
+const stripe = new Stripe(
+  'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
+);
 
 @Injectable()
 export class OffersService {
@@ -37,8 +48,10 @@ export class OffersService {
     @InjectModel(Offer.name) private offerModel: Model<Offer>,
     private readonly brandService: BrandsService,
     private readonly groupPurchaseService: GroupPurchasesService,
+    private readonly usersService: UsersService,
     @InjectConnection()
     private readonly connection: Connection,
+    private mailService: MailService,
   ) {}
 
   // FIRST CREATE A PRODUCT AND THEN CREATE AN OFFER BASED ON THAT PRODUCT
@@ -97,6 +110,14 @@ export class OffersService {
       return acc;
     }, {});
 
+    let discountPercentage = 0;
+    // Avoid division by zero and undefined
+    if (offerData.price > offerData.retailPrice) {
+      const diff = offerData.retailPrice - offerData.price;
+      const percentage = (diff / offerData.retailPrice) * 100;
+      discountPercentage = Math.round(percentage * 100) / 100; // round to 2 decimals
+    }
+
     // Create and save the new offer
     const newOffer = new this.offerModel({
       ...offerData,
@@ -107,6 +128,7 @@ export class OffersService {
       referenceNumber: referenceNumber || 'N/A',
       compositionCare: compositionCare || 'N/A',
       deliveryReturns: deliveryReturns || 'N/A',
+      discountPercentage,
       productId,
     });
 
@@ -265,6 +287,28 @@ export class OffersService {
       this.offerModel.countDocuments(query),
     ]);
 
+    const offerIds: string[] = offers.map((o) => o._id.toString());
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds,
+    });
+    for (let i = 0; i < offers.length; i++) {
+      const purchase = groupPurchase.data.filter(
+        (item) => item.offerId === offers[i].id,
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      offers[i] = {
+        ...offers[i].toObject(),
+        id: offers[i]._id.toString(),
+        _id: offers[i]._id.toString(),
+        buyBy,
+      } as any;
+    }
     return {
       data: offers,
       total,
@@ -317,6 +361,15 @@ export class OffersService {
       throw new NotFoundException(['offer not found']);
     }
 
+    offer.similarOffers = await this.offerModel
+      .find({
+        brandName: offer.brandName,
+        categoryName: offer.categoryName,
+      })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean()
+      .exec();
     return { data: offer };
   }
 
@@ -328,7 +381,7 @@ export class OffersService {
     category?: string;
     page?: number;
     limit?: number;
-  }): Promise<ServiceResponseArray<string>> {
+  }): Promise<ServiceResponseArray<Brand>> {
     const skip = (page - 1) * limit;
     // Filter active offers by category if provided
     const query = {
@@ -341,7 +394,6 @@ export class OffersService {
         $group: {
           _id: {
             id: '$brandId',
-            name: '$brandName',
           },
         },
       }, // Get unique brand id/name pairs
@@ -358,15 +410,34 @@ export class OffersService {
     ]);
 
     // Extract results
-    const brands = result[0].paginatedBrands.map((b) => b._id);
+    const brandIds = result[0].paginatedBrands.map(
+      (b: { _id: { id: string } }) => b._id.id,
+    );
+    const brands = await this.brandService.findAllByIds(brandIds);
     const total = result[0].totalCount[0]?.total || 0;
 
     return {
-      data: brands,
+      data: brands.data,
       total,
       page,
       limit,
     };
+  }
+
+  async findAllBrands({
+    search,
+    page = 1,
+    limit = 1000,
+  }: {
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ServiceResponseArray<Brand>> {
+    return await this.brandService.findAll({
+      search,
+      page,
+      limit,
+    });
   }
 
   async findAllCategoriesWithActiveOffers({
@@ -465,16 +536,96 @@ export class OffersService {
       if (!updatedStockOffer) {
         throw new ConflictException(['insufficient stock for selected size']);
       }
+      // updatedStockOffer is last one charge all pending offers
+      // TODO
 
       // 3. Create the purchase
       const purchase = await this.groupPurchaseService.create(
-        { ...data, price: offerExists.price },
+        { ...data, price: offerExists.retailPrice },
         { session },
       );
 
       await session.commitTransaction();
+      const currentUser = await this.usersService.findOne({
+        id: userId,
+      });
 
-      return { data: purchase.data };
+      if (!currentUser) {
+        throw new UnprocessableEntityException({
+          status: HttpStatus.UNPROCESSABLE_ENTITY,
+          message: 'User not found. Try with new one!',
+        });
+      }
+      const customer: any = await stripe.customers.create({
+        name: currentUser.firstName + ' ' + currentUser.lastName,
+        email: currentUser.email?.toString(),
+        phone: currentUser.phone?.toString(),
+        address: {
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+      });
+      // // Lookup the payment methods available for the customer
+      // const paymentMethods = await stripe.paymentMethods.list({
+      //   customer: customer.customerId,
+      //   type: 'card',
+      // });
+      // Create a Tax Calculation for the items being sold
+      const taxCalculation = await this.calculateTax(
+        { amount: offerExists.retailPrice, id: offerId },
+        'usd',
+        currentUser,
+      );
+      // Create a PaymentIntent with the order amount and currency
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Number(offerExists.retailPrice) * 100,
+        currency: 'usd',
+        setup_future_usage: 'off_session',
+        receipt_email: data.billingEmail,
+        description: offerExists.description,
+        customer: customer.id,
+        // payment_method: paymentMethods.data[0].id,
+        // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+        automatic_payment_methods: {
+          enabled: true,
+        },
+        metadata: {
+          tax_calculation: taxCalculation.id,
+          offerId: offerExists.id,
+          status: 'pending',
+          userId,
+          productName: offerExists.name,
+          size,
+          imageUrl: offerExists.images[0],
+        },
+        capture_method: 'automatic', // or 'manual' if you want to capture later
+        // Optionally set: confirmation_method: 'manual'
+      });
+
+      try {
+        await this.mailService.offerPurchase({
+          to: data.billingEmail,
+          data: {
+            productName: offerExists.name,
+            retailPrice: offerExists.retailPrice.toString(),
+            size,
+            imageUrl: offerExists.images[0],
+            description: offerExists.description,
+          },
+        });
+      } catch (e) {
+        console.error('error mailing purchase', e);
+      }
+
+      return {
+        data: {
+          ...purchase.data.toJSON(),
+          clientSecret: paymentIntent.client_secret,
+          // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
+          dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
+        } as any,
+      };
     } catch (error) {
       await session?.abortTransaction();
 
@@ -492,6 +643,243 @@ export class OffersService {
     } finally {
       await session?.endSession();
     }
+  }
+
+  async createPurchases(
+    data: CreateOfferPurchaseDto & {
+      offerIds: string[];
+      userId: string;
+      userRole: RoleEnum;
+    },
+  ) {
+    const { offerIds, userId, size } = data;
+    // TODO: Get quantity from the purchaseData
+    const quantity = 1;
+
+    if (!userId) {
+      throw new BadRequestException(['user not found']);
+    }
+
+    const existingOffers: any = [];
+    // check all offer ids
+    for (let i = 0; i < offerIds.length; i++) {
+      const offerId = offerIds[i];
+      // check offer
+      if (!offerId || !Types.ObjectId.isValid(offerId)) {
+        throw new BadRequestException(['invalid offer id']);
+      }
+
+      // 1. Checks if offer exists and it is active
+      const offerExists = await this.offerModel.findOne({
+        _id: offerId,
+        status: OfferStatusEnum.ACTIVE,
+      });
+
+      if (!offerExists) {
+        throw new UnprocessableEntityException(['offer is not active']);
+      }
+      if (offerExists.status !== OfferStatusEnum.ACTIVE) {
+        throw new UnprocessableEntityException(['offer is expired']);
+      }
+      if (offerExists.availableSizes[size] < quantity) {
+        throw new ConflictException([
+          'insufficient stock for selected size, for offer ' + offerExists.name,
+        ]);
+      }
+      existingOffers.push(offerExists);
+    }
+
+    const currentUser = await this.usersService.findOne({
+      id: userId,
+    });
+
+    if (!currentUser) {
+      throw new UnprocessableEntityException({
+        status: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: 'User not found. Try with new one!',
+      });
+    }
+    const purchasesData: any = [];
+
+    const session = await this.connection.startSession();
+    session.startTransaction();
+    try {
+      for (let i = 0; i < existingOffers.length; i++) {
+        const session = await this.connection.startSession();
+        session.startTransaction();
+
+        // 2. Checks if the size is available and has enough stock and update the stock
+        const updatedStockOffer = await this.offerModel.findOneAndUpdate(
+          {
+            _id: existingOffers[i].id,
+            status: OfferStatusEnum.ACTIVE,
+            [`availableSizes.${size}`]: { $gte: quantity },
+          },
+          { $inc: { [`availableSizes.${size}`]: -quantity } },
+          { new: true, session },
+        );
+
+        if (!updatedStockOffer) {
+          throw new ConflictException(['insufficient stock for selected size']);
+        }
+        // updatedStockOffer is last one charge all pending offers
+        // TODO
+
+        // 3. Create the purchase
+        const purchase = await this.groupPurchaseService.create(
+          {
+            ...data,
+            price: existingOffers[i].retailPrice,
+            offerId: existingOffers[i].id,
+          },
+          { session },
+        );
+        purchasesData.push(purchase);
+
+        try {
+          // send email for each offer
+          await this.mailService.offerPurchase({
+            to: data.billingEmail,
+            data: {
+              productName: existingOffers[i].name,
+              retailPrice: existingOffers[i].retailPrice.toString(),
+              size,
+              imageUrl: existingOffers[i].images[0],
+              description: existingOffers[i].description,
+            },
+          });
+        } catch (e) {
+          console.error('error mailing purchase', e);
+        }
+        await session.commitTransaction();
+      }
+      // create customer
+      const customer: any = await stripe.customers.create({
+        name: currentUser.firstName + ' ' + currentUser.lastName,
+        email: currentUser.email?.toString(),
+        phone: currentUser.phone?.toString(),
+        address: {
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+      });
+
+      const offers: any = [];
+      let totalAmount = 0;
+
+      // If you need to sum tax, collect all, or call calc once for cart:
+      const taxMeta: any[] = [];
+
+      for (const item of purchasesData) {
+        const { offerId, size } = item;
+        const offer = await this.offerModel.findById(offerId);
+
+        if (!offer) throw new NotFoundException(`Offer ${offerId} not found`);
+
+        // Calculate item tax (optionally, sum separately if you have cart-level tax)
+        const taxCalculation = await this.calculateTax(
+          { amount: offer.retailPrice, id: offerId },
+          'usd',
+          currentUser,
+        );
+
+        offers.push({
+          offerId: offer.id,
+          amount: offer.retailPrice,
+          name: offer.name,
+          description: offer.description,
+          imageUrl: offer.images[0],
+          size,
+          taxCalculationId: taxCalculation.id,
+          // any other metadata as needed
+        });
+        totalAmount += Number(offer.retailPrice) * 100; // cents for Stripe
+        taxMeta.push(taxCalculation.id); // Or sum taxes if needed
+      }
+
+      // Create a single PaymentIntent for totalAmount
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: totalAmount,
+        currency: 'usd',
+        setup_future_usage: 'off_session',
+        receipt_email: data.billingEmail,
+        description: offers.map((o: any) => o.name).join(', '),
+        customer: customer.id,
+        automatic_payment_methods: { enabled: true },
+        metadata: {
+          offers: JSON.stringify(
+            offers.map(({ offerId, amount, size }) => ({
+              offerId,
+              amount,
+              size,
+            })),
+          ),
+          tax_calculation_ids: JSON.stringify(taxMeta),
+          userId,
+          status: 'pending',
+          // Add more metadata as needed
+        },
+        capture_method: 'automatic',
+      });
+
+      return {
+        data: {
+          ...purchasesData,
+          clientSecret: paymentIntent.client_secret,
+          // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
+          dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,
+        } as any,
+      };
+    } catch (error) {
+      await session?.abortTransaction();
+
+      // Rethrow the error if it is a known exception
+      if (
+        error instanceof ConflictException ||
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      console.error('error creating purchase', error);
+      throw new InternalServerErrorException([error.message]);
+    } finally {
+      await session?.endSession();
+    }
+  }
+
+  private checkCountry(country: string) {
+    const output = country.replace(/(\w+)(?:\s+|$)/g, function (_, word) {
+      // uppercase first letter and add rest unchanged
+      return word.charAt(0).toUpperCase() + word.substr(1);
+    });
+    return countryCodes[output];
+  }
+
+  private async calculateTax(item: any, currency: string, currentUser: User) {
+    return await stripe.tax.calculations.create({
+      currency,
+      customer_details: {
+        address: {
+          line1: currentUser.address,
+          city: currentUser.city,
+          state: currentUser.state,
+          postal_code: currentUser.postalCode,
+          country: currentUser.country
+            ? this.checkCountry(currentUser.country)
+            : '',
+        },
+        address_source: 'shipping',
+      },
+      line_items: [
+        {
+          amount: item.amount, // Amount in cents
+          reference: item.id, // Unique reference for the item in the scope of the calculation
+        },
+      ],
+    });
   }
 
   @Cron(CronExpression.EVERY_2_HOURS)
@@ -533,5 +921,317 @@ export class OffersService {
     }
 
     console.log('handleOfferStatusCron: Cron job executed');
+  }
+
+  async findAllHome({
+    userId,
+    gender,
+    page = 1,
+    limit = 5,
+  }: {
+    userId?: string;
+    gender?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ServiceResponseObject<any>> {
+    const skip = (page - 1) * limit;
+    let query = {};
+    let user;
+    if (userId && Types.ObjectId.isValid(userId)) {
+      user = await this.usersService.findOne({
+        id: userId,
+      });
+    }
+    query = {
+      ...query,
+      status: OfferStatusEnum.ACTIVE,
+    };
+
+    const offersJson = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+    const offerIds: string[] = offersJson.map((o) => o._id.toString());
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds,
+    });
+    const offers = offersJson.map((offer) => {
+      const purchase = groupPurchase.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        id: offer._id.toString(),
+        _id: offer._id.toString(),
+        buyBy,
+      };
+    });
+
+    const lastSizeLeftJson = await this.offerModel
+      .aggregate([
+        {
+          // Unwind "availableSizes" into array of key-value
+          $addFields: {
+            availableSizesArray: { $objectToArray: '$availableSizes' },
+          },
+        },
+        {
+          // Filter: all values must be 1, and must exist (non-empty)
+          $match: {
+            status: OfferStatusEnum.ACTIVE,
+            $expr: {
+              // Is there at least one element with value 1?
+              $gt: [
+                {
+                  $size: {
+                    $filter: {
+                      input: '$availableSizesArray',
+                      as: 'sz',
+                      cond: { $eq: ['$$sz.v', 1] },
+                    },
+                  },
+                },
+                0,
+              ],
+            },
+          },
+        },
+        { $sort: { createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+      ])
+      .exec();
+
+    const offerIdsLastSize: string[] = lastSizeLeftJson.map((o) =>
+      o._id.toString(),
+    );
+    const groupPurchaseLastSize =
+      await this.groupPurchaseService.findAllUserOffer({
+        offerIds: offerIdsLastSize,
+      });
+    const lastSizeLeft = lastSizeLeftJson.map((offer) => {
+      const purchase = groupPurchaseLastSize.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        id: offer._id.toString(),
+        _id: offer._id.toString(),
+        buyBy,
+      };
+    });
+
+    const brands = await this.brandService.findAllHome({ page, limit: 20 });
+
+    query = {
+      ...query,
+      status: OfferStatusEnum.UPCOMING,
+    };
+    const arrivingSoonJson = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+
+    const offerIdsArrivingSoon: string[] = lastSizeLeftJson.map((o) =>
+      o._id.toString(),
+    );
+    const groupPurchaseArrivingSoon =
+      await this.groupPurchaseService.findAllUserOffer({
+        offerIds: offerIdsArrivingSoon,
+      });
+    const arrivingSoon = arrivingSoonJson.map((offer) => {
+      const purchase = groupPurchaseArrivingSoon.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        _id: offer._id.toString(),
+        id: offer._id.toString(),
+      };
+    });
+    const shoppingPreference: string[] = ['unisex'];
+    if (user && user.shoppingPreference && user.shoppingPreference.length > 0) {
+      shoppingPreference.push(user.shoppingPreference);
+    } else if (
+      gender &&
+      gender.length > 0 &&
+      (gender.toLowerCase() === 'male' || gender.toLowerCase() === 'female')
+    ) {
+      shoppingPreference.push(gender.toLowerCase());
+    } else {
+      shoppingPreference.push('male', 'female');
+    }
+    let favBrands: string[] = [];
+    if (user && user.favoriteBrands) {
+      favBrands = user.favoriteBrands.map((brand) => brand.name);
+    } else {
+      favBrands = brands.map((brand) => brand.name);
+    }
+
+    const preferredSizes: string[] = [];
+    if (user && user.preferredSizesTop) {
+      preferredSizes.push(user.preferredSizesTop);
+    } else {
+      preferredSizes.push(
+        'XXS',
+        'XS',
+        'S',
+        'M',
+        'L',
+        'XL',
+        'XXL',
+        '3XL',
+        '4XL',
+        '2T',
+        '3T',
+        '4T',
+        '5',
+        '6',
+        '7',
+        '8',
+        '10',
+        '12',
+        '14',
+        '16',
+      );
+    }
+    if (user && user.preferredSizesBottoms) {
+      preferredSizes.push(user.preferredSizesBottoms);
+    }
+
+    if (user && user.preferredSizesShoes) {
+      preferredSizes.push(user.preferredSizesShoes);
+    } else {
+      preferredSizes.push(
+        '0',
+        '0.5',
+        '1',
+        '1.5',
+        '2',
+        '2.5',
+        '3',
+        '3.5',
+        '4',
+        '4.5',
+        '5',
+        '5.5',
+        '6',
+        '6.5',
+        '7',
+        '7.5',
+        '8',
+        '8.5',
+        '9',
+        '9.5',
+        '10',
+        '10.5',
+        '11',
+        '11.5',
+        '12',
+        '12.5',
+        '13',
+        '13.5',
+        '14',
+        '14.5',
+        '15',
+        '16',
+        '17',
+        '18',
+      );
+    }
+    query = {
+      ...query,
+      status: OfferStatusEnum.ACTIVE,
+      gender: {
+        $in: shoppingPreference,
+      },
+      brandName: {
+        $in: favBrands,
+      },
+      sizes: {
+        // Remove duplicates by creating a Set and converting it back to an array
+        $in: Array.from(new Set(preferredSizes)),
+      },
+    };
+    const offersPreferanceJson = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+    const itemsForYou = offersPreferanceJson.map((purchase) => ({
+      ...purchase,
+      _id: purchase._id.toString(),
+      id: purchase._id.toString(),
+    }));
+
+    const sellingFastJson = await this.groupPurchaseService.findAllHome({});
+    const sellingFast = sellingFastJson.data.map((purchase) => ({
+      ...purchase,
+      _id: purchase._id.toString(),
+      id: purchase._id.toString(),
+    }));
+    return {
+      data: {
+        offers,
+        brands,
+        lastSizeLeft,
+        arrivingSoon,
+        sellingFast,
+        itemsForYou,
+      },
+    };
+  }
+
+  handleStripeWebhook(rawBody, sig: any) {
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(
+        rawBody,
+        sig,
+        'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
+      );
+    } catch (err) {
+      throw new BadRequestException(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle PaymentIntent successful
+    if (event.type === 'payment_intent.succeeded') {
+      const intent = event.data.object as Stripe.PaymentIntent;
+      const offerId = intent.metadata.offerId;
+      // Update your Offer/Order status
+      // await this.offersService.markOfferAsPaid(offerId, intent.id);
+    }
+
+    return { data: { received: true } };
   }
 }

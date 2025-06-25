@@ -92,6 +92,11 @@ export class AuthService {
       hash,
     });
 
+    // update last login
+    user.lastLogin = new Date();
+    // update user
+    await this.usersService.update(user.id, { ...user, photo: null });
+
     const { token, refreshToken, tokenExpires } = await this.getTokensData({
       id: user.id,
       role: user.role,

@@ -354,7 +354,45 @@ export class ProductController {
           '10',
         ],
       },
-      clothing: ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'],
+      clothing: {
+        men: {
+          tops: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'],
+          bottoms: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL'],
+        },
+        women: {
+          tops: ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'],
+          bottoms: ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        },
+        kids: {
+          tops: [
+            '2T',
+            '3T',
+            '4T',
+            '5',
+            '6',
+            '6X',
+            '7',
+            '8',
+            '10',
+            '12',
+            '14',
+            '16',
+          ],
+          bottoms: [
+            '2T',
+            '3T',
+            '4T',
+            '5',
+            '6',
+            '7',
+            '8',
+            '10',
+            '12',
+            '14',
+            '16',
+          ],
+        },
+      },
     };
   }
 

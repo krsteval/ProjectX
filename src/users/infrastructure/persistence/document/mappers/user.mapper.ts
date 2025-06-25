@@ -39,6 +39,23 @@ export class UserMapper {
     user.country = raw.country ? raw.country : '';
     user.dateOfBirthday = raw.dateOfBirthday ? raw.dateOfBirthday : null;
 
+    user.favoriteBrands = raw.favoriteBrands;
+    user.preferredSizesTop = raw.preferredSizesTop;
+    user.preferredSizesBottoms = raw.preferredSizesBottoms;
+    user.preferredSizesShoes = raw.preferredSizesShoes;
+    user.language = raw.language ? raw.language : 'English (USA)';
+    user.region = raw.region ? raw.region : 'United States';
+    user.describeYourself = raw.describeYourself ? raw.describeYourself : '';
+    user.shoppingPreference = raw.shoppingPreference
+      ? raw.shoppingPreference
+      : [];
+
+    user.additionalSteps = raw.additionalSteps;
+
+    user.platformType = raw.platformType ? raw.platformType : 'IOS';
+    user.lastLogin = raw.lastLogin;
+    user.pushNotification = raw.pushNotification;
+
     return user;
   }
 
@@ -86,6 +103,18 @@ export class UserMapper {
     userEntity.favProducts = user.favProducts;
     userEntity.productBag = user.productBag;
 
+    userEntity.favoriteBrands = user.favoriteBrands;
+    userEntity.preferredSizesTop = user.preferredSizesTop;
+    userEntity.preferredSizesBottoms = user.preferredSizesBottoms;
+    userEntity.preferredSizesShoes = user.preferredSizesShoes;
+    userEntity.language = user.language ? user.language : 'English (USA)';
+    userEntity.region = user.region ? user.region : 'United States';
+    userEntity.describeYourself = user.describeYourself;
+    userEntity.shoppingPreference = user.shoppingPreference;
+    userEntity.additionalSteps = user.additionalSteps
+      ? user.additionalSteps
+      : false;
+
     userEntity.address = user.address;
     userEntity.address2 = user.address2;
     userEntity.phone = user.phone;
@@ -96,6 +125,10 @@ export class UserMapper {
     userEntity.dateOfBirthday = user.dateOfBirthday
       ? user.dateOfBirthday
       : null;
+
+    userEntity.platformType = user.platformType;
+    userEntity.pushNotification = user.pushNotification;
+    userEntity.lastLogin = user.lastLogin;
 
     return userEntity;
   }

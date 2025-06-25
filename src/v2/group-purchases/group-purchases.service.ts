@@ -10,14 +10,17 @@ import {
   CreateGroupPurchaseDto,
   FindAllGroupPurchasesByUserIdDto,
   FindAllGroupPurchasesDto,
+  FindAllGroupPurchasesForOfferDto,
 } from './group-purchases.dto';
 import { RoleEnum } from '../../roles/roles.enum';
+import { Offer } from '../offers/offer.schema';
 
 @Injectable()
 export class GroupPurchasesService {
   constructor(
     @InjectModel(GroupPurchase.name)
     private groupPurchaseModel: Model<GroupPurchase>,
+    @InjectModel(Offer.name) private offerModel: Model<Offer>,
   ) {}
 
   async create(
@@ -42,25 +45,85 @@ export class GroupPurchasesService {
     offerId,
     page = 1,
     limit = 25,
+    search,
   }: FindAllGroupPurchasesDto) {
     const skip = (page - 1) * limit;
-    const query = {
+    let offerIds: string[] | undefined;
+
+    // 1. If searching, find relevant offer IDs
+    if (search && search.length > 0) {
+      const offers = await this.offerModel
+        .find({ name: { $regex: search, $options: 'i' } }, '_id')
+        .lean();
+      offerIds = offers.map((o) => o._id.toString());
+    }
+
+    // 2. Build your groupPurchase query
+    const query: any = {
       ...(userId && { userId }),
       ...(offerId && { offerId }),
     };
 
+    // 3. If searching offers, add offerId condition
+    if (offerIds) {
+      // Prevent querying with empty array (would yield no results)
+      if (offerIds.length === 0) return { data: [], total: 0, page, limit };
+      query.offerId = { $in: offerIds };
+    }
+
+    // 4. Fetch/paginate groupPurchases
     const [groupPurchases, total] = await Promise.all([
       this.groupPurchaseModel
         .find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('offer', 'status name price retailPrice')
+        .populate('offer', 'status name price retailPrice images')
+        .populate('user', 'firstName lastName')
         .exec(),
       this.groupPurchaseModel.countDocuments(query),
     ]);
 
     return { data: groupPurchases, total, page, limit };
+  }
+
+  async findAllUserOffer({ offerIds }: FindAllGroupPurchasesForOfferDto) {
+    const query = {
+      offerId: {
+        $in: offerIds,
+      },
+    };
+
+    const groupPurchases = await this.groupPurchaseModel
+      .find(query)
+      .populate('user', 'firstName lastName photo')
+      .lean()
+      .exec();
+    return { data: groupPurchases };
+  }
+
+  async findAllHome({ page = 1, limit = 5 }: FindAllGroupPurchasesDto) {
+    const skip = (page - 1) * limit;
+    const now = new Date();
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(now.getDate() - 14);
+
+    const groupPurchases = await this.groupPurchaseModel
+      .find({
+        // status: OfferStatusEnum.COMPLETED,
+        createdAt: { $gte: twoWeeksAgo, $lte: now },
+      })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate(
+        'offer',
+        'status name price retailPrice expiresAt brandName images',
+      )
+      .lean()
+      .exec();
+
+    return { data: groupPurchases };
   }
 
   async findOne({

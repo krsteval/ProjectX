@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { now, HydratedDocument } from 'mongoose';
+import { HydratedDocument, now } from 'mongoose';
 
 // We use class-transformer in schema and domain entity.
 // We duplicate these rules because you can choose not to use adapters
@@ -11,6 +11,7 @@ import { Role } from '../../../../../roles/domain/role';
 import { Status } from '../../../../../statuses/domain/status';
 import { EntityDocumentHelper } from '../../../../../utils/document-entity-helper';
 import { ProductItem } from '../../../../../products/domain/product-item.model';
+import { CreateBrandDto } from '../../../../../v2/brands/brands.dto';
 
 export type UserSchemaDocument = HydratedDocument<UserSchemaClass>;
 
@@ -139,6 +140,71 @@ export class UserSchemaClass extends EntityDocumentHelper {
   })
   @Type(() => ProductItem)
   productBag?: ProductItem[] | null | [];
+
+  @Prop({
+    type: [CreateBrandDto],
+  })
+  @Type(() => CreateBrandDto)
+  favoriteBrands?: CreateBrandDto[] | [] | null;
+
+  @Prop({
+    type: [String],
+  })
+  preferredSizesTop?: string[] | [] | null;
+
+  @Prop({
+    type: [String],
+  })
+  preferredSizesBottoms?: string[] | [] | null;
+
+  @Prop({
+    type: [String],
+  })
+  preferredSizesShoes?: string[] | [] | null;
+
+  @Prop({
+    type: String,
+  })
+  language?: string | 'English (USA)';
+
+  @Prop({
+    type: String,
+  })
+  region?: string | 'United States';
+
+  @Prop({
+    type: String,
+  })
+  describeYourself?: string | null;
+
+  @Prop({
+    type: [String],
+  })
+  shoppingPreference?: string[] | [] | null;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  additionalSteps: boolean;
+
+  @Prop({
+    type: Boolean,
+    default: false,
+  })
+  pushNotification?: boolean;
+
+  @Prop({
+    type: Date,
+    default: null,
+  })
+  lastLogin?: Date | null;
+
+  @Prop({
+    type: String,
+    default: 'IOS',
+  })
+  platformType?: string | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserSchemaClass);

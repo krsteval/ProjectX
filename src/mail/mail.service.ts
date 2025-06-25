@@ -131,4 +131,54 @@ export class MailService {
       throw new Error(ex.toString());
     }
   }
+
+  async offerPurchase(
+    mailData: MailData<{
+      productName: string;
+      retailPrice: string;
+      size: any;
+      imageUrl: string;
+      description: string;
+    }>,
+  ): Promise<void> {
+    const i18n = I18nContext.current();
+    let emailConfirmTitle: MaybeType<string>;
+    let text1: MaybeType<string>;
+    let text2: MaybeType<string>;
+    let text3: MaybeType<string>;
+    let text4: MaybeType<string>;
+
+    if (i18n) {
+      [emailConfirmTitle, text1, text2, text3] = await Promise.all([
+        i18n.t('common.purchaseOffer'),
+        mailData.data.size,
+        mailData.data.imageUrl,
+        mailData.data.description,
+        mailData.data.retailPrice,
+      ]);
+    }
+    await this.mailerService.sendMail({
+      to: mailData.to,
+      subject: 'Purchase offer - ' + mailData.data.productName,
+      text: `${mailData.data}`,
+      templatePath: path.join(
+        this.configService.getOrThrow('app.workingDirectory', {
+          infer: true,
+        }),
+        'src',
+        'mail',
+        'mail-templates',
+        'purchase.hbs',
+      ),
+      context: {
+        title: emailConfirmTitle,
+        actionTitle: emailConfirmTitle,
+        app_name: mailData.data.productName,
+        text1,
+        text2,
+        text3,
+        text4,
+      },
+    });
+  }
 }

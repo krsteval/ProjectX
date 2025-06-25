@@ -2,11 +2,11 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import {
   ArrayMinSize,
+  IsArray,
+  IsNotEmpty,
   IsNumber,
   IsString,
   IsUrl,
-  IsArray,
-  IsNotEmpty,
 } from 'class-validator';
 import { GenderEnum, SeasonEnum } from './types';
 
@@ -43,9 +43,13 @@ export class Product extends Document {
   @IsString()
   brandName: string;
 
-  @Prop({ required: true, minlength: 2, maxlength: 255 })
+  @Prop({ required: true, minlength: 2, maxlength: 555 })
   @IsString()
   description: string;
+
+  @Prop({ required: false, minlength: 2, maxlength: 255 })
+  @IsString()
+  shortDescription?: string;
 
   @Prop({ required: true, enum: GenderEnum })
   gender: GenderEnum;
@@ -92,6 +96,9 @@ export class Product extends Document {
 
   @Prop({ required: false })
   sizeGuide?: string;
+
+  @Prop({ required: false })
+  compositionCare?: string;
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
