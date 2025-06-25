@@ -197,9 +197,12 @@ export class UsersService {
       //     message: 'Image does not exist!',
       //   });
       // }
-      clonedPayload.photo = await this.filesService.findOne({
+      const photo = await this.filesService.findOne({
         id: clonedPayload.photo.id,
       });
+      if (photo) {
+        clonedPayload.photo = photo;
+      }
     } else {
       if (!clonedPayload.photo && userObject?.photo) {
         clonedPayload.photo = userObject.photo;
