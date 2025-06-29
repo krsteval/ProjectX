@@ -536,9 +536,23 @@ export class OffersService {
       if (!updatedStockOffer) {
         throw new ConflictException(['insufficient stock for selected size']);
       }
-      // updatedStockOffer is last one charge all pending offers
-      // TODO
-
+      const sizes: any = updatedStockOffer.toJSON().availableSizes;
+      let allCompleted = true;
+      for (let i = 0; i < sizes.length; i++) {
+        if (sizes[i].quantity !== 0) {
+          allCompleted = false;
+          break;
+        }
+      }
+      // CHECK IF IS LAST ITEM FROM OFFER
+      if (allCompleted) {
+        // first complete offer
+        await this.offerModel.updateOne({
+          _id: offerId,
+          status: OfferStatusEnum.COMPLETED,
+        });
+        // TODO: updatedStockOffer is last one charge all pending offers
+      }
       // 3. Create the purchase
       const purchase = await this.groupPurchaseService.create(
         { ...data, price: offerExists.retailPrice },
@@ -577,9 +591,20 @@ export class OffersService {
         'usd',
         currentUser,
       );
+
+      const originalAmount = offerExists.retailPrice / 100; // The base product amount in dollars for calculation and convert cents to dollars
+      // Calculate the processing fee dynamically
+      const feePercentage = 0.029; // Stripe's percentage fee (e.g., 2.9%)
+      const fixedFee = 0.3; // Stripe's fixed fee per transaction (e.g., $0.30)
+      const processingFee =
+        (originalAmount + fixedFee) / (1 - feePercentage) - originalAmount;
+
+      // Convert processing fee to cents (Stripe processes amounts in the smallest currency unit)
+      const feeAmount = Math.ceil(processingFee * 100); // e.g., $3.00 -> 300 cents
+
       // Create a PaymentIntent with the order amount and currency
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Number(offerExists.retailPrice) * 100,
+        amount: Number(offerExists.retailPrice) * 100 + feeAmount,
         currency: 'usd',
         setup_future_usage: 'off_session',
         receipt_email: data.billingEmail,
@@ -723,7 +748,16 @@ export class OffersService {
           throw new ConflictException(['insufficient stock for selected size']);
         }
         // updatedStockOffer is last one charge all pending offers
-        // TODO
+
+        // CHECK IF IS LAST ITEM FROM OFFER
+        if (updatedStockOffer[`availableSizes.${size}`].toString() === '0') {
+          // first complete offer
+          await this.offerModel.updateOne({
+            _id: existingOffers[i].id,
+            status: OfferStatusEnum.COMPLETED,
+          });
+          // TODO: updatedStockOffer is last one charge all pending offers
+        }
 
         // 3. Create the purchase
         const purchase = await this.groupPurchaseService.create(
@@ -771,6 +805,8 @@ export class OffersService {
       // If you need to sum tax, collect all, or call calc once for cart:
       const taxMeta: any[] = [];
 
+      let feeAmount = 0; // e.g., $3.00 -> 300 cents
+
       for (const item of purchasesData) {
         const { offerId, size } = item;
         const offer = await this.offerModel.findById(offerId);
@@ -783,6 +819,16 @@ export class OffersService {
           'usd',
           currentUser,
         );
+
+        const originalAmount = offer.retailPrice / 100; // The base product amount in dollars for calculation and convert cents to dollars
+        // Calculate the processing fee dynamically
+        const feePercentage = 0.029; // Stripe's percentage fee (e.g., 2.9%)
+        const fixedFee = 0.3; // Stripe's fixed fee per transaction (e.g., $0.30)
+        const processingFee =
+          (originalAmount + fixedFee) / (1 - feePercentage) - originalAmount;
+
+        // Convert processing fee to cents (Stripe processes amounts in the smallest currency unit)
+        feeAmount += Math.ceil(processingFee * 100); // e.g., $3.00 -> 300 cents
 
         offers.push({
           offerId: offer.id,
@@ -798,9 +844,9 @@ export class OffersService {
         taxMeta.push(taxCalculation.id); // Or sum taxes if needed
       }
 
-      // Create a single PaymentIntent for totalAmount
+      // Create a single PaymentIntent for the totalAmount
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: totalAmount,
+        amount: totalAmount + feeAmount,
         currency: 'usd',
         setup_future_usage: 'off_session',
         receipt_email: data.billingEmail,

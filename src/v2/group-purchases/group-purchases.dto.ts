@@ -20,6 +20,17 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
   @IsNotEmpty()
   @IsNumber()
   price: number;
+
+  @IsString()
+  @IsOptional()
+  trackingNumber?: string;
+  @IsString()
+  @IsOptional()
+  shippingCarrier?: string;
+
+  @IsString()
+  @IsOptional()
+  stripeId?: string;
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {
