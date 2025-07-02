@@ -1241,18 +1241,28 @@ export class OffersService {
     }));
 
     const sellingFastJson = await this.groupPurchaseService.findAllHome({});
-    const sellingFast = sellingFastJson.data.map((purchase) => ({
-      ...purchase,
-      _id: purchase._id.toString(),
-      id: purchase._id.toString(),
-    }));
+    const idsSelingFastIds = sellingFastJson.data.map(
+      (purchase) => purchase.offerId,
+    );
+    const offerPurchases = await this.offerModel
+      .find({ _id: { $in: idsSelingFastIds } })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+      .exec();
+    // const sellingFast = sellingFastJson.data.map((purchase) => ({
+    //   ...purchase.offer,
+    //   _id: purchase._id.toString(),
+    //   id: purchase._id.toString(),
+    // }));
     return {
       data: {
         offers,
         brands,
         lastSizeLeft,
         arrivingSoon,
-        sellingFast,
+        sellingFast: offerPurchases,
         itemsForYou,
       },
     };
