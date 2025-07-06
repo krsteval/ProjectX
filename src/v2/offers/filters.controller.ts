@@ -72,4 +72,12 @@ export class FiltersController {
       gender: gender,
     });
   }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(RoleEnum.admin)
+  @Get('adminWishlist')
+  findWishlistAll(@Query() query: FindAllWishlistDto) {
+    return this.wishlistService.findAll({ ...query, all: false });
+  }
 }

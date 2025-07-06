@@ -76,6 +76,7 @@ export class UpdateWishlistDto {
 }
 
 export class FindAllWishlistDto {
+  @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   userId?: string;

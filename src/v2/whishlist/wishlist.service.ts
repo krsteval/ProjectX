@@ -108,6 +108,7 @@ export class WishlistService {
     page = 1,
     limit = 25,
     role,
+    all = true,
   }: {
     userId?: string;
     search?: string;
@@ -117,6 +118,7 @@ export class WishlistService {
     page?: number;
     limit?: number;
     role?: RoleEnum;
+    all?: boolean;
   }): Promise<ServiceResponseArray<Wishlist>> {
     const skip = (page - 1) * limit;
     let query: any = {};
@@ -140,7 +142,7 @@ export class WishlistService {
       ...(brand && { brandName: brand }),
       ...(category && { categoryName: category }),
     };
-    if (role === RoleEnum.admin) {
+    if (all && role === RoleEnum.admin) {
       delete query.userId;
     }
     const [wishlists, total] = await Promise.all([
