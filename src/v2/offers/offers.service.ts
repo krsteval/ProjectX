@@ -1248,7 +1248,9 @@ export class OffersService {
       .find({ _id: { $in: idsSelingFastIds } })
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean()
+      .exec();
     // const sellingFast = sellingFastJson.data.map((purchase) => ({
     //   ...purchase.offer,
     //   _id: purchase._id.toString(),
@@ -1260,7 +1262,10 @@ export class OffersService {
         brands,
         lastSizeLeft,
         arrivingSoon,
-        sellingFast: offerPurchases.map((purchase) => purchase.toJSON()),
+        sellingFast: offerPurchases.map((offerPurchase) => {
+          const id = offerPurchase._id.toString();
+          return { ...offerPurchase, id, _id: id };
+        }),
         itemsForYou,
       },
     };
