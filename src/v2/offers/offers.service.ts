@@ -997,9 +997,7 @@ export class OffersService {
       .find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit)
-      .lean()
-      .exec();
+      .limit(limit);
 
     const offerIds: string[] = offersJson.map((o) => o._id.toString());
     const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
@@ -1017,9 +1015,7 @@ export class OffersService {
         buyBy.push(purchase[j].user);
       }
       return {
-        ...offer,
-        id: offer._id.toString(),
-        _id: offer._id.toString(),
+        ...offer.toJSON(),
         buyBy,
       };
     });

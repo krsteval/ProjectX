@@ -17,6 +17,8 @@ import { OfferStatusEnum } from '../offers/types';
 import { OffersService } from '../offers/offers.service';
 import { Offer } from '../offers/offer.schema';
 
+const page = 1;
+const limit = 1000;
 @Injectable()
 export class WishlistService {
   constructor(
@@ -74,8 +76,6 @@ export class WishlistService {
     }
 
     try {
-      const page = 1;
-      const limit = 25;
       const skip = (page - 1) * limit;
 
       const [wishlists, total] = await Promise.all([
@@ -106,7 +106,7 @@ export class WishlistService {
     category,
     status,
     page = 1,
-    limit = 25,
+    limit = 1000,
     role,
     all = true,
   }: {
@@ -201,8 +201,7 @@ export class WishlistService {
     if (!wishlist) {
       throw new NotFoundException(['Wishlist not found']);
     }
-    const page = 1;
-    const limit = 25;
+
     const skip = (page - 1) * limit;
 
     const [wishlists, total] = await Promise.all([
