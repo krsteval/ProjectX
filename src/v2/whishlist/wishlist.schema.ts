@@ -12,10 +12,11 @@ import { IsBoolean, IsDate, IsString } from 'class-validator';
 
       // when using populate in group-purchases we might not select the availableSizes field
       if (ret.availableSizes) {
-        ret.availableSizes = Object.keys(ret.availableSizes).map((size) => ({
-          size,
-          quantity: ret.availableSizes[size],
-        }));
+        ret.availableSizesArray = Object.keys(ret.availableSizes).map((size) => ({
+            size,
+            quantity: ret.availableSizes[size],
+          }),
+        );
       }
       delete ret._id;
       return ret;

@@ -19,7 +19,7 @@ import { RoleEnum } from '../../roles/roles.enum';
 import { Roles } from '../../roles/roles.decorator';
 import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
 import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
-import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 
 @ApiBearerAuth()
 @Controller({ path: 'offers', version: '2' })

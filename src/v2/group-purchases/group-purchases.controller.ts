@@ -1,14 +1,19 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
+  Put,
   Query,
   Req,
   UseGuards,
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { FindAllGroupPurchasesDto } from './group-purchases.dto';
+import {
+  FindAllGroupPurchasesDto,
+  UpdateGroupPurchaseOfferDto,
+} from './group-purchases.dto';
 import { GroupPurchasesService } from './group-purchases.service';
 import { ValidationPipe } from '@nestjs/common';
 import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
@@ -26,6 +31,12 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 export class GroupPurchasesController {
   constructor(private readonly groupPurchaseService: GroupPurchasesService) {}
+
+  @Put(':id')
+  @Roles(RoleEnum.admin)
+  update(@Param('id') id: string, @Body() body: UpdateGroupPurchaseOfferDto) {
+    return this.groupPurchaseService.update(id, body);
+  }
 
   @Get()
   @Roles(RoleEnum.admin)

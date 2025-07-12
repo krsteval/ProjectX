@@ -76,6 +76,7 @@ export function generateCreateOfferDto({
       startsAt?.toISOString() ||
       new Date(Date.now() + THIRTY_MINUTES_IN_MS).toISOString(),
     availableSizes,
+    referenceNumber: '1234567890',
   };
 }
 

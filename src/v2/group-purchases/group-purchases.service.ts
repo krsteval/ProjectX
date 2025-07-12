@@ -11,6 +11,7 @@ import {
   FindAllGroupPurchasesByUserIdDto,
   FindAllGroupPurchasesDto,
   FindAllGroupPurchasesForOfferDto,
+  UpdateGroupPurchaseOfferDto,
 } from './group-purchases.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Offer } from '../offers/offer.schema';
@@ -35,6 +36,23 @@ export class GroupPurchasesService {
       return { data: groupPurchase };
     } catch (error) {
       console.log('Error in create group purchase', error);
+      throw new BadRequestException(error);
+    }
+  }
+
+  async update(id, data: UpdateGroupPurchaseOfferDto) {
+    try {
+      const purchase = this.__findById(id);
+      const groupPurchase = await this.groupPurchaseModel
+        .findByIdAndUpdate(data)
+        .exec();
+
+      if (!purchase) {
+        throw new NotFoundException('Purchase not found');
+      }
+      return { data: groupPurchase };
+    } catch (error) {
+      console.log('Error in update group purchase', error);
       throw new BadRequestException(error);
     }
   }

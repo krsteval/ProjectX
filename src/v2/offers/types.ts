@@ -1,3 +1,14 @@
+export enum OfferPurchaseStatusEnum {
+  // BEFORE STATES
+  UNFILLED = 'Unfilled', // initial state nothing field
+  // DURING STATES
+  FILLED = 'Filled', // we have Tracking Number and Shipping Carrier
+}
+export enum ShippingCarrierStatusEnum {
+  DHL = 'DHL',
+  FEDEX = 'FEDEX',
+  UPS = 'UPS',
+}
 export enum OfferStatusEnum {
   // BEFORE STATES
   UPCOMING = 'upcoming', // Published but startsAt is in the future (User can't see the offer yet)
