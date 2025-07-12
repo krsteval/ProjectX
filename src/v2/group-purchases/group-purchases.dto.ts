@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsEnum,
   IsMongoId,
   IsNotEmpty,
   IsNumber,
@@ -8,7 +9,32 @@ import {
 } from 'class-validator';
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  OfferPurchaseStatusEnum,
+  ShippingCarrierStatusEnum,
+} from '../offers/types';
+
+export class UpdateGroupPurchaseOfferDto {
+  @ApiProperty({ default: OfferPurchaseStatusEnum.UNFILLED })
+  @IsEnum(ShippingCarrierStatusEnum)
+  @IsOptional()
+  offerPurchaseStatus?: OfferPurchaseStatusEnum;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  trackingNumber?: string;
+
+  @ApiProperty()
+  @IsEnum(ShippingCarrierStatusEnum)
+  @IsOptional()
+  shippingCarrier?: ShippingCarrierStatusEnum;
+
+  @IsString()
+  @IsOptional()
+  stripeId?: string;
+}
 
 export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
   @IsMongoId()
@@ -20,17 +46,6 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
   @IsNotEmpty()
   @IsNumber()
   price: number;
-
-  @IsString()
-  @IsOptional()
-  trackingNumber?: string;
-  @IsString()
-  @IsOptional()
-  shippingCarrier?: string;
-
-  @IsString()
-  @IsOptional()
-  stripeId?: string;
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {

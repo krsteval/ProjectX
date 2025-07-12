@@ -1,5 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { OfferPurchaseStatusEnum, ShippingCarrierStatusEnum } from '../offers/types';
 
 @Schema({
   timestamps: true,
@@ -80,6 +83,24 @@ export class GroupPurchase extends Document {
 
   @Prop({ required: true })
   billingZip: string;
+
+  @Prop({
+    required: false,
+    enum: OfferPurchaseStatusEnum,
+    default: OfferPurchaseStatusEnum.UNFILLED,
+  })
+  offerPurchaseStatus?: OfferPurchaseStatusEnum;
+
+  @Prop({
+    required: false,
+  })
+  trackingNumber?: string;
+
+  @Prop({
+    required: false,
+    enum: ShippingCarrierStatusEnum,
+  })
+  shippingCarrier?: ShippingCarrierStatusEnum;
 
   // TODO: Add stripe related information
 }
