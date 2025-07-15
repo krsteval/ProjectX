@@ -51,14 +51,6 @@ export class WishlistService {
         if (wishlist) {
           continue;
         }
-        // Transform into a required object with string keys and number values
-        const sizesArray: any = offer.availableSizes; // assume offer.availableSizes is array
-        const availableSizes: Record<string, number> = {};
-
-        // transform an array to object correctly first
-        sizesArray.forEach(({ size, quantity }) => {
-          availableSizes[size] = quantity;
-        });
 
         // Create and save the new wishlist
         const newWishlist = new this.wishlistModel({
@@ -66,7 +58,7 @@ export class WishlistService {
           offerId: offer.id,
           userId,
           temporaryReserved: Object.values(offer.availableSizes).includes(0), // check if we have available size
-          availableSizes,
+          availableSizes: offer.availableSizes,
         });
 
         await newWishlist.save();

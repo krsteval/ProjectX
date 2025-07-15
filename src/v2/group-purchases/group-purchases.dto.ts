@@ -10,17 +10,9 @@ import {
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  OfferPurchaseStatusEnum,
-  ShippingCarrierStatusEnum,
-} from '../offers/types';
+import { ShippingCarrierStatusEnum } from '../offers/types';
 
 export class UpdateGroupPurchaseOfferDto {
-  @ApiProperty({ default: OfferPurchaseStatusEnum.UNFILLED })
-  @IsEnum(ShippingCarrierStatusEnum)
-  @IsOptional()
-  offerPurchaseStatus?: OfferPurchaseStatusEnum;
-
   @ApiProperty()
   @IsString()
   @IsOptional()

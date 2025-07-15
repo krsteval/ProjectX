@@ -8,11 +8,13 @@ import { IsBoolean, IsDate, IsString } from 'class-validator';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id.toString();
+      ret.id = ret.offerId;
+      ret.wishlistId = ret._id.toString();
 
       // when using populate in group-purchases we might not select the availableSizes field
       if (ret.availableSizes) {
-        ret.availableSizesArray = Object.keys(ret.availableSizes).map((size) => ({
+        ret.availableSizesArray = Object.keys(ret.availableSizes).map(
+          (size) => ({
             size,
             quantity: ret.availableSizes[size],
           }),

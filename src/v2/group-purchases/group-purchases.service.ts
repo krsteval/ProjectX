@@ -42,12 +42,11 @@ export class GroupPurchasesService {
 
   async update(id, data: UpdateGroupPurchaseOfferDto) {
     try {
-      const purchase = this.__findById(id);
       const groupPurchase = await this.groupPurchaseModel
-        .findByIdAndUpdate(data)
+        .findByIdAndUpdate(id, data, { new: true })
         .exec();
 
-      if (!purchase) {
+      if (!groupPurchase) {
         throw new NotFoundException('Purchase not found');
       }
       return { data: groupPurchase };
