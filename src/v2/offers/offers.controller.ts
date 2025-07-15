@@ -21,14 +21,14 @@ import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interc
 import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
 import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 
-@ApiBearerAuth()
 @Controller({ path: 'offers', version: '2' })
-@UseGuards(AuthGuard('jwt'), RolesGuard)
 @UsePipes(new ValidationPipe({ transform: true }))
 @UseInterceptors(JsonApiResponseInterceptor)
 export class OffersController {
   constructor(private readonly offersService: OffersService) {}
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiBody({ type: CreateOfferDto })
   @Post()
   @Roles(RoleEnum.admin)
@@ -36,6 +36,8 @@ export class OffersController {
     return this.offersService.create(offer);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @ApiParam({
     name: 'id',
     type: String,
@@ -49,6 +51,8 @@ export class OffersController {
     return this.offersService.update(id, updates);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Get()
   @Roles(RoleEnum.admin, RoleEnum.user)
   findAll(@Query() query: FindAllOffersDto, @Req() request: RequestWithUser) {
@@ -65,7 +69,6 @@ export class OffersController {
     example: '67c87d4c6eee28ca61282e9a',
   })
   @Get(':id')
-  @Roles(RoleEnum.admin, RoleEnum.user)
   findOne(@Param('id') id: string, @Req() request: RequestWithUser) {
     const user = request.user;
     const role = user?.role?.id;

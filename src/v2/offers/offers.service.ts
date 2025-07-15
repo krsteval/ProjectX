@@ -368,7 +368,6 @@ export class OffersService {
       })
       .sort({ createdAt: -1 })
       .limit(20)
-      .lean()
       .exec();
     return { data: offer };
   }
