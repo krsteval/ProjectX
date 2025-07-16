@@ -369,6 +369,22 @@ export class OffersService {
       .sort({ createdAt: -1 })
       .limit(20)
       .exec();
+
+
+    const buyBy: any[] = [];
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds: [offer.id],
+    });
+    const purchase = groupPurchase.data.filter(
+      (item) => item.offerId.toString() === offer.id.toString(),
+    );
+    for (let j = 0; j < purchase.length; j++) {
+      purchase[j].user.id =
+        purchase[j].user.id || purchase[j].user._id.toString();
+      delete purchase[j].user._id;
+      buyBy.push(purchase[j].user);
+    }
+    offer.buyBy = buyBy;
     return { data: offer };
   }
 
