@@ -168,7 +168,6 @@ export class GroupPurchasesService {
 
   async findAllByUserId({
     userId,
-    status,
     page = 1,
     limit = 25,
   }: FindAllGroupPurchasesByUserIdDto) {
@@ -190,7 +189,6 @@ export class GroupPurchasesService {
         },
       },
       { $unwind: '$offer' }, // Convert the offer array to a single object
-      { $match: status ? { 'offer.status': status } : {} }, // Only filter by status if provided
       { $sort: { createdAt: -1 } },
       {
         $facet: {

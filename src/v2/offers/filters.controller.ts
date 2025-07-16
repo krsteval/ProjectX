@@ -21,6 +21,8 @@ import { RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
 import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
+import { FindAllGroupPurchasesDto } from '../group-purchases/group-purchases.dto';
 
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -28,6 +30,7 @@ import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 export class FiltersController {
   constructor(
     private readonly offersService: OffersService,
+    private readonly purchasesService: GroupPurchasesService,
     private readonly wishlistService: WishlistService,
   ) {}
 
@@ -71,6 +74,18 @@ export class FiltersController {
       userId: request.user?.id,
       gender: gender,
     });
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(RoleEnum.admin, RoleEnum.user)
+  @Get('purchases')
+  async findAllPurchases(
+    @Request() request,
+    @Query() query: FindAllGroupPurchasesDto,
+  ) {
+    query.userId = request.user.id;
+    return this.purchasesService.findAll(query);
   }
 
   @ApiBearerAuth()
