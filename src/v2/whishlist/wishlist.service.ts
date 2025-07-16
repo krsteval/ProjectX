@@ -56,6 +56,7 @@ export class WishlistService {
         const newWishlist = new this.wishlistModel({
           ...offer,
           offerId: offer.id,
+          offerStatus: offer.status,
           userId,
           temporaryReserved: Object.values(offer.availableSizes).includes(0), // check if we have available size
           availableSizes: offer.availableSizes,
@@ -114,7 +115,9 @@ export class WishlistService {
   }): Promise<ServiceResponseArray<Wishlist>> {
     const skip = (page - 1) * limit;
     let query: any = {};
-
+    if (role === RoleEnum.user) {
+      status = OfferStatusEnum.ACTIVE;
+    }
     // If search is provided, add a query to the search
     if (search && search.length > 0) {
       query = {
@@ -130,7 +133,7 @@ export class WishlistService {
     query = {
       ...query,
       ...(userId && { userId }),
-      ...(status && { status }),
+      ...(status && { offerStatus: status }),
       ...(brand && { brandName: brand }),
       ...(category && { categoryName: category }),
     };
@@ -190,8 +193,8 @@ export class WishlistService {
       userId,
     });
 
-    if (!wishlist) {
-      throw new NotFoundException(['Wishlist not found']);
+    if (!wishlist || wishlist.deletedCount === 0) {
+      throw new NotFoundException(['Offer not found']);
     }
 
     const skip = (page - 1) * limit;
