@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { OffersService } from './offers.service';
 import {
+  FindAllActiveOffersSearchDto,
   FindAllBrandsWithActiveOffersDto,
   FindAllCategoriesWithActiveOffersDto,
 } from './filters.dto';
@@ -33,6 +34,13 @@ export class FiltersController {
     private readonly purchasesService: GroupPurchasesService,
     private readonly wishlistService: WishlistService,
   ) {}
+
+  @Get('search')
+  async findAllActiveOffersSearch(
+    @Query() query: FindAllActiveOffersSearchDto,
+  ) {
+    return this.offersService.findAllSearch(query);
+  }
 
   @Get('brands')
   async findAllBrandsWithActiveOffers(

@@ -13,7 +13,6 @@ import { BrandsService } from '../brands/brands.service';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Wishlist } from './wishlist.schema';
 import { CreateWishlistDto } from './wishlist.dto';
-import { OfferStatusEnum } from '../offers/types';
 import { OffersService } from '../offers/offers.service';
 import { Offer } from '../offers/offer.schema';
 
@@ -56,7 +55,6 @@ export class WishlistService {
         const newWishlist = new this.wishlistModel({
           ...offer,
           offerId: offer.id,
-          offerStatus: offer.status,
           userId,
           temporaryReserved: Object.values(offer.availableSizes).includes(0), // check if we have available size
           availableSizes: offer.availableSizes,
@@ -97,7 +95,6 @@ export class WishlistService {
     search,
     brand,
     category,
-    status,
     page = 1,
     limit = 1000,
     role,
@@ -107,17 +104,13 @@ export class WishlistService {
     search?: string;
     brand?: string;
     category?: string;
-    status?: OfferStatusEnum;
     page?: number;
     limit?: number;
     role?: RoleEnum;
     all?: boolean;
-  }): Promise<ServiceResponseArray<Wishlist>> {
+  }): Promise<ServiceResponseArray<Offer>> {
     const skip = (page - 1) * limit;
     let query: any = {};
-    if (role === RoleEnum.user) {
-      status = OfferStatusEnum.ACTIVE;
-    }
     // If search is provided, add a query to the search
     if (search && search.length > 0) {
       query = {
@@ -133,14 +126,13 @@ export class WishlistService {
     query = {
       ...query,
       ...(userId && { userId }),
-      ...(status && { offerStatus: status }),
       ...(brand && { brandName: brand }),
       ...(category && { categoryName: category }),
     };
     if (all && role === RoleEnum.admin) {
       delete query.userId;
     }
-    const [wishlists, total] = await Promise.all([
+    const [wishlists] = await Promise.all([
       this.wishlistModel
         .find(query)
         .sort({ createdAt: -1 })
@@ -150,9 +142,12 @@ export class WishlistService {
       this.wishlistModel.countDocuments(query),
     ]);
 
+    const userBagIds = wishlists.map((userBag) => userBag.offerId);
+    const offers = await this.offersService.findAllByIds({ ids: userBagIds });
+
     return {
-      data: wishlists,
-      total,
+      data: offers.data,
+      total: offers.total,
       page,
       limit,
     };
@@ -182,7 +177,7 @@ export class WishlistService {
   async delete(query: {
     id: string;
     userId: string;
-  }): Promise<ServiceResponseArray<Wishlist>> {
+  }): Promise<ServiceResponseArray<Offer>> {
     const { id, userId } = query;
     if (!id || !Types.ObjectId.isValid(id)) {
       throw new NotFoundException(['Wishlist not found']);
@@ -199,7 +194,7 @@ export class WishlistService {
 
     const skip = (page - 1) * limit;
 
-    const [wishlists, total] = await Promise.all([
+    const [wishlists] = await Promise.all([
       this.wishlistModel
         .find({ userId })
         .sort({ createdAt: -1 })
@@ -208,9 +203,11 @@ export class WishlistService {
         .exec(),
       this.wishlistModel.countDocuments({ userId }),
     ]);
+    const userBagIds = wishlists.map((userBag) => userBag.offerId);
+    const offers = await this.offersService.findAllByIds({ ids: userBagIds });
     return {
-      data: wishlists,
-      total,
+      data: offers.data,
+      total: offers.total,
       page,
       limit,
     };
@@ -230,7 +227,7 @@ export class WishlistService {
     category?: string;
     page?: number;
     limit?: number;
-  }): Promise<ServiceResponseArray<Wishlist>> {
+  }): Promise<ServiceResponseArray<Offer>> {
     if (!userId || !Types.ObjectId.isValid(userId)) {
       throw new NotFoundException(['User not found']);
     }
@@ -256,7 +253,7 @@ export class WishlistService {
       ...{ userId },
     };
 
-    const [wishlists, total] = await Promise.all([
+    const [wishlists] = await Promise.all([
       this.wishlistModel
         .find(query)
         .sort({ createdAt: -1 })
@@ -266,9 +263,11 @@ export class WishlistService {
       this.wishlistModel.countDocuments(query),
     ]);
 
+    const userBagIds = wishlists.map((userBag) => userBag.offerId);
+    const offers = await this.offersService.findAllByIds({ ids: userBagIds });
     return {
-      data: wishlists,
-      total,
+      data: offers.data,
+      total: offers.total,
       page,
       limit,
     };

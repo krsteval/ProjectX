@@ -53,11 +53,11 @@ export class WishlistController {
     return this.wishlistService.findAll({ ...query, role });
   }
 
-  @Get(':id')
-  @Roles(RoleEnum.admin, RoleEnum.user)
-  findOne(@Param('id') id: string, @Req() request: RequestWithUser) {
-    const user = request.user;
-
-    return this.wishlistService.findOne({ id, userId: user.id });
-  }
+  // @Get(':id')
+  // @Roles(RoleEnum.admin, RoleEnum.user)
+  // findOne(@Param('id') id: string, @Req() request: RequestWithUser) {
+  //   const user = request.user;
+  //
+  //   return this.wishlistService.findOne({ id, userId: user.id });
+  // }
 }

@@ -321,11 +321,12 @@ export class OffersService {
     ids,
   }: {
     ids: string[];
-  }): Promise<ServiceResponseArray<Product>> {
+  }): Promise<ServiceResponseArray<Offer>> {
     const [offers] = await Promise.all([
       this.offerModel
         .find({
           _id: { $in: ids },
+          status: OfferStatusEnum.ACTIVE,
         })
         .sort({ createdAt: -1 })
         .exec(),
@@ -369,7 +370,6 @@ export class OffersService {
       .sort({ createdAt: -1 })
       .limit(20)
       .exec();
-
 
     const buyBy: any[] = [];
     const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
@@ -1303,5 +1303,104 @@ export class OffersService {
     }
 
     return { data: { received: true } };
+  }
+  async findAllSearch({
+    search,
+    gender,
+    status,
+    page = 1,
+    limit = 25,
+    role,
+  }: {
+    search: string;
+    gender: string;
+    status?: OfferStatusEnum;
+    page?: number;
+    limit?: number;
+    role?: RoleEnum;
+  }): Promise<ServiceResponseObject<any>> {
+    // If the role is user, only return active offers
+    if (role === RoleEnum.user) {
+      status = OfferStatusEnum.ACTIVE;
+    }
+
+    const skip = (page - 1) * limit;
+    let query = {};
+
+    // If search is provided, add a query to the search
+    if (search && search.length > 0) {
+      query = {
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { brandName: { $regex: search, $options: 'i' } },
+          { categoryName: { $regex: search, $options: 'i' } },
+        ],
+      };
+    }
+    const genderQuery = ['unisex'];
+    genderQuery.push(gender);
+
+    query = {
+      ...query,
+      ...(status && { status }),
+      ...(gender && {
+        gender: {
+          $in: genderQuery,
+        },
+      }),
+    };
+
+    const [offers] = await Promise.all([
+      this.offerModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.offerModel.countDocuments(query),
+    ]);
+
+    const offerIds: string[] = offers.map((o) => o._id.toString());
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds,
+    });
+    for (let i = 0; i < offers.length; i++) {
+      const purchase = groupPurchase.data.filter(
+        (item) => item.offerId === offers[i].id,
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      offers[i] = {
+        ...offers[i].toObject(),
+        id: offers[i]._id.toString(),
+        _id: offers[i]._id.toString(),
+        buyBy,
+      } as any;
+    }
+
+    const brandIds = Array.from(new Set(offers.map((o) => o.brandId)));
+    const brands = await this.brandService.findAllByIds(brandIds);
+    const categories = Array.from(
+      offers
+        .reduce((acc, offer) => {
+          if (!acc.has(offer.categoryId)) {
+            acc.set(offer.categoryId, {
+              id: offer.categoryId,
+              name: offer.categoryName,
+            });
+          }
+          return acc;
+        }, new Map())
+        .values(),
+    );
+
+    return {
+      data: { offers, brands: brands.data.map((b) => b.toJSON()), categories },
+    };
   }
 }
