@@ -11,13 +11,13 @@ import {
 } from '../../utils/json-api-response.interceptor';
 import { RoleEnum } from '../../roles/roles.enum';
 import { UserBag } from './user-bag.schema';
-import { OfferStatusEnum } from '../offers/types';
 import { OffersService } from '../offers/offers.service';
 import { Offer } from '../offers/offer.schema';
-import { CreateWishlistDto } from '../whishlist/wishlist.dto';
+import { CreateUserBagsDto } from './user-bag.dto';
 
 const page = 1;
 const limit = 1000;
+
 @Injectable()
 export class UserBagService {
   constructor(
@@ -28,12 +28,12 @@ export class UserBagService {
   // FIRST CREATE A PRODUCT AND THEN CREATE AN OFFER BASED ON THAT PRODUCT
   // DO NOT CREATE AN OFFER WITHOUT A PRODUCT AS IT WILL NOT BE ABLE TO BE UPDATED
   async create(
-    wishlistDto: CreateWishlistDto,
+    userBagsDto: CreateUserBagsDto,
     userId: string,
   ): Promise<ServiceResponseArray<Offer>> {
     // Check if an offer with the same name (case-insensitive) exists
     const existingOffers = await this.offersService.findAllByIds({
-      ids: wishlistDto.offerIds,
+      ids: [userBagsDto.offerId],
     });
 
     if (existingOffers) {
@@ -53,6 +53,7 @@ export class UserBagService {
         // Create and save the new userBag
         const newWishlist = new this.userBagModel({
           ...offer,
+          selectedSizes: userBagsDto.selectedSizes,
           offerId: offer.id,
           offerStatus: offer.status,
           userId,
@@ -79,10 +80,23 @@ export class UserBagService {
         this.userBagModel.countDocuments({ userId }),
       ]);
 
+      const userBagMap = new Map<string, Record<string, number>>();
+      userBags.forEach((userBag) => {
+        userBagMap.set(
+          userBag.offerId.toString(),
+          userBag.toJSON().selectedSizes,
+        );
+      });
+
       const userBagIds = userBags.map((userBag) => userBag.offerId);
       const offers = await this.offersService.findAllByIds({ ids: userBagIds });
+
+      const mappedOffers: any = offers.data.map((offer) => ({
+        ...offer.toJSON(),
+        selectedSizes: userBagMap.get(offer.id),
+      }));
       return {
-        data: offers.data,
+        data: mappedOffers,
         total: offers.total,
         page,
         limit,
@@ -98,7 +112,6 @@ export class UserBagService {
     search,
     brand,
     category,
-    status,
     page = 1,
     limit = 1000,
     role,
@@ -108,7 +121,6 @@ export class UserBagService {
     search?: string;
     brand?: string;
     category?: string;
-    status?: OfferStatusEnum;
     page?: number;
     limit?: number;
     role?: RoleEnum;
@@ -116,9 +128,6 @@ export class UserBagService {
   }): Promise<ServiceResponseArray<Offer>> {
     const skip = (page - 1) * limit;
     let query: any = {};
-    if (role === RoleEnum.user) {
-      status = OfferStatusEnum.ACTIVE;
-    }
     // If search is provided, add a query to the search
     if (search && search.length > 0) {
       query = {
@@ -149,10 +158,23 @@ export class UserBagService {
         .exec(),
       this.userBagModel.countDocuments(query),
     ]);
+    const userBagMap = new Map<string, Record<string, number>>();
+    userBags.forEach((userBag) => {
+      userBagMap.set(
+        userBag.offerId.toString(),
+        userBag.toJSON().selectedSizes,
+      );
+    });
+
     const userBagIds = userBags.map((userBag) => userBag.offerId);
     const offers = await this.offersService.findAllByIds({ ids: userBagIds });
+
+    const mappedOffers: any = offers.data.map((offer) => ({
+      ...offer.toJSON(),
+      selectedSizes: userBagMap.get(offer.id),
+    }));
     return {
-      data: offers.data,
+      data: mappedOffers,
       total: offers.total,
       page,
       limit,
@@ -168,16 +190,16 @@ export class UserBagService {
       throw new NotFoundException(['Wishlist not found']);
     }
 
-    const wishlist = await this.userBagModel.findOne({
+    const userBags = await this.userBagModel.findOne({
       offerId: id,
       userId,
     });
 
-    if (!wishlist) {
+    if (!userBags) {
       throw new NotFoundException(['Wishlist not found']);
     }
 
-    return { data: wishlist };
+    return { data: userBags };
   }
 
   async delete(query: {
@@ -189,12 +211,12 @@ export class UserBagService {
       throw new NotFoundException(['Wishlist not found']);
     }
 
-    const wishlist = await this.userBagModel.deleteOne({
+    const userBag = await this.userBagModel.deleteOne({
       offerId: id,
       userId,
     });
 
-    if (!wishlist || wishlist.deletedCount === 0) {
+    if (!userBag || userBag.deletedCount === 0) {
       throw new NotFoundException(['Offer not found in UserBag']);
     }
 
@@ -210,10 +232,23 @@ export class UserBagService {
       this.userBagModel.countDocuments({ userId }),
     ]);
 
+    const userBagMap = new Map<string, Record<string, number>>();
+    userBags.forEach((userBag) => {
+      userBagMap.set(
+        userBag.offerId.toString(),
+        userBag.toJSON().selectedSizes,
+      );
+    });
+
     const userBagIds = userBags.map((userBag) => userBag.offerId);
     const offers = await this.offersService.findAllByIds({ ids: userBagIds });
+
+    const mappedOffers: any = offers.data.map((offer) => ({
+      ...offer.toJSON(),
+      selectedSizes: userBagMap.get(offer.id),
+    }));
     return {
-      data: offers.data,
+      data: mappedOffers,
       total: offers.total,
       page,
       limit,
@@ -260,7 +295,7 @@ export class UserBagService {
       ...{ userId },
     };
 
-    const [wishlists, total] = await Promise.all([
+    const [userBags, total] = await Promise.all([
       this.userBagModel
         .find(query)
         .sort({ createdAt: -1 })
@@ -271,7 +306,7 @@ export class UserBagService {
     ]);
 
     return {
-      data: wishlists,
+      data: userBags,
       total,
       page,
       limit,

@@ -18,6 +18,7 @@ import { Offer } from '../offers/offer.schema';
 
 const page = 1;
 const limit = 1000;
+
 @Injectable()
 export class WishlistService {
   constructor(
@@ -31,7 +32,7 @@ export class WishlistService {
   async create(
     wishlistDto: CreateWishlistDto,
     userId: string,
-  ): Promise<ServiceResponseArray<Wishlist>> {
+  ): Promise<ServiceResponseArray<Offer>> {
     // Check if an offer with the same name (case-insensitive) exists
     const existingOffer = await this.offersService.findAllByIds({
       ids: wishlistDto.offerIds,
@@ -78,9 +79,12 @@ export class WishlistService {
           .exec(),
         this.wishlistModel.countDocuments({ userId }),
       ]);
+
+      const userBagIds = wishlists.map((userBag) => userBag.offerId);
+      const offers = await this.offersService.findAllByIds({ ids: userBagIds });
       return {
-        data: wishlists,
-        total,
+        data: offers.data,
+        total: offers.total,
         page,
         limit,
       };

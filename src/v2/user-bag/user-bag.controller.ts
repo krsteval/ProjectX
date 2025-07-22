@@ -19,11 +19,7 @@ import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interc
 import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
 import { UserBagService } from './user-bag.service';
 import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
-import {
-  CreateWishlistDto,
-  FindAllWishlistDto,
-} from '../whishlist/wishlist.dto';
-
+import { CreateUserBagsDto, FindAllUserBagDto } from './user-bag.dto';
 @ApiBearerAuth()
 @Controller({ path: 'user-bag', version: '2' })
 @UseGuards(AuthGuard('jwt'), RolesGuard)
@@ -32,10 +28,10 @@ import {
 export class UserBagController {
   constructor(private readonly userBagService: UserBagService) {}
 
-  @ApiBody({ type: CreateWishlistDto })
+  @ApiBody({ type: CreateUserBagsDto })
   @Post()
   @Roles(RoleEnum.admin, RoleEnum.user)
-  create(@Body() userBag: CreateWishlistDto, @Req() request: RequestWithUser) {
+  create(@Body() userBag: CreateUserBagsDto, @Req() request: RequestWithUser) {
     const user = request.user;
     return this.userBagService.create(userBag, user.id);
   }
@@ -49,7 +45,7 @@ export class UserBagController {
 
   @Get()
   @Roles(RoleEnum.admin, RoleEnum.user)
-  findAll(@Query() query: FindAllWishlistDto, @Req() request: RequestWithUser) {
+  findAll(@Query() query: FindAllUserBagDto, @Req() request: RequestWithUser) {
     const user = request.user;
     const role = user?.role?.id;
     query.userId = user.id;

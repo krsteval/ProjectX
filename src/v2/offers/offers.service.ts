@@ -326,7 +326,7 @@ export class OffersService {
       this.offerModel
         .find({
           _id: { $in: ids },
-          status: OfferStatusEnum.ACTIVE,
+          status: { $in: [OfferStatusEnum.ACTIVE, OfferStatusEnum.UPCOMING] },
         })
         .sort({ createdAt: -1 })
         .exec(),

@@ -78,6 +78,7 @@ export class Offer extends Product {
 
   similarOffers?: Offer[];
   buyBy?: User[];
+  selectedSizes?: Record<string, number> | null;
 }
 
 export const OfferSchema = SchemaFactory.createForClass(Offer);
@@ -98,3 +99,4 @@ OfferSchema.index({ expiresAt: 1 });
 
 OfferSchema.virtual('similarOffers');
 OfferSchema.virtual('buyBy');
+OfferSchema.virtual('selectedSizes');
