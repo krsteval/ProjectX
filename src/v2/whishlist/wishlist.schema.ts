@@ -74,6 +74,21 @@ export class Wishlist extends Product {
     },
   })
   availableSizes: Record<string, number>;
+
+  @Prop({
+    required: true,
+    type: Object,
+    validate: {
+      validator: function (obj: Record<string, any>) {
+        return Object.entries(obj).every(
+          ([key, value]) =>
+            typeof key === 'string' && typeof value === 'number',
+        );
+      },
+      message: 'available sizes must have string keys and number values',
+    },
+  })
+  selectedSizes: Record<string, number>;
 }
 
 export const WishlistSchema = SchemaFactory.createForClass(Wishlist);

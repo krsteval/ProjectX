@@ -5,10 +5,12 @@ import {
   IsISO8601,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Min,
   registerDecorator,
+  Validate,
   ValidationOptions,
   ValidatorConstraint,
   ValidatorConstraintInterface,
@@ -58,6 +60,11 @@ export class CreateWishlistDto {
   @IsNotEmpty({ each: true })
   @ArrayMinSize(1)
   offerIds: string[];
+
+  @ApiProperty()
+  @IsObject()
+  @Validate(IsNumberMapConstraint)
+  availableSizes: Record<string, number>;
 }
 
 export class UpdateWishlistDto {

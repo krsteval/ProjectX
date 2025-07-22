@@ -1312,7 +1312,7 @@ export class OffersService {
     limit = 25,
     role,
   }: {
-    search: string;
+    search?: string;
     gender: string;
     status?: OfferStatusEnum;
     page?: number;

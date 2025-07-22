@@ -34,9 +34,10 @@ export class FindAllCategoriesWithActiveOffersDto extends FindAllActiveOffersDto
 }
 
 export class FindAllActiveOffersSearchDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsString()
-  search: string;
+  @IsOptional()
+  search?: string;
   @ApiProperty()
   @IsString()
   gender: string;
