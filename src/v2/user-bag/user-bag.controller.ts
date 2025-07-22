@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -34,6 +35,14 @@ export class UserBagController {
   create(@Body() userBag: CreateUserBagsDto, @Req() request: RequestWithUser) {
     const user = request.user;
     return this.userBagService.create(userBag, user.id);
+  }
+
+  @ApiBody({ type: CreateUserBagsDto })
+  @Patch()
+  @Roles(RoleEnum.admin, RoleEnum.user)
+  update(@Body() userBag: CreateUserBagsDto, @Req() request: RequestWithUser) {
+    const user = request.user;
+    return this.userBagService.update(userBag, user.id);
   }
 
   @Delete(':id')

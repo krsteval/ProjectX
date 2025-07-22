@@ -5,10 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import {
-  ServiceResponseArray,
-  ServiceResponseObject,
-} from '../../utils/json-api-response.interceptor';
+import { ServiceResponseArray } from '../../utils/json-api-response.interceptor';
 import { RoleEnum } from '../../roles/roles.enum';
 import { UserBag } from './user-bag.schema';
 import { OffersService } from '../offers/offers.service';
@@ -181,25 +178,29 @@ export class UserBagService {
     };
   }
 
-  async findOne(query: {
-    id: string;
-    userId: string;
-  }): Promise<ServiceResponseObject<UserBag>> {
-    const { id, userId } = query;
-    if (!id || !Types.ObjectId.isValid(id)) {
-      throw new NotFoundException(['Wishlist not found']);
+  async update(
+    userBagsDto: CreateUserBagsDto,
+    userId: string,
+  ): Promise<ServiceResponseArray<Offer>> {
+    if (!userBagsDto.offerId || !Types.ObjectId.isValid(userBagsDto.offerId)) {
+      throw new NotFoundException(['Offer not found']);
     }
 
-    const userBags = await this.userBagModel.findOne({
-      offerId: id,
-      userId,
-    });
+    const userBags = await this.userBagModel.findOneAndUpdate(
+      {
+        offerId: userBagsDto.offerId,
+        userId,
+      },
+      {
+        selectedSizes: userBagsDto.selectedSizes,
+      },
+    );
 
     if (!userBags) {
-      throw new NotFoundException(['Wishlist not found']);
+      throw new NotFoundException(['This offer not found']);
     }
 
-    return { data: userBags };
+    return this.findAll({ userId });
   }
 
   async delete(query: {
