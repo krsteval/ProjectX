@@ -1,19 +1,14 @@
 import {
-  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsISO8601,
   IsNotEmpty,
   IsNumber,
-  IsObject,
   IsOptional,
   IsString,
   Min,
   registerDecorator,
-  Validate,
   ValidationOptions,
-  ValidatorConstraint,
-  ValidatorConstraintInterface,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -35,34 +30,24 @@ function IsFutureDate(validationOptions?: ValidationOptions) {
     });
   };
 }
-
-// Custom validator to check if a map has only number values.
-// Used for availableSizes
-@ValidatorConstraint({ name: 'isNumberMap', async: false })
-class IsNumberMapConstraint implements ValidatorConstraintInterface {
-  validate(obj: Record<string, any>) {
-    return (
-      obj &&
-      typeof obj === 'object' &&
-      Object.values(obj).every((value) => typeof value === 'number')
-    );
-  }
-
-  defaultMessage() {
-    return 'each value in availableSizes must be a number';
-  }
+export class SelectSizesDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  size: string;
+  @ApiProperty({ default: 1 })
+  @IsNumber()
+  quantity: number;
 }
-
 export class CreateUserBagsDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   offerId: string;
 
-  @ApiProperty()
-  @IsObject()
-  @Validate(IsNumberMapConstraint)
-  selectedSizes: Record<string, number>;
+  @ApiProperty({ type: [SelectSizesDto] })
+  @IsArray()
+  selectedSizes: SelectSizesDto[];
 }
 
 export class UpdateUserBagDto {

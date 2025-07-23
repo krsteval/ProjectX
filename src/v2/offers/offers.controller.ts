@@ -51,8 +51,8 @@ export class OffersController {
     return this.offersService.update(id, updates);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  // @ApiBearerAuth()
+  // @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Get()
   @Roles(RoleEnum.admin, RoleEnum.user)
   findAll(@Query() query: FindAllOffersDto, @Req() request: RequestWithUser) {

@@ -10,7 +10,7 @@ import { RoleEnum } from '../../roles/roles.enum';
 import { UserBag } from './user-bag.schema';
 import { OffersService } from '../offers/offers.service';
 import { Offer } from '../offers/offer.schema';
-import { CreateUserBagsDto } from './user-bag.dto';
+import { CreateUserBagsDto, SelectSizesDto } from './user-bag.dto';
 
 const page = 1;
 const limit = 1000;
@@ -77,7 +77,7 @@ export class UserBagService {
         this.userBagModel.countDocuments({ userId }),
       ]);
 
-      const userBagMap = new Map<string, Record<string, number>>();
+      const userBagMap = new Map<string, SelectSizesDto[]>();
       userBags.forEach((userBag) => {
         userBagMap.set(
           userBag.offerId.toString(),
@@ -155,7 +155,7 @@ export class UserBagService {
         .exec(),
       this.userBagModel.countDocuments(query),
     ]);
-    const userBagMap = new Map<string, Record<string, number>>();
+    const userBagMap = new Map<string, SelectSizesDto[]>();
     userBags.forEach((userBag) => {
       userBagMap.set(
         userBag.offerId.toString(),
@@ -233,7 +233,7 @@ export class UserBagService {
       this.userBagModel.countDocuments({ userId }),
     ]);
 
-    const userBagMap = new Map<string, Record<string, number>>();
+    const userBagMap = new Map<string, SelectSizesDto[]>();
     userBags.forEach((userBag) => {
       userBagMap.set(
         userBag.offerId.toString(),

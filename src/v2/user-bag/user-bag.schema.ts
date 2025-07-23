@@ -2,6 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from '../products/product.schema';
 import { IsBoolean, IsDate, IsString } from 'class-validator';
 import { OfferStatusEnum } from '../offers/types';
+import { SelectSizesDto } from './user-bag.dto';
 
 @Schema({
   timestamps: true,
@@ -21,14 +22,14 @@ import { OfferStatusEnum } from '../offers/types';
           }),
         );
       }
-      if (ret.selectedSizes) {
-        ret.selectedSizes = Object.keys(ret.availableSizes)
-          .filter((size) => ret.selectedSizes[size]) // keep only sizes that exist (not falsy: not undefined, 0, null, etc)
-          .map((size) => ({
-            size,
-            quantity: ret.selectedSizes[size],
-          }));
-      }
+      // if (ret.selectedSizes) {
+      //   ret.selectedSizes = Object.keys(ret.availableSizes)
+      //     .filter((size) => ret.selectedSizes[size]) // keep only sizes that exist (not falsy: not undefined, 0, null, etc)
+      //     .map((size) => ({
+      //       size,
+      //       quantity: ret.selectedSizes[size],
+      //     }));
+      // }
       delete ret._id;
       return ret;
     },
@@ -85,18 +86,9 @@ export class UserBag extends Product {
 
   @Prop({
     required: true,
-    type: Object,
-    validate: {
-      validator: function (obj: Record<string, any>) {
-        return Object.entries(obj).every(
-          ([key, value]) =>
-            typeof key === 'string' && typeof value === 'number',
-        );
-      },
-      message: 'selected sizes must have string keys and number values',
-    },
+    type: [SelectSizesDto],
   })
-  selectedSizes: Record<string, number>;
+  selectedSizes: SelectSizesDto[];
 }
 
 export const UserBagSchema = SchemaFactory.createForClass(UserBag);
