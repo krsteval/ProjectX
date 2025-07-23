@@ -18,7 +18,6 @@ import { UsersService } from '../users/users.service';
 import { User } from '../users/domain/user';
 import { countryCodes } from '../utils/county-codes-config';
 import { PurchasesProductService } from '../purchases/purchases-product.service';
-import { PurchasesProducts } from '../purchases/domain/purchases-product-item.model';
 
 const stripe = new Stripe(
   'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
@@ -262,31 +261,6 @@ export class ProductService {
         tax_calculation: taxCalculation.id,
       },
     });
-
-    // remove item from bucket
-    if (currentUser.productBag) {
-      const productsToBeRemoved = items.map((item: any) => item.id);
-      // easy way to filter items
-      currentUser.productBag = currentUser.productBag.filter(
-        (item) => !productsToBeRemoved.includes(item?.id),
-      );
-      const purchasesProducts: PurchasesProducts[] = currentUser.productBag.map(
-        (productItem: ProductItem): PurchasesProducts => {
-          return {
-            ...productItem,
-            joinedOn: new Date(),
-            dealConfirmed: false,
-          };
-        },
-      );
-      // create purchase
-      await this.purchasesProductService.create({
-        purchasesProducts,
-        userId: currentUser.id,
-        dateOfExpiration: new Date(),
-      });
-    }
-    await this.usersService.update(id, currentUser);
 
     return {
       clientSecret: paymentIntent.client_secret,

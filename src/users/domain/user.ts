@@ -2,7 +2,6 @@ import { Exclude, Expose } from 'class-transformer';
 import { FileType } from '../../files/domain/file';
 import { Role } from '../../roles/domain/role';
 import { Status } from '../../statuses/domain/status';
-import { ProductItem } from '../../products/domain/product-item.model';
 import { CreateBrandDto } from '../../v2/brands/brands.dto';
 
 export class User {
@@ -23,11 +22,11 @@ export class User {
   @Expose({ groups: ['me', 'admin'] })
   socialId?: string | null;
 
-  @Expose({ groups: ['me', 'admin'] })
-  favProducts?: ProductItem[] | null | [];
-
-  @Expose({ groups: ['me', 'admin'] })
-  productBag?: ProductItem[] | null; // filter them by expiration date
+  // @Expose({ groups: ['me', 'admin'] })
+  // favProducts?: ProductItem[] | null | [];
+  //
+  // @Expose({ groups: ['me', 'admin'] })
+  // productBag?: ProductItem[] | null; // filter them by expiration date
 
   @Expose({ groups: ['me', 'admin'] })
   favoriteBrands?: CreateBrandDto[] | [] | null;
