@@ -32,6 +32,7 @@ import { ProductItem } from '../products/domain/product-item.model';
 import { CreateProductBagDto } from './dto/create-product-bag.dto';
 import { ProductService } from '../products/product.service';
 import { Types } from 'mongoose';
+import { BrandsService } from '../v2/brands/brands.service';
 
 @Injectable()
 export class AuthService {
@@ -42,6 +43,7 @@ export class AuthService {
     private mailService: MailService,
     private configService: ConfigService<AllConfigType>,
     private readonly productService: ProductService,
+    private readonly brandsService: BrandsService,
   ) {}
 
   async validateLogin(loginDto: AuthEmailLoginDto): Promise<LoginResponseType> {
@@ -96,6 +98,14 @@ export class AuthService {
     user.lastLogin = new Date();
     // update user
     await this.usersService.update(user.id, { ...user, photo: null });
+
+    const brandIds = user.favoriteBrands?.map((x) => x.brandId);
+    if (brandIds && brandIds.length > 0) {
+      const favoriteBrands = await this.brandsService.findAllByIds(brandIds);
+      user.favoriteBrands = favoriteBrands.data.map((b) => b.toJSON());
+    } else {
+      user.favoriteBrands = [];
+    }
 
     const { token, refreshToken, tokenExpires } = await this.getTokensData({
       id: user.id,
@@ -364,9 +374,19 @@ export class AuthService {
    * @param userJwtPayload token
    */
   async me(userJwtPayload: JwtPayloadType): Promise<NullableType<User>> {
-    return this.usersService.findOne({
+    const user = await this.usersService.findOne({
       id: userJwtPayload.id,
     });
+    if (user) {
+      const brandIds = user?.favoriteBrands?.map((x) => x.brandId);
+      if (brandIds && brandIds.length > 0) {
+        const favoriteBrands = await this.brandsService.findAllByIds(brandIds);
+        user.favoriteBrands = favoriteBrands.data.map((b) => b.toJSON());
+      } else {
+        user.favoriteBrands = [];
+      }
+    }
+    return user;
   }
 
   async getUserBag(
