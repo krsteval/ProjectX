@@ -317,6 +317,105 @@ export class OffersService {
     };
   }
 
+  async findSearchWithAll({
+    brands,
+    categories,
+    sizes,
+    colors,
+    lastSize,
+    minPrice,
+    maxPrice,
+    search,
+    orderBy = 'createdAt',
+    order = 'desc',
+    page = 1,
+    limit = 25,
+    role,
+  }: {
+    brands?: string[];
+    categories?: string[];
+    sizes?: string[];
+    colors?: string[];
+    lastSize?: boolean;
+    minPrice?: number;
+    maxPrice?: number;
+    search?: string;
+    orderBy?: string;
+    order?: string;
+    page?: number;
+    limit?: number;
+    role?: RoleEnum;
+  }): Promise<ServiceResponseArray<Offer>> {
+    // If the role is user, only return active offers
+    if (role === RoleEnum.user) {
+      status = OfferStatusEnum.ACTIVE;
+    }
+
+    const skip = (page - 1) * limit;
+    let query = {};
+
+    // If search is provided, add a query to the search
+    if (search && search.length > 0) {
+      query = {
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { brandName: { $regex: search, $options: 'i' } },
+          { categoryName: { $regex: search, $options: 'i' } },
+        ],
+      };
+    }
+
+    query = {
+      ...query,
+      ...(brands && { brandId: { $in: brands } }),
+      ...(categories && { categoryId: { $in: categories } }),
+      ...(sizes && { sizes: { $in: sizes } }),
+      ...(colors && { baseColor: { $in: colors } }),
+      ...(minPrice && { price: { $gte: minPrice } }),
+      ...(maxPrice && { price: { $lte: maxPrice } }),
+      // ...(lastSize && { availableSizes: { $lte: maxPrice } }),
+    };
+
+    const sortDirection: 1 | -1 = order.toLowerCase() === 'asc' ? 1 : -1;
+
+    // Build a sort object dynamically
+    const sort: { [key: string]: 1 | -1 } = { [order]: sortDirection };
+
+    const [offers, total] = await Promise.all([
+      this.offerModel.find(query).sort(sort).skip(skip).limit(limit).exec(),
+      this.offerModel.countDocuments(query),
+    ]);
+
+    const offerIds: string[] = offers.map((o) => o._id.toString());
+    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
+      offerIds,
+    });
+    for (let i = 0; i < offers.length; i++) {
+      const purchase = groupPurchase.data.filter(
+        (item) => item.offerId === offers[i].id,
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      offers[i] = {
+        ...offers[i].toObject(),
+        id: offers[i]._id.toString(),
+        _id: offers[i]._id.toString(),
+        buyBy,
+      } as any;
+    }
+    return {
+      data: offers,
+      total,
+      page,
+      limit,
+    };
+  }
+
   async findAllByIds({
     ids,
   }: {

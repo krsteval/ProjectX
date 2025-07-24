@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsISO8601,
   IsNotEmpty,
   IsNumber,
@@ -161,6 +162,78 @@ export class FindAllOffersDto {
   @IsOptional()
   @Min(1)
   limit?: number;
+}
+
+export class FindAllOffersDtoSearch {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  search?: string;
+
+  @ApiPropertyOptional({ example: 'createdAt'})
+  @IsString()
+  @IsOptional()
+  orderBy?: string;
+
+  @ApiPropertyOptional({ default: 'desc', example: 'desc' })
+  @IsString()
+  @IsOptional()
+  order?: string;
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsNumber({}, { message: 'page must be a number' })
+  @Type(() => Number)
+  @IsOptional()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber({}, { message: 'limit must be a number' })
+  @Type(() => Number)
+  @IsOptional()
+  @Min(1)
+  limit?: number;
+}
+
+export class FindAllOffersDtoSearchParams {
+  @ApiPropertyOptional({
+    example: ['67c87d4c6eee28ca61282e9a', '67d2e0aa3289d587adb977e8'],
+  })
+  @IsArray()
+  @IsOptional()
+  brands?: string[];
+
+  @ApiPropertyOptional({ example: ['footwear_sneakers', 'clothing_sweaters'] })
+  @IsArray()
+  @IsOptional()
+  categories?: string[];
+
+  @ApiPropertyOptional({ example: ['S', 'XL'] })
+  @IsArray()
+  @IsOptional()
+  sizes?: string[];
+
+  @ApiPropertyOptional({ example: ['red', 'black'] })
+  @IsArray()
+  @IsOptional()
+  colors?: string[];
+
+  @ApiPropertyOptional({ default: false, example: false })
+  @IsBoolean()
+  @IsOptional()
+  lastSizeLeft?: boolean;
+
+  @ApiPropertyOptional()
+  @IsNumber({}, { message: 'limit must be a number' })
+  @Type(() => Number)
+  @IsOptional()
+  @Min(1)
+  minPriceRange?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  maxPriceRange?: number;
 }
 
 export class CreateOfferPurchaseDto {

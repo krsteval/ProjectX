@@ -13,7 +13,13 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { OffersService } from './offers.service';
-import { CreateOfferDto, FindAllOffersDto, UpdateOfferDto } from './offers.dto';
+import {
+  CreateOfferDto,
+  FindAllOffersDto,
+  FindAllOffersDtoSearch,
+  FindAllOffersDtoSearchParams,
+  UpdateOfferDto,
+} from './offers.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Roles } from '../../roles/roles.decorator';
@@ -51,8 +57,8 @@ export class OffersController {
     return this.offersService.update(id, updates);
   }
 
-  // @ApiBearerAuth()
-  // @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Get()
   @Roles(RoleEnum.admin, RoleEnum.user)
   findAll(@Query() query: FindAllOffersDto, @Req() request: RequestWithUser) {
@@ -60,6 +66,19 @@ export class OffersController {
     const role = user?.role?.id;
 
     return this.offersService.findAll({ ...query, role });
+  }
+
+  @Post('/searchAll')
+  @Roles(RoleEnum.admin, RoleEnum.user)
+  findAllFiltered(
+    @Query() query: FindAllOffersDtoSearch,
+    @Body() body: FindAllOffersDtoSearchParams,
+    @Req() request: RequestWithUser,
+  ) {
+    const user = request.user;
+    const role = user?.role?.id;
+
+    return this.offersService.findSearchWithAll({ ...body, ...query, role });
   }
 
   @ApiParam({
