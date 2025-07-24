@@ -73,12 +73,8 @@ export class OffersController {
   findAllFiltered(
     @Query() query: FindAllOffersDtoSearch,
     @Body() body: FindAllOffersDtoSearchParams,
-    @Req() request: RequestWithUser,
   ) {
-    const user = request.user;
-    const role = user?.role?.id;
-
-    return this.offersService.findSearchWithAll({ ...body, ...query, role });
+    return this.offersService.findSearchWithAll({ ...body, ...query });
   }
 
   @ApiParam({

@@ -325,12 +325,12 @@ export class OffersService {
     lastSize,
     minPrice,
     maxPrice,
+    gender,
     search,
     orderBy = 'createdAt',
     order = 'desc',
     page = 1,
     limit = 25,
-    role,
   }: {
     brands?: string[];
     categories?: string[];
@@ -339,17 +339,18 @@ export class OffersService {
     lastSize?: boolean;
     minPrice?: number;
     maxPrice?: number;
+    gender: string;
     search?: string;
     orderBy?: string;
     order?: string;
     page?: number;
     limit?: number;
-    role?: RoleEnum;
   }): Promise<ServiceResponseArray<Offer>> {
     // If the role is user, only return active offers
-    if (role === RoleEnum.user) {
-      status = OfferStatusEnum.ACTIVE;
-    }
+
+    const genderQuery = ['unisex'];
+    genderQuery.push(gender);
+
 
     const skip = (page - 1) * limit;
     let query = {};
@@ -373,13 +374,18 @@ export class OffersService {
       ...(colors && { baseColor: { $in: colors } }),
       ...(minPrice && { price: { $gte: minPrice } }),
       ...(maxPrice && { price: { $lte: maxPrice } }),
+      ...(gender && {
+        gender: {
+          $in: genderQuery,
+        },
+      }),
       // ...(lastSize && { availableSizes: { $lte: maxPrice } }),
     };
 
     const sortDirection: 1 | -1 = order.toLowerCase() === 'asc' ? 1 : -1;
 
     // Build a sort object dynamically
-    const sort: { [key: string]: 1 | -1 } = { [order]: sortDirection };
+    const sort: { [key: string]: 1 | -1 } = { [orderBy]: sortDirection };
 
     const [offers, total] = await Promise.all([
       this.offerModel.find(query).sort(sort).skip(skip).limit(limit).exec(),

@@ -165,12 +165,16 @@ export class FindAllOffersDto {
 }
 
 export class FindAllOffersDtoSearch {
+  @ApiProperty()
+  @IsString()
+  gender: string;
+
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
   search?: string;
 
-  @ApiPropertyOptional({ example: 'createdAt'})
+  @ApiPropertyOptional({ example: 'createdAt' })
   @IsString()
   @IsOptional()
   orderBy?: string;
