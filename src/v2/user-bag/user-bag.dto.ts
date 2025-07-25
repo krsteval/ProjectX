@@ -39,6 +39,11 @@ export class SelectSizesDto {
   @IsNumber()
   quantity: number;
 }
+
+export class UserBagDto {
+  bagId: string;
+  selectedSizes: SelectSizesDto[];
+}
 export class CreateUserBagsDto {
   @ApiProperty()
   @IsString()

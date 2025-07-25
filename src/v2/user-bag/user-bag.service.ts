@@ -10,7 +10,7 @@ import { RoleEnum } from '../../roles/roles.enum';
 import { UserBag } from './user-bag.schema';
 import { OffersService } from '../offers/offers.service';
 import { Offer } from '../offers/offer.schema';
-import { CreateUserBagsDto, SelectSizesDto } from './user-bag.dto';
+import { CreateUserBagsDto, UserBagDto } from './user-bag.dto';
 
 const page = 1;
 const limit = 1000;
@@ -77,12 +77,12 @@ export class UserBagService {
         this.userBagModel.countDocuments({ userId }),
       ]);
 
-      const userBagMap = new Map<string, SelectSizesDto[]>();
+      const userBagMap = new Map<string, UserBagDto>();
       userBags.forEach((userBag) => {
-        userBagMap.set(
-          userBag.offerId.toString(),
-          userBag.toJSON().selectedSizes,
-        );
+        userBagMap.set(userBag.offerId.toString(), {
+          bagId: userBag.id,
+          selectedSizes: userBag.toJSON().selectedSizes,
+        });
       });
 
       const userBagIds = userBags.map((userBag) => userBag.offerId);
@@ -90,7 +90,8 @@ export class UserBagService {
 
       const mappedOffers: any = offers.data.map((offer) => ({
         ...offer.toJSON(),
-        selectedSizes: userBagMap.get(offer.id),
+        selectedSizes: userBagMap.get(offer.id)?.selectedSizes,
+        bagId: userBagMap.get(offer.id)?.bagId,
       }));
       return {
         data: mappedOffers,
@@ -155,12 +156,12 @@ export class UserBagService {
         .exec(),
       this.userBagModel.countDocuments(query),
     ]);
-    const userBagMap = new Map<string, SelectSizesDto[]>();
+    const userBagMap = new Map<string, UserBagDto>();
     userBags.forEach((userBag) => {
-      userBagMap.set(
-        userBag.offerId.toString(),
-        userBag.toJSON().selectedSizes,
-      );
+      userBagMap.set(userBag.offerId.toString(), {
+        bagId: userBag.id,
+        selectedSizes: userBag.toJSON().selectedSizes,
+      });
     });
 
     const userBagIds = userBags.map((userBag) => userBag.offerId);
@@ -168,7 +169,8 @@ export class UserBagService {
 
     const mappedOffers: any = offers.data.map((offer) => ({
       ...offer.toJSON(),
-      selectedSizes: userBagMap.get(offer.id),
+      selectedSizes: userBagMap.get(offer.id)?.selectedSizes,
+      bagId: userBagMap.get(offer.id)?.bagId,
     }));
     return {
       data: mappedOffers,
@@ -179,6 +181,7 @@ export class UserBagService {
   }
 
   async update(
+    bagId: string,
     userBagsDto: CreateUserBagsDto,
     userId: string,
   ): Promise<ServiceResponseArray<Offer>> {
@@ -188,6 +191,7 @@ export class UserBagService {
 
     const userBags = await this.userBagModel.findOneAndUpdate(
       {
+        _id: bagId,
         offerId: userBagsDto.offerId,
         userId,
       },
@@ -197,7 +201,7 @@ export class UserBagService {
     );
 
     if (!userBags) {
-      throw new NotFoundException(['This offer not found']);
+      throw new NotFoundException(['This Bag was not found']);
     }
 
     return this.findAll({ userId });
@@ -209,11 +213,11 @@ export class UserBagService {
   }): Promise<ServiceResponseArray<Offer>> {
     const { id, userId } = query;
     if (!id || !Types.ObjectId.isValid(id)) {
-      throw new NotFoundException(['Wishlist not found']);
+      throw new NotFoundException(['Bag not found']);
     }
 
     const userBag = await this.userBagModel.deleteOne({
-      offerId: id,
+      _id: id,
       userId,
     });
 
@@ -233,12 +237,12 @@ export class UserBagService {
       this.userBagModel.countDocuments({ userId }),
     ]);
 
-    const userBagMap = new Map<string, SelectSizesDto[]>();
+    const userBagMap = new Map<string, UserBagDto>();
     userBags.forEach((userBag) => {
-      userBagMap.set(
-        userBag.offerId.toString(),
-        userBag.toJSON().selectedSizes,
-      );
+      userBagMap.set(userBag.offerId.toString(), {
+        bagId: userBag.id,
+        selectedSizes: userBag.toJSON().selectedSizes,
+      });
     });
 
     const userBagIds = userBags.map((userBag) => userBag.offerId);
@@ -246,7 +250,8 @@ export class UserBagService {
 
     const mappedOffers: any = offers.data.map((offer) => ({
       ...offer.toJSON(),
-      selectedSizes: userBagMap.get(offer.id),
+      selectedSizes: userBagMap.get(offer.id)?.selectedSizes,
+      bagId: userBagMap.get(offer.id)?.bagId,
     }));
     return {
       data: mappedOffers,

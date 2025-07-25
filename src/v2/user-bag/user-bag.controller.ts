@@ -38,11 +38,15 @@ export class UserBagController {
   }
 
   @ApiBody({ type: CreateUserBagsDto })
-  @Patch()
+  @Patch(':id')
   @Roles(RoleEnum.admin, RoleEnum.user)
-  update(@Body() userBag: CreateUserBagsDto, @Req() request: RequestWithUser) {
+  update(
+    @Param('id') id: string,
+    @Body() userBag: CreateUserBagsDto,
+    @Req() request: RequestWithUser,
+  ) {
     const user = request.user;
-    return this.userBagService.update(userBag, user.id);
+    return this.userBagService.update(id, userBag, user.id);
   }
 
   @Delete(':id')
