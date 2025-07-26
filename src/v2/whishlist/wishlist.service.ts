@@ -9,7 +9,6 @@ import {
   ServiceResponseArray,
   ServiceResponseObject,
 } from '../../utils/json-api-response.interceptor';
-import { BrandsService } from '../brands/brands.service';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Wishlist } from './wishlist.schema';
 import { CreateWishlistDto } from './wishlist.dto';
@@ -23,7 +22,6 @@ const limit = 1000;
 export class WishlistService {
   constructor(
     @InjectModel(Wishlist.name) private wishlistModel: Model<Wishlist>,
-    private readonly brandService: BrandsService,
     private readonly offersService: OffersService,
   ) {}
 

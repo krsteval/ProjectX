@@ -38,15 +38,6 @@ export class UserBagService {
       for (let i = 0; i < existingOffers.data.length; i++) {
         const offer: Offer = existingOffers.data[i].toJSON();
 
-        const userBag = await this.userBagModel.findOne({
-          offerId: offer.id,
-          userId,
-        });
-
-        if (userBag) {
-          continue;
-        }
-
         // Create and save the new userBag
         const newWishlist = new this.userBagModel({
           ...offer,

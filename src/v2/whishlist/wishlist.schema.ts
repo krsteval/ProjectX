@@ -76,7 +76,7 @@ export class Wishlist extends Product {
   availableSizes: Record<string, number>;
 
   @Prop({
-    required: true,
+    required: false,
     type: Object,
     validate: {
       validator: function (obj: Record<string, any>) {
