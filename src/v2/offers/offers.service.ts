@@ -322,7 +322,7 @@ export class OffersService {
     categories,
     sizes,
     colors,
-    lastSize,
+    lastSizeLeft,
     minPrice,
     maxPrice,
     gender,
@@ -336,7 +336,7 @@ export class OffersService {
     categories?: string[];
     sizes?: string[];
     colors?: string[];
-    lastSize?: boolean;
+    lastSizeLeft?: boolean;
     minPrice?: number;
     maxPrice?: number;
     gender: string;
@@ -350,7 +350,6 @@ export class OffersService {
 
     const genderQuery = ['unisex'];
     genderQuery.push(gender);
-
 
     const skip = (page - 1) * limit;
     let query = {};
@@ -382,15 +381,34 @@ export class OffersService {
       // ...(lastSize && { availableSizes: { $lte: maxPrice } }),
     };
 
+    if (orderBy === 'newest') {
+      orderBy = 'createdAt';
+      order = 'desc';
+    } else if (orderBy === 'recommended') {
+      orderBy = 'brandName';
+      order = 'desc';
+    }
     const sortDirection: 1 | -1 = order.toLowerCase() === 'asc' ? 1 : -1;
-
     // Build a sort object dynamically
     const sort: { [key: string]: 1 | -1 } = { [orderBy]: sortDirection };
 
-    const [offers, total] = await Promise.all([
+    let [offers, total] = await Promise.all([
       this.offerModel.find(query).sort(sort).skip(skip).limit(limit).exec(),
       this.offerModel.countDocuments(query),
     ]);
+
+    if (lastSizeLeft) {
+      offers = offers.filter((offer) => {
+        const quantities = Object.values(offer.availableSizes);
+        const countAboveZero = quantities.filter((qty) => qty > 0).length;
+        const countZero = quantities.filter((qty) => qty === 0).length;
+        // Must have exactly one >0, rest 0, and at least one size offered
+        return (
+          countAboveZero === 1 &&
+          countAboveZero + countZero === quantities.length
+        );
+      });
+    }
 
     const offerIds: string[] = offers.map((o) => o._id.toString());
     const groupPurchase = await this.groupPurchaseService.findAllUserOffer({

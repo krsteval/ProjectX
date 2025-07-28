@@ -234,7 +234,7 @@ export class FindAllOffersDtoSearchParams {
   @Min(1)
   minPriceRange?: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: 10000 })
   @IsNumber()
   @IsOptional()
   maxPriceRange?: number;
