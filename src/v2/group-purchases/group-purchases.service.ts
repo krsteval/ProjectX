@@ -95,7 +95,10 @@ export class GroupPurchasesService {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('offer', 'status name price retailPrice images')
+        .populate(
+          'offer',
+          'status name price retailPrice images description shortDescription availableSizes offersLeftToConfirmDeal',
+        )
         .populate('user', 'firstName lastName')
         .exec(),
       this.groupPurchaseModel.countDocuments(query),

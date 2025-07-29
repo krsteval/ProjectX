@@ -10,7 +10,7 @@ import {
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ShippingCarrierStatusEnum } from '../offers/types';
+import { PurchaseStatusEnum, ShippingCarrierStatusEnum } from '../offers/types';
 
 export class UpdateGroupPurchaseOfferDto {
   @ApiProperty()
@@ -38,6 +38,9 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
   @IsNotEmpty()
   @IsNumber()
   price: number;
+
+  @IsString()
+  purchaseStatus?: string;
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {

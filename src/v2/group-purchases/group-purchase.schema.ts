@@ -2,7 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { OfferPurchaseStatusEnum, ShippingCarrierStatusEnum } from '../offers/types';
+import { OfferPurchaseStatusEnum, PurchaseStatusEnum, ShippingCarrierStatusEnum } from '../offers/types';
 
 @Schema({
   timestamps: true,
@@ -50,6 +50,13 @@ export class GroupPurchase extends Document {
 
   @Prop({ required: true })
   price: number;
+
+  @Prop({
+    required: false,
+    enum: PurchaseStatusEnum,
+    default: PurchaseStatusEnum.PENDING,
+  })
+  purchaseStatus: PurchaseStatusEnum;
 
   @Prop({ required: true })
   shippingAddress: string;

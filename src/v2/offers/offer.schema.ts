@@ -21,6 +21,22 @@ import { User } from '../../users/domain/user';
           }),
         );
       }
+      if (ret.availableSizes) {
+        ret.offersLeftToConfirmDeal = Object.values(
+          ret.availableSizes as Record<string, number>,
+        ).reduce((total, num) => total + num, 0);
+      }
+      ret.discountPercentage = 0;
+      if (
+        typeof ret.retailPrice === 'number' &&
+        typeof ret.price === 'number' &&
+        ret.retailPrice > 0 &&
+        ret.price > ret.retailPrice
+      ) {
+        ret.discountPercentage =
+          Math.round(((ret.price - ret.retailPrice) / ret.price) * 100 * 100) /
+          100; // rounded to 2 decimals
+      }
       delete ret._id;
       return ret;
     },
@@ -79,6 +95,7 @@ export class Offer extends Product {
   similarOffers?: Offer[];
   buyBy?: User[];
   selectedSizes?: Record<string, number> | null;
+  offersLeftToConfirmDeal?: number;
 }
 
 export const OfferSchema = SchemaFactory.createForClass(Offer);
@@ -100,3 +117,4 @@ OfferSchema.index({ expiresAt: 1 });
 OfferSchema.virtual('similarOffers');
 OfferSchema.virtual('buyBy');
 OfferSchema.virtual('selectedSizes');
+OfferSchema.virtual('offersLeftToConfirmDeal');

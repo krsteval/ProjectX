@@ -10,7 +10,7 @@ import {
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model, Types } from 'mongoose';
 import { Offer } from './offer.schema';
-import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
+import { AdminAllowedOfferStatusEnum, OfferStatusEnum, PurchaseStatusEnum } from './types';
 import { Product } from '../products/product.schema';
 import {
   ServiceResponseArray,
@@ -693,7 +693,13 @@ export class OffersService {
       }
       // 3. Create the purchase
       const purchase = await this.groupPurchaseService.create(
-        { ...data, price: offerExists.retailPrice },
+        {
+          ...data,
+          price: offerExists.retailPrice,
+          purchaseStatus: allCompleted
+            ? PurchaseStatusEnum.CONFIRMED
+            : PurchaseStatusEnum.PENDING,
+        },
         { session },
       );
 

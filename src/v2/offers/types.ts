@@ -4,6 +4,12 @@ export enum OfferPurchaseStatusEnum {
   // DURING STATES
   FILLED = 'Filled', // we have Tracking Number and Shipping Carrier
 }
+export enum PurchaseStatusEnum {
+  // BEFORE STATES
+  PENDING = 'pending', // initial state when one purchase is made
+  // DURING STATES
+  CONFIRMED = 'confirmed', // we have sold all offer sizes
+}
 export enum ShippingCarrierStatusEnum {
   DHL = 'DHL',
   FEDEX = 'FEDEX',
