@@ -1,8 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { OfferPurchaseStatusEnum, PurchaseStatusEnum, ShippingCarrierStatusEnum } from '../offers/types';
+import {
+  OfferPurchaseStatusEnum,
+  OfferStatusEnum,
+  PurchaseStatusEnum,
+  ShippingCarrierStatusEnum,
+} from '../offers/types';
 
 @Schema({
   timestamps: true,
@@ -19,6 +22,20 @@ import { OfferPurchaseStatusEnum, PurchaseStatusEnum, ShippingCarrierStatusEnum 
           ret[`offer${key.charAt(0).toUpperCase() + key.slice(1)}`] =
             ret.offer[key];
         });
+
+        if (
+          ret.offer.status === OfferStatusEnum.CANCELED ||
+          ret.offer.status === OfferStatusEnum.EXPIRED
+        ) {
+          ret.purchaseStatus = PurchaseStatusEnum.CANCELED;
+        }
+        if (ret.offer.expiresAt) {
+          const expiresDate = new Date(ret.offer.expiresAt);
+          // Add 7 days (in ms)
+          expiresDate.setDate(expiresDate.getDate() + 7);
+
+          ret.deliveryDate = expiresDate;
+        }
         ret.offer = undefined;
       }
       // for each property in user create a new property in ret appending 'user' to the key and making it camelCase
@@ -27,7 +44,14 @@ import { OfferPurchaseStatusEnum, PurchaseStatusEnum, ShippingCarrierStatusEnum 
           ret[`user${key.charAt(0).toUpperCase() + key.slice(1)}`] =
             ret.user[key];
         });
-        ret.user = undefined;
+        // ret.user = undefined;
+      }
+      if (ret.createdAt) {
+        ret.purchaseOn = ret.createdAt;
+      }
+      ret.completedAt = null;
+      if (ret.status === PurchaseStatusEnum.CONFIRMED) {
+        ret.completedAt = ret.updatedAt;
       }
       return ret;
     },

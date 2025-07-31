@@ -97,7 +97,7 @@ export class GroupPurchasesService {
         .limit(limit)
         .populate(
           'offer',
-          'status name price retailPrice images description shortDescription availableSizes offersLeftToConfirmDeal',
+          'status name price retailPrice images description shortDescription availableSizes offersLeftToConfirmDeal expiresAt',
         )
         .populate('user', 'firstName lastName')
         .exec(),

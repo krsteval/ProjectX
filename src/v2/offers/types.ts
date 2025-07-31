@@ -9,6 +9,8 @@ export enum PurchaseStatusEnum {
   PENDING = 'pending', // initial state when one purchase is made
   // DURING STATES
   CONFIRMED = 'confirmed', // we have sold all offer sizes
+
+  CANCELED = 'canceled', // we have an offer that is expired or canceled
 }
 export enum ShippingCarrierStatusEnum {
   DHL = 'DHL',
