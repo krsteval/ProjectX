@@ -10,13 +10,18 @@ import {
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model, Types } from 'mongoose';
 import { Offer } from './offer.schema';
-import { AdminAllowedOfferStatusEnum, OfferStatusEnum, PurchaseStatusEnum } from './types';
+import {
+  AdminAllowedOfferStatusEnum,
+  OfferStatusEnum,
+  PurchaseStatusEnum,
+} from './types';
 import { Product } from '../products/product.schema';
 import {
   ServiceResponseArray,
   ServiceResponseObject,
 } from '../../utils/json-api-response.interceptor';
 import {
+  CreateMultipleOfferPurchasesDto,
   CreateOfferDto,
   CreateOfferPurchaseDto,
   UpdateOfferDto,
@@ -392,6 +397,7 @@ export class OffersService {
     // Build a sort object dynamically
     const sort: { [key: string]: 1 | -1 } = { [orderBy]: sortDirection };
 
+    // eslint-disable-next-line prefer-const
     let [offers, total] = await Promise.all([
       this.offerModel.find(query).sort(sort).skip(skip).limit(limit).exec(),
       this.offerModel.countDocuments(query),
@@ -434,7 +440,7 @@ export class OffersService {
     }
     return {
       data: offers,
-      total,
+      total: lastSizeLeft ? offers.length : total,
       page,
       limit,
     };
@@ -815,13 +821,12 @@ export class OffersService {
   }
 
   async createPurchases(
-    data: CreateOfferPurchaseDto & {
-      offerIds: string[];
+    data: CreateMultipleOfferPurchasesDto & {
       userId: string;
       userRole: RoleEnum;
     },
   ) {
-    const { offerIds, userId, size } = data;
+    const { purchaseOffers, userId } = data;
     // TODO: Get quantity from the purchaseData
     const quantity = 1;
 
@@ -831,8 +836,8 @@ export class OffersService {
 
     const existingOffers: any = [];
     // check all offer ids
-    for (let i = 0; i < offerIds.length; i++) {
-      const offerId = offerIds[i];
+    for (let i = 0; i < purchaseOffers.length; i++) {
+      const offerId = purchaseOffers[i].offerId;
       // check offer
       if (!offerId || !Types.ObjectId.isValid(offerId)) {
         throw new BadRequestException(['invalid offer id']);
@@ -850,7 +855,8 @@ export class OffersService {
       if (offerExists.status !== OfferStatusEnum.ACTIVE) {
         throw new UnprocessableEntityException(['offer is expired']);
       }
-      if (offerExists.availableSizes[size] < quantity) {
+      // check if all sizes are added
+      if (offerExists.availableSizes[purchaseOffers[i].size] < quantity) {
         throw new ConflictException([
           'insufficient stock for selected size, for offer ' + offerExists.name,
         ]);
@@ -882,9 +888,9 @@ export class OffersService {
           {
             _id: existingOffers[i].id,
             status: OfferStatusEnum.ACTIVE,
-            [`availableSizes.${size}`]: { $gte: quantity },
+            [`availableSizes.${purchaseOffers[i].size}`]: { $gte: quantity },
           },
-          { $inc: { [`availableSizes.${size}`]: -quantity } },
+          { $inc: { [`availableSizes.${purchaseOffers[i].size}`]: -quantity } },
           { new: true, session },
         );
 
@@ -893,13 +899,24 @@ export class OffersService {
         }
         // updatedStockOffer is last one charge all pending offers
 
+        const availableSizesCount = Object.values(
+          updatedStockOffer.toJSON()['availableSizes'] as Record<
+            string,
+            number
+          >,
+        ).reduce((total, num) => total + num, 0);
+
         // CHECK IF IS LAST ITEM FROM OFFER
-        if (updatedStockOffer[`availableSizes.${size}`].toString() === '0') {
+        if (availableSizesCount.toString() === '0') {
           // first complete offer
-          await this.offerModel.updateOne({
-            _id: existingOffers[i].id,
-            status: OfferStatusEnum.COMPLETED,
-          });
+          await this.offerModel.updateMany(
+            {
+              offerId: existingOffers[i].offerId,
+            },
+            {
+              status: OfferStatusEnum.COMPLETED,
+            },
+          );
           // TODO: updatedStockOffer is last one charge all pending offers
         }
 
@@ -907,6 +924,7 @@ export class OffersService {
         const purchase = await this.groupPurchaseService.create(
           {
             ...data,
+            size: purchaseOffers[i].size,
             price: existingOffers[i].retailPrice,
             offerId: existingOffers[i].id,
           },
@@ -921,7 +939,7 @@ export class OffersService {
             data: {
               productName: existingOffers[i].name,
               retailPrice: existingOffers[i].retailPrice.toString(),
-              size,
+              size: purchaseOffers[i].size,
               imageUrl: existingOffers[i].images[0],
               description: existingOffers[i].description,
             },
@@ -952,7 +970,7 @@ export class OffersService {
       let feeAmount = 0; // e.g., $3.00 -> 300 cents
 
       for (const item of purchasesData) {
-        const { offerId, size } = item;
+        const { offerId, size } = item.data.toJSON();
         const offer = await this.offerModel.findById(offerId);
 
         if (!offer) throw new NotFoundException(`Offer ${offerId} not found`);
@@ -1433,6 +1451,7 @@ export class OffersService {
 
     return { data: { received: true } };
   }
+
   async findAllSearch({
     search,
     gender,

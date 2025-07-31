@@ -21,6 +21,7 @@ import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
 import { UserBagService } from './user-bag.service';
 import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { CreateUserBagsDto, FindAllUserBagDto } from './user-bag.dto';
+
 @ApiBearerAuth()
 @Controller({ path: 'user-bag', version: '2' })
 @UseGuards(AuthGuard('jwt'), RolesGuard)

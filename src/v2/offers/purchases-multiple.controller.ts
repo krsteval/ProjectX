@@ -26,24 +26,37 @@ export class PurchasesMultipleController {
   constructor(private readonly offerService: OffersService) {}
 
   /*
-  {
-  "size": "M",
-  "shippingName": "KM",
-  "shippingEmail": "krstemoskov@gmail.com",
-  "shippingAddress": "Kco Racin",
-  "shippingCity": "Valandovo",
-  "shippingState": "string",
-  "shippingCountry": "string",
-  "shippingZip": "string",
-  "shippingPhone": "+1 718 222 2222",
-  "billingName": "string",
-  "billingEmail": "krste@gmail.com",
-  "billingAddress": "string",
-  "billingCity": "string",
-  "billingState": "string",
-  "billingCountry": "string",
-  "billingZip": "string"
-}
+    {
+      "shippingName": "iBorn",
+      "shippingEmail": "krstemoskov@yahoo.com",
+      "shippingAddress": "Kco Racin 3",
+      "shippingCity": "A U",
+      "shippingState": "Greece",
+      "shippingCountry": "MKMK",
+      "shippingZip": "a1s1d3",
+      "shippingPhone": "+1 718 222 2222",
+      "billingName": "Narkoman",
+      "billingEmail": "krste@gmail.com",
+      "billingAddress": "Nekade a u",
+      "billingCity": "Bitola",
+      "billingState": "MK",
+      "billingCountry": "Macedonia",
+      "billingZip": "2394",
+      "purchaseOffers": [
+        {
+          "offerId": "68140b978f5fefcae3768a60",
+          "size": "40"
+        },
+        {
+          "offerId": "68140b978f5fefcae3768a60",
+          "size": "41"
+        },
+        {
+          "offerId": "681406b08f5fefcae3768a33",
+          "size": "M"
+        }
+      ]
+    }
    */
 
   @ApiBody({ type: CreateMultipleOfferPurchasesDto })

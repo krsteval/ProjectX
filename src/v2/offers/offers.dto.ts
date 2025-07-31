@@ -240,12 +240,7 @@ export class FindAllOffersDtoSearchParams {
   maxPriceRange?: number;
 }
 
-export class CreateOfferPurchaseDto {
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsString()
-  size: string;
-
+class PurchasesInfo {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
@@ -320,8 +315,27 @@ export class CreateOfferPurchaseDto {
   billingZip: string;
 }
 
-export class CreateMultipleOfferPurchasesDto extends CreateOfferPurchaseDto {
-  @ApiProperty({ type: () => [String] })
+export class CreateOfferPurchaseDto extends PurchasesInfo {
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  size: string;
+}
+
+export class MultipleOfferPurchaseDto {
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  offerId: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  size: string;
+}
+
+export class CreateMultipleOfferPurchasesDto extends PurchasesInfo {
+  @ApiProperty({ type: () => [MultipleOfferPurchaseDto] })
   @IsArray()
-  offerIds: string[];
+  purchaseOffers: MultipleOfferPurchaseDto[];
 }
