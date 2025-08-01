@@ -691,10 +691,14 @@ export class OffersService {
       // CHECK IF IS LAST ITEM FROM OFFER
       if (allCompleted) {
         // first complete offer
-        await this.offerModel.updateOne({
-          _id: offerId,
-          status: OfferStatusEnum.COMPLETED,
-        });
+        await this.offerModel.updateOne(
+          {
+            _id: offerId,
+          },
+          {
+            status: OfferStatusEnum.COMPLETED,
+          },
+        );
         // TODO: updatedStockOffer is last one charge all pending offers
       }
       // 3. Create the purchase
@@ -893,6 +897,7 @@ export class OffersService {
           { $inc: { [`availableSizes.${purchaseOffers[i].size}`]: -quantity } },
           { new: true, session },
         );
+        await session.commitTransaction();
 
         if (!updatedStockOffer) {
           throw new ConflictException(['insufficient stock for selected size']);
@@ -906,12 +911,14 @@ export class OffersService {
           >,
         ).reduce((total, num) => total + num, 0);
 
+        let purchaseStatus = PurchaseStatusEnum.PENDING;
         // CHECK IF IS LAST ITEM FROM OFFER
         if (availableSizesCount.toString() === '0') {
+          purchaseStatus = PurchaseStatusEnum.CONFIRMED;
           // first complete offer
-          await this.offerModel.updateMany(
+          await this.offerModel.updateOne(
             {
-              offerId: existingOffers[i].offerId,
+              _id: existingOffers[i].toJSON().id,
             },
             {
               status: OfferStatusEnum.COMPLETED,
@@ -924,6 +931,7 @@ export class OffersService {
         const purchase = await this.groupPurchaseService.create(
           {
             ...data,
+            purchaseStatus,
             size: purchaseOffers[i].size,
             price: existingOffers[i].retailPrice,
             offerId: existingOffers[i].id,
@@ -947,7 +955,6 @@ export class OffersService {
         } catch (e) {
           console.error('error mailing purchase', e);
         }
-        await session.commitTransaction();
       }
       // create customer
       const customer: any = await stripe.customers.create({
@@ -1030,10 +1037,11 @@ export class OffersService {
         },
         capture_method: 'automatic',
       });
-
+      const purshases: any[] = [];
+      purchasesData.map((p) => purshases.push(p.data.toJSON()));
       return {
         data: {
-          ...purchasesData,
+          purshases,
           clientSecret: paymentIntent.client_secret,
           // [DEV]: For demo purposes only, you should avoid exposing the PaymentIntent ID in the client-side code.
           dpmCheckerLink: `https://dashboard.stripe.com/settings/payment_methods/review?transaction_id=${paymentIntent.id}`,

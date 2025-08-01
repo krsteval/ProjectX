@@ -58,6 +58,11 @@ export class FindAllGroupPurchasesDto extends FindAllDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  status?: string;
 }
 
 export class FindAllGroupPurchasesForOfferDto {

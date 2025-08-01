@@ -63,6 +63,7 @@ export class GroupPurchasesService {
     page = 1,
     limit = 25,
     search,
+    status,
   }: FindAllGroupPurchasesDto) {
     const skip = (page - 1) * limit;
     let offerIds: string[] | undefined;
@@ -74,13 +75,14 @@ export class GroupPurchasesService {
         .lean();
       offerIds = offers.map((o) => o._id.toString());
     }
-
     // 2. Build your groupPurchase query
     const query: any = {
       ...(userId && { userId }),
       ...(offerId && { offerId }),
     };
-
+    if (status) {
+      query.purchaseStatus = status;
+    }
     // 3. If searching offers, add offerId condition
     if (offerIds) {
       // Prevent querying with empty array (would yield no results)
