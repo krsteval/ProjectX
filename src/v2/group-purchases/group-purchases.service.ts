@@ -81,7 +81,7 @@ export class GroupPurchasesService {
       ...(offerId && { offerId }),
     };
     if (status) {
-      query.purchaseStatus = status;
+      query.purchaseStatus = { $in: status };
     }
     // 3. If searching offers, add offerId condition
     if (offerIds) {

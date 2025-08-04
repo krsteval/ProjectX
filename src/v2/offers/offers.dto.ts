@@ -14,7 +14,11 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 import { IsEnum, IsOptional, IsString, IsEmail } from 'class-validator';
-import { AdminAllowedOfferStatusEnum, OfferStatusEnum } from './types';
+import {
+  AdminAllowedOfferStatusEnum,
+  OfferStatusEnum,
+  DeliveryMethodStatusEnum,
+} from './types';
 import { CreateProductDto } from '../products/products.dto';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -313,6 +317,11 @@ class PurchasesInfo {
   @IsNotEmpty()
   @IsString()
   billingZip: string;
+
+  @ApiPropertyOptional({ example: DeliveryMethodStatusEnum.STANDARD })
+  @IsEnum(DeliveryMethodStatusEnum)
+  @IsOptional()
+  deliveryMethod?: DeliveryMethodStatusEnum;
 }
 
 export class CreateOfferPurchaseDto extends PurchasesInfo {

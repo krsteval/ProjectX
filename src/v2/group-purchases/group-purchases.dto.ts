@@ -10,7 +10,10 @@ import {
 import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PurchaseStatusEnum, ShippingCarrierStatusEnum } from '../offers/types';
+import {
+  ShippingCarrierStatusEnum,
+  DeliveryMethodStatusEnum,
+} from '../offers/types';
 
 export class UpdateGroupPurchaseOfferDto {
   @ApiProperty()
@@ -41,6 +44,10 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
 
   @IsString()
   purchaseStatus?: string;
+
+  @IsEnum(DeliveryMethodStatusEnum)
+  @IsOptional()
+  deliveryMethod?: DeliveryMethodStatusEnum;
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {
@@ -59,10 +66,9 @@ export class FindAllGroupPurchasesDto extends FindAllDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: ['active', 'canceled'] })
   @IsOptional()
-  @IsString()
-  status?: string;
+  status?: string[];
 }
 
 export class FindAllGroupPurchasesForOfferDto {

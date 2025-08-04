@@ -5,6 +5,7 @@ import {
   OfferStatusEnum,
   PurchaseStatusEnum,
   ShippingCarrierStatusEnum,
+  DeliveryMethodStatusEnum,
 } from '../offers/types';
 
 @Schema({
@@ -132,6 +133,13 @@ export class GroupPurchase extends Document {
     enum: ShippingCarrierStatusEnum,
   })
   shippingCarrier?: ShippingCarrierStatusEnum;
+
+  @Prop({
+    required: false,
+    enum: DeliveryMethodStatusEnum,
+    default: DeliveryMethodStatusEnum.STANDARD,
+  })
+  deliveryMethod?: DeliveryMethodStatusEnum;
 
   // TODO: Add stripe related information
 }

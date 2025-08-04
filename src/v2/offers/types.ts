@@ -17,6 +17,12 @@ export enum ShippingCarrierStatusEnum {
   FEDEX = 'FEDEX',
   UPS = 'UPS',
 }
+export enum DeliveryMethodStatusEnum {
+  STANDARD = 'standard',
+  EXPEDITE = 'expedite',
+  FREE_SHIPPING = 'free_shipping',
+  PRIORITY = 'priority',
+}
 export enum OfferStatusEnum {
   // BEFORE STATES
   UPCOMING = 'upcoming', // Published but startsAt is in the future (User can't see the offer yet)
@@ -72,3 +78,33 @@ export enum DressSize {
   SIZE_40 = 40,
   SIZE_42 = 42,
 }
+export const deliveryMethods = [
+  {
+    id: 'b6b63151-9a0e-4c60-96b0-std01',
+    description: 'Standard: ships in 5 to 7 business days',
+    type: DeliveryMethodStatusEnum.STANDARD,
+    price: 25,
+  },
+  {
+    id: 'a3f03197-b2e9-4dac-91d5-exp01',
+    description: 'Expedited: 1 business day',
+    type: DeliveryMethodStatusEnum.EXPEDITE,
+    price: 45,
+  },
+  {
+    id: 'ce0e43ca-cd14-4fbf-b684-free01',
+    description: 'Free Shipping: takes 8-10 business days',
+    type: DeliveryMethodStatusEnum.FREE_SHIPPING,
+    price: 0,
+  },
+  {
+    id: '1a9eb1b7-eb72-477d-98cf-prio01',
+    description: 'Priority: ships in 2 business days',
+    type: DeliveryMethodStatusEnum.PRIORITY,
+    price: 35,
+  },
+];
+
+export const deliveryMethodMap = new Map(
+  deliveryMethods.map((item) => [item.id, item]),
+);

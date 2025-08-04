@@ -12,6 +12,8 @@ import { Connection, Model, Types } from 'mongoose';
 import { Offer } from './offer.schema';
 import {
   AdminAllowedOfferStatusEnum,
+  deliveryMethodMap,
+  DeliveryMethodStatusEnum,
   OfferStatusEnum,
   PurchaseStatusEnum,
 } from './types';
@@ -746,6 +748,10 @@ export class OffersService {
         currentUser,
       );
 
+      const deliveryMethod =
+        data.deliveryMethod || DeliveryMethodStatusEnum.STANDARD;
+      const deliveryMethodPrice = deliveryMethodMap[deliveryMethod].price;
+
       const originalAmount = offerExists.retailPrice / 100; // The base product amount in dollars for calculation and convert cents to dollars
       // Calculate the processing fee dynamically
       const feePercentage = 0.029; // Stripe's percentage fee (e.g., 2.9%)
@@ -754,7 +760,9 @@ export class OffersService {
         (originalAmount + fixedFee) / (1 - feePercentage) - originalAmount;
 
       // Convert processing fee to cents (Stripe processes amounts in the smallest currency unit)
-      const feeAmount = Math.ceil(processingFee * 100); // e.g., $3.00 -> 300 cents
+      // Add deliveryMethodPrice to the fee calculation
+      const feeAmount =
+        Math.ceil(processingFee * 100) + Math.ceil(deliveryMethodPrice * 100); // e.g., $3.00 -> 300 cents plus delivery
 
       // Create a PaymentIntent with the order amount and currency
       const paymentIntent = await stripe.paymentIntents.create({
@@ -770,6 +778,9 @@ export class OffersService {
           enabled: true,
         },
         metadata: {
+          feeAmount,
+          deliveryMethod,
+          deliveryMethodPrice,
           tax_calculation: taxCalculation.id,
           offerId: offerExists.id,
           status: 'pending',

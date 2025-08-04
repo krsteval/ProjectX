@@ -24,6 +24,7 @@ import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
 import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
 import { FindAllGroupPurchasesDto } from '../group-purchases/group-purchases.dto';
+import { deliveryMethods } from './types';
 
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -102,5 +103,13 @@ export class FiltersController {
   @Get('adminWishlist')
   findWishlistAll(@Query() query: FindAllWishlistDto) {
     return this.wishlistService.findAll({ ...query, all: false });
+  }
+
+  @Get('/deliveryMethods')
+  getDeliveryMethods(): any {
+    // Map each enum value to an object with the required info.
+    return {
+      data: deliveryMethods,
+    };
   }
 }
