@@ -81,27 +81,35 @@ export enum DressSize {
 export const deliveryMethods = [
   {
     id: 'b6b63151-9a0e-4c60-96b0-std01',
-    description: 'Standard: ships in 5 to 7 business days',
+    title: 'Standard',
+    description: 'Ships in 5 to 7 business days',
     type: DeliveryMethodStatusEnum.STANDARD,
     price: 25,
+    minAmount: 250,
   },
   {
     id: 'a3f03197-b2e9-4dac-91d5-exp01',
-    description: 'Expedited: 1 business day',
+    title: 'Expedited',
+    description: 'Ships in 1 business day',
     type: DeliveryMethodStatusEnum.EXPEDITE,
     price: 45,
+    minAmount: 100,
   },
   {
     id: 'ce0e43ca-cd14-4fbf-b684-free01',
-    description: 'Free Shipping: takes 8-10 business days',
+    title: 'Free Shipping',
+    description: 'Ships takes 8-10 business days',
     type: DeliveryMethodStatusEnum.FREE_SHIPPING,
     price: 0,
+    minAmount: 500,
   },
   {
     id: '1a9eb1b7-eb72-477d-98cf-prio01',
-    description: 'Priority: ships in 2 business days',
+    title: 'Priority',
+    description: 'Ships in 2 business days',
     type: DeliveryMethodStatusEnum.PRIORITY,
     price: 35,
+    minAmount: 400,
   },
 ];
 

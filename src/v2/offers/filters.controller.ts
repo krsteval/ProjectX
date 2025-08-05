@@ -105,9 +105,14 @@ export class FiltersController {
     return this.wishlistService.findAll({ ...query, all: false });
   }
 
+  @ApiQuery({ name: 'value', required: false, example: 250 })
   @Get('/deliveryMethods')
-  getDeliveryMethods(): any {
+  getDeliveryMethods(@Query('value') value: number): any {
     // Map each enum value to an object with the required info.
+    if (value && value > 0)
+      return {
+        data: deliveryMethods.filter((item) => item.minAmount <= value),
+      };
     return {
       data: deliveryMethods,
     };
