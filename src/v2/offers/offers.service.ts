@@ -119,9 +119,9 @@ export class OffersService {
 
     let discountPercentage = 0;
     // Avoid division by zero and undefined
-    if (offerData.price > offerData.retailPrice) {
-      const diff = offerData.retailPrice - offerData.price;
-      const percentage = (diff / offerData.retailPrice) * 100;
+    if (offerData.retailPrice > offerData.price) {
+      const diff = offerData.price - offerData.retailPrice;
+      const percentage = (diff / offerData.price) * 100;
       discountPercentage = Math.round(percentage * 100) / 100; // round to 2 decimals
     }
 
@@ -680,6 +680,7 @@ export class OffersService {
       );
 
       if (!updatedStockOffer) {
+        await session?.abortTransaction();
         throw new ConflictException(['insufficient stock for selected size']);
       }
       const sizes: any = updatedStockOffer.toJSON().availableSizes;
@@ -707,7 +708,7 @@ export class OffersService {
       const purchase = await this.groupPurchaseService.create(
         {
           ...data,
-          price: offerExists.retailPrice,
+          price: offerExists.price,
           purchaseStatus: allCompleted
             ? PurchaseStatusEnum.CONFIRMED
             : PurchaseStatusEnum.PENDING,
@@ -743,7 +744,7 @@ export class OffersService {
       // });
       // Create a Tax Calculation for the items being sold
       const taxCalculation = await this.calculateTax(
-        { amount: offerExists.retailPrice, id: offerId },
+        { amount: offerExists.price, id: offerId },
         'usd',
         currentUser,
       );
@@ -752,7 +753,7 @@ export class OffersService {
         data.deliveryMethod || DeliveryMethodStatusEnum.STANDARD;
       const deliveryMethodPrice = deliveryMethodMap[deliveryMethod].price;
 
-      const originalAmount = offerExists.retailPrice / 100; // The base product amount in dollars for calculation and convert cents to dollars
+      const originalAmount = offerExists.price / 100; // The base product amount in dollars for calculation and convert cents to dollars
       // Calculate the processing fee dynamically
       const feePercentage = 0.029; // Stripe's percentage fee (e.g., 2.9%)
       const fixedFee = 0.3; // Stripe's fixed fee per transaction (e.g., $0.30)
@@ -766,7 +767,7 @@ export class OffersService {
 
       // Create a PaymentIntent with the order amount and currency
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Number(offerExists.retailPrice) * 100 + feeAmount,
+        amount: Number(offerExists.price) * 100 + feeAmount,
         currency: 'usd',
         setup_future_usage: 'off_session',
         receipt_email: data.billingEmail,
@@ -798,7 +799,7 @@ export class OffersService {
           to: data.billingEmail,
           data: {
             productName: offerExists.name,
-            retailPrice: offerExists.retailPrice.toString(),
+            retailPrice: offerExists.price.toString(),
             size,
             imageUrl: offerExists.images[0],
             description: offerExists.description,
@@ -895,8 +896,8 @@ export class OffersService {
     session.startTransaction();
     try {
       for (let i = 0; i < existingOffers.length; i++) {
-        const session = await this.connection.startSession();
-        session.startTransaction();
+        const session1 = await this.connection.startSession();
+        session1.startTransaction();
 
         // 2. Checks if the size is available and has enough stock and update the stock
         const updatedStockOffer = await this.offerModel.findOneAndUpdate(
@@ -906,11 +907,12 @@ export class OffersService {
             [`availableSizes.${purchaseOffers[i].size}`]: { $gte: quantity },
           },
           { $inc: { [`availableSizes.${purchaseOffers[i].size}`]: -quantity } },
-          { new: true, session },
+          { new: true, session1 },
         );
-        await session.commitTransaction();
+        await session1.commitTransaction();
 
         if (!updatedStockOffer) {
+          await session.abortTransaction();
           throw new ConflictException(['insufficient stock for selected size']);
         }
         // updatedStockOffer is last one charge all pending offers
@@ -939,16 +941,13 @@ export class OffersService {
         }
 
         // 3. Create the purchase
-        const purchase = await this.groupPurchaseService.create(
-          {
-            ...data,
-            purchaseStatus,
-            size: purchaseOffers[i].size,
-            price: existingOffers[i].retailPrice,
-            offerId: existingOffers[i].id,
-          },
-          { session },
-        );
+        const purchase = await this.groupPurchaseService.create({
+          ...data,
+          purchaseStatus,
+          size: purchaseOffers[i].size,
+          price: existingOffers[i].price,
+          offerId: existingOffers[i].id,
+        });
         purchasesData.push(purchase);
 
         try {
@@ -957,7 +956,7 @@ export class OffersService {
             to: data.billingEmail,
             data: {
               productName: existingOffers[i].name,
-              retailPrice: existingOffers[i].retailPrice.toString(),
+              retailPrice: existingOffers[i].price.toString(),
               size: purchaseOffers[i].size,
               imageUrl: existingOffers[i].images[0],
               description: existingOffers[i].description,
@@ -995,12 +994,12 @@ export class OffersService {
 
         // Calculate item tax (optionally, sum separately if you have cart-level tax)
         const taxCalculation = await this.calculateTax(
-          { amount: offer.retailPrice, id: offerId },
+          { amount: offer.price, id: offerId },
           'usd',
           currentUser,
         );
 
-        const originalAmount = offer.retailPrice / 100; // The base product amount in dollars for calculation and convert cents to dollars
+        const originalAmount = offer.price / 100; // The base product amount in dollars for calculation and convert cents to dollars
         // Calculate the processing fee dynamically
         const feePercentage = 0.029; // Stripe's percentage fee (e.g., 2.9%)
         const fixedFee = 0.3; // Stripe's fixed fee per transaction (e.g., $0.30)
@@ -1012,7 +1011,7 @@ export class OffersService {
 
         offers.push({
           offerId: offer.id,
-          amount: offer.retailPrice,
+          amount: offer.price,
           name: offer.name,
           description: offer.description,
           imageUrl: offer.images[0],
@@ -1020,7 +1019,7 @@ export class OffersService {
           taxCalculationId: taxCalculation.id,
           // any other metadata as needed
         });
-        totalAmount += Number(offer.retailPrice) * 100; // cents for Stripe
+        totalAmount += Number(offer.price) * 100; // cents for Stripe
         taxMeta.push(taxCalculation.id); // Or sum taxes if needed
       }
 
@@ -1274,7 +1273,6 @@ export class OffersService {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
-      .lean()
       .exec();
 
     const offerIdsArrivingSoon: string[] = lastSizeLeftJson.map((o) =>

@@ -85,7 +85,7 @@ export const deliveryMethods = [
     description: 'Ships in 5 to 7 business days',
     type: DeliveryMethodStatusEnum.STANDARD,
     price: 25,
-    minAmount: 250,
+    minAmount: 0,
   },
   {
     id: 'a3f03197-b2e9-4dac-91d5-exp01',
@@ -93,7 +93,7 @@ export const deliveryMethods = [
     description: 'Ships in 1 business day',
     type: DeliveryMethodStatusEnum.EXPEDITE,
     price: 45,
-    minAmount: 100,
+    minAmount: 0,
   },
   {
     id: 'ce0e43ca-cd14-4fbf-b684-free01',

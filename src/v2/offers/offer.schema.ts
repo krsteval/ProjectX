@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from '../products/product.schema';
 import { OfferStatusEnum } from './types';
-import { IsDate, IsNumber, IsString } from 'class-validator';
+import { IsDate, IsString } from 'class-validator';
 import { User } from '../../users/domain/user';
 
 @Schema({
@@ -30,12 +30,13 @@ import { User } from '../../users/domain/user';
       if (
         typeof ret.retailPrice === 'number' &&
         typeof ret.price === 'number' &&
-        ret.retailPrice > 0 &&
-        ret.price > ret.retailPrice
+        ret.price > 0 &&
+        ret.retailPrice > ret.price
       ) {
         ret.discountPercentage =
-          Math.round(((ret.price - ret.retailPrice) / ret.price) * 100 * 100) /
-          100; // rounded to 2 decimals
+          Math.round(
+            ((ret.retailPrice - ret.price) / ret.retailPrice) * 100 * 100,
+          ) / 100; // rounded to 2 decimals
       }
       delete ret._id;
       return ret;
@@ -88,8 +89,6 @@ export class Offer extends Product {
   @IsString()
   productId: string;
 
-  @Prop({ required: false })
-  @IsNumber()
   discountPercentage: number;
 
   similarOffers?: Offer[];
@@ -118,3 +117,4 @@ OfferSchema.virtual('similarOffers');
 OfferSchema.virtual('buyBy');
 OfferSchema.virtual('selectedSizes');
 OfferSchema.virtual('offersLeftToConfirmDeal');
+OfferSchema.virtual('discountPercentage');
