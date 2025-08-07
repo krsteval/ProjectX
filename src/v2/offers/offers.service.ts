@@ -13,6 +13,7 @@ import { Offer } from './offer.schema';
 import {
   AdminAllowedOfferStatusEnum,
   deliveryMethodMap,
+  deliveryMethods,
   DeliveryMethodStatusEnum,
   OfferStatusEnum,
   PurchaseStatusEnum,
@@ -999,6 +1000,13 @@ export class OffersService {
           currentUser,
         );
 
+        const type: DeliveryMethodStatusEnum =
+          data.deliveryMethod || DeliveryMethodStatusEnum.STANDARD;
+
+        const method = deliveryMethods.find((x) => x.type === type);
+
+        const deliveryMethodPrice = method ? method.price : 1; // or a default value
+
         const originalAmount = offer.price / 100; // The base product amount in dollars for calculation and convert cents to dollars
         // Calculate the processing fee dynamically
         const feePercentage = 0.029; // Stripe's percentage fee (e.g., 2.9%)
@@ -1007,7 +1015,8 @@ export class OffersService {
           (originalAmount + fixedFee) / (1 - feePercentage) - originalAmount;
 
         // Convert processing fee to cents (Stripe processes amounts in the smallest currency unit)
-        feeAmount += Math.ceil(processingFee * 100); // e.g., $3.00 -> 300 cents
+        feeAmount +=
+          Math.ceil(processingFee * 100) + Math.ceil(deliveryMethodPrice * 100); // e.g., $3.00 -> 300 cents
 
         offers.push({
           offerId: offer.id,
@@ -1273,6 +1282,7 @@ export class OffersService {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
+      .lean()
       .exec();
 
     const offerIdsArrivingSoon: string[] = lastSizeLeftJson.map((o) =>

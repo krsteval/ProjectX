@@ -114,5 +114,5 @@ export const deliveryMethods = [
 ];
 
 export const deliveryMethodMap = new Map(
-  deliveryMethods.map((item) => [item.id, item]),
+  deliveryMethods.map((item) => [item.type, item]),
 );
