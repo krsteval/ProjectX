@@ -15,6 +15,7 @@ import {
 } from './group-purchases.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Offer } from '../offers/offer.schema';
+import { deliveryMethods, OfferStatusEnum } from '../offers/types';
 
 @Injectable()
 export class GroupPurchasesService {
@@ -106,6 +107,15 @@ export class GroupPurchasesService {
       this.groupPurchaseModel.countDocuments(query),
     ]);
 
+    groupPurchases.map((groupPurchase) => {
+      groupPurchase.originalPrice = groupPurchase.price;
+      const method = deliveryMethods.find(
+        (x) => x.type === groupPurchase.deliveryMethod,
+      );
+      if (method && method.price) {
+        groupPurchase.price = groupPurchase.price + method.price;
+      }
+    });
     return { data: groupPurchases, total, page, limit };
   }
 
@@ -128,11 +138,10 @@ export class GroupPurchasesService {
     const skip = (page - 1) * limit;
     const now = new Date();
     const twoWeeksAgo = new Date();
-    twoWeeksAgo.setDate(now.getDate() - 14);
+    twoWeeksAgo.setDate(now.getDate() - 30);
 
     const groupPurchases = await this.groupPurchaseModel
       .find({
-        // status: OfferStatusEnum.COMPLETED,
         createdAt: { $gte: twoWeeksAgo, $lte: now },
       })
       .sort({ createdAt: -1 })
@@ -145,7 +154,11 @@ export class GroupPurchasesService {
       .lean()
       .exec();
 
-    return { data: groupPurchases };
+    return {
+      data: groupPurchases.filter(
+        (x) => x.offer && x.offer.status === OfferStatusEnum.ACTIVE,
+      ),
+    };
   }
 
   async findOne({

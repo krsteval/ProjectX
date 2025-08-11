@@ -684,14 +684,9 @@ export class OffersService {
         await session?.abortTransaction();
         throw new ConflictException(['insufficient stock for selected size']);
       }
-      const sizes: any = updatedStockOffer.toJSON().availableSizes;
-      let allCompleted = true;
-      for (let i = 0; i < sizes.length; i++) {
-        if (sizes[i].quantity !== 0) {
-          allCompleted = false;
-          break;
-        }
-      }
+      const offersLeftToConfirmDeal: number | undefined =
+        updatedStockOffer.toJSON().offersLeftToConfirmDeal;
+      const allCompleted = offersLeftToConfirmDeal === 0;
       // CHECK IF IS LAST ITEM FROM OFFER
       if (allCompleted) {
         // first complete offer

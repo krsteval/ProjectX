@@ -7,6 +7,7 @@ import {
   ShippingCarrierStatusEnum,
   DeliveryMethodStatusEnum,
 } from '../offers/types';
+import { OfferSchema } from '../offers/offer.schema';
 
 @Schema({
   timestamps: true,
@@ -17,6 +18,7 @@ import {
       ret.id = ret._id.toString();
       delete ret._id;
 
+      ret.originalPrice = ret.price;
       // for each property in offer create a new property in ret appending 'offer' to the key and making it camelCase
       if (ret.offer) {
         Object.keys(ret.offer).forEach((key) => {
@@ -141,6 +143,7 @@ export class GroupPurchase extends Document {
   })
   deliveryMethod?: DeliveryMethodStatusEnum;
 
+  originalPrice?: number;
   // TODO: Add stripe related information
 }
 
@@ -165,3 +168,4 @@ GroupPurchaseSchema.virtual('user', {
   foreignField: '_id',
   justOne: true,
 });
+OfferSchema.virtual('originalPrice');
