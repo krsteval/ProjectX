@@ -15,7 +15,11 @@ import {
 } from './group-purchases.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Offer } from '../offers/offer.schema';
-import { deliveryMethods, OfferStatusEnum } from '../offers/types';
+import {
+  deliveryMethods,
+  DeliveryMethodStatusEnum,
+  OfferStatusEnum,
+} from '../offers/types';
 
 @Injectable()
 export class GroupPurchasesService {
@@ -57,6 +61,22 @@ export class GroupPurchasesService {
     }
   }
 
+  async updateStatus(offerId, data: UpdateGroupPurchaseOfferDto) {
+    try {
+      const groupPurchase = await this.groupPurchaseModel
+        .updateMany({ offerId }, data)
+        .exec();
+
+      if (!groupPurchase) {
+        throw new NotFoundException('Purchase not found');
+      }
+      return { data: groupPurchase };
+    } catch (error) {
+      console.log('Error in update group purchase', error);
+      throw new BadRequestException(error);
+    }
+  }
+
   // ADMIN ONLY
   async findAll({
     userId,
@@ -72,7 +92,13 @@ export class GroupPurchasesService {
     // 1. If searching, find relevant offer IDs
     if (search && search.length > 0) {
       const offers = await this.offerModel
-        .find({ name: { $regex: search, $options: 'i' } }, '_id')
+        .find(
+          {
+            name: { $regex: search, $options: 'i' },
+            status: OfferStatusEnum.ACTIVE,
+          },
+          '_id',
+        )
         .lean();
       offerIds = offers.map((o) => o._id.toString());
     }
@@ -107,16 +133,34 @@ export class GroupPurchasesService {
       this.groupPurchaseModel.countDocuments(query),
     ]);
 
-    groupPurchases.map((groupPurchase) => {
-      groupPurchase.originalPrice = groupPurchase.price;
-      const method = deliveryMethods.find(
-        (x) => x.type === groupPurchase.deliveryMethod,
-      );
-      if (method && method.price) {
-        groupPurchase.price = groupPurchase.price + method.price;
-      }
-    });
-    return { data: groupPurchases, total, page, limit };
+    const transformedGroupPurchases: any = groupPurchases.map(
+      (groupPurchase) => {
+        const method = deliveryMethods.find(
+          (x) => x.type === groupPurchase.deliveryMethod,
+        );
+        const toJSON = groupPurchase.toJSON
+          ? groupPurchase.toJSON()
+          : groupPurchase;
+        if (method && method.price) {
+          return {
+            ...toJSON,
+            shippingPrice: method.price,
+            price: toJSON.price + method.price,
+            originalPrice: toJSON.price,
+          };
+        } else {
+          // fallback/default values
+          return {
+            ...toJSON,
+            shippingPrice: 25,
+            deliveryMethod: DeliveryMethodStatusEnum.STANDARD,
+            originalPrice: toJSON.price,
+          };
+        }
+      },
+    );
+
+    return { data: transformedGroupPurchases, total, page, limit };
   }
 
   async findAllUserOffer({ offerIds }: FindAllGroupPurchasesForOfferDto) {

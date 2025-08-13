@@ -13,6 +13,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ShippingCarrierStatusEnum,
   DeliveryMethodStatusEnum,
+  PurchaseStatusEnum,
 } from '../offers/types';
 
 export class UpdateGroupPurchaseOfferDto {
@@ -25,6 +26,11 @@ export class UpdateGroupPurchaseOfferDto {
   @IsEnum(ShippingCarrierStatusEnum)
   @IsOptional()
   shippingCarrier?: ShippingCarrierStatusEnum;
+
+  @ApiProperty()
+  @IsEnum(PurchaseStatusEnum)
+  @IsOptional()
+  purchaseStatus?: PurchaseStatusEnum;
 
   @IsString()
   @IsOptional()

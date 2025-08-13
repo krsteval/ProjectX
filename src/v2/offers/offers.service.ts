@@ -934,6 +934,12 @@ export class OffersService {
             },
           );
           // TODO: updatedStockOffer is last one charge all pending offers
+
+          // update all purchases where current offer is completed
+          await this.groupPurchaseService.updateStatus(
+            existingOffers[i].toJSON().id,
+            { purchaseStatus: PurchaseStatusEnum.CONFIRMED },
+          );
         }
 
         // 3. Create the purchase

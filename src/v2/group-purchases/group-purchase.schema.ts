@@ -144,6 +144,7 @@ export class GroupPurchase extends Document {
   deliveryMethod?: DeliveryMethodStatusEnum;
 
   originalPrice?: number;
+  shippingPrice?: number = 25;
   // TODO: Add stripe related information
 }
 
@@ -169,3 +170,4 @@ GroupPurchaseSchema.virtual('user', {
   justOne: true,
 });
 OfferSchema.virtual('originalPrice');
+OfferSchema.virtual('shippingPrice');
