@@ -59,7 +59,7 @@ export class AuthService {
     if (user.provider !== AuthProvidersEnum.email) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: `needLoginViaProvider:${user.provider}`,
+        message: `needLoginViaProvider:${user.provider}`,
       });
     }
 
@@ -320,7 +320,7 @@ export class AuthService {
       .catch((err) => {
         throw new UnprocessableEntityException({
           status: HttpStatus.INTERNAL_SERVER_ERROR,
-          errors: err.toString(),
+          message: err.toString(),
         });
       });
   }

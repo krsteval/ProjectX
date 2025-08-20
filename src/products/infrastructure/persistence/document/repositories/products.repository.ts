@@ -31,9 +31,9 @@ export class ProductsDocumentRepository implements ProductRepository {
   async findAllCategories(genderPreference?: string): Promise<string[]> {
     let rez: any;
     if (
-      genderPreference === 'Male' ||
-      genderPreference === 'Female' ||
-      genderPreference === 'Unisex'
+      genderPreference?.toLowerCase() === 'male' ||
+      genderPreference?.toLowerCase() === 'female' ||
+      genderPreference?.toLowerCase() === 'unisex'
     ) {
       rez = await this.productModel.aggregate([
         {

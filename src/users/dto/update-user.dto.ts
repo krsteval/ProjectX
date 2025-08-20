@@ -107,7 +107,7 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiProperty({ example: 'Minimalist' })
   describeYourself?: string | null;
 
-  @ApiPropertyOptional({ example: ['Male', 'Female'] })
+  @ApiPropertyOptional({ example: ['male', 'female'] })
   @IsArray()
   shoppingPreference?: string[] | [];
 

@@ -100,7 +100,7 @@ export class CreateUserDto {
   @ApiProperty({ example: 'Minimalist' })
   describeYourself?: string | null;
 
-  @ApiPropertyOptional({ example: ['Male', 'Female'] })
+  @ApiPropertyOptional({ example: ['male', 'female'] })
   @IsArray()
   shoppingPreference?: string[] | [];
 

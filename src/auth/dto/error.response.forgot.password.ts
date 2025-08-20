@@ -10,5 +10,5 @@ export class ErrorResponseForgotPassword {
   status: number;
 
   @ApiProperty({ type: () => Email })
-  errors: Email;
+  message: Email;
 }
