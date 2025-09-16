@@ -2,6 +2,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from '../products/product.schema';
 import { IsBoolean, IsDate, IsString } from 'class-validator';
 import { OfferStatusEnum } from '../offers/types';
+import { Types } from 'mongoose';
 
 @Schema({
   timestamps: true,
@@ -45,8 +46,10 @@ export class Wishlist extends Product {
   @Prop({
     required: true,
   })
-  @IsString()
-  userId: string;
+  @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
+  userId: Types.ObjectId;
+  // Here we will populate user data from userId
+  user: any;
 
   @Prop({
     required: true,
@@ -106,3 +109,11 @@ WishlistSchema.index({ brandId: 1 });
 WishlistSchema.index({ status: 1 });
 WishlistSchema.index({ startsAt: 1 });
 WishlistSchema.index({ expiresAt: 1 });
+
+// Define virtual for offer population
+WishlistSchema.virtual('user', {
+  ref: 'UserSchemaClass',
+  localField: 'userId',
+  foreignField: '_id',
+  justOne: true,
+});

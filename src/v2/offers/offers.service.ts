@@ -1310,6 +1310,7 @@ export class OffersService {
         id: offer._id.toString(),
       };
     });
+
     const shoppingPreference: string[] = ['unisex'];
     if (user && user.shoppingPreference && user.shoppingPreference.length > 0) {
       shoppingPreference.push(user.shoppingPreference);
@@ -1427,41 +1428,184 @@ export class OffersService {
       id: purchase._id.toString(),
     }));
 
-    const sellingFastJson = await this.groupPurchaseService.findAllHome({});
-    const idsSelingFastIds = sellingFastJson.data.map(
-      (purchase) => purchase.offerId,
+    const trendingNowJson = await this.offerModel
+      .aggregate([
+        {
+          // Unwind "availableSizes" into array of key-value
+          $addFields: {
+            availableSizesArray: { $objectToArray: '$availableSizes' },
+          },
+        },
+        {
+          // Filter: all values must be 1, and must exist (non-empty)
+          $match: {
+            status: OfferStatusEnum.ACTIVE,
+            updatedAt: { $gte: new Date(Date.now() - 12 * 60 * 60 * 1000) },
+            $expr: {
+              // Is there at least one element with value 1?
+              $gt: [
+                {
+                  $size: {
+                    $filter: {
+                      input: '$availableSizesArray',
+                      as: 'sz',
+                      cond: { $eq: ['$$sz.v', 3] },
+                    },
+                  },
+                },
+                0,
+              ],
+            },
+          },
+        },
+        { $sort: { createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+      ])
+      .exec();
+
+    const offerIdsTrendingNow: string[] = trendingNowJson.map((o) =>
+      o._id.toString(),
     );
-    const offerPurchases = await this.offerModel
-      .find({ _id: { $in: idsSelingFastIds } })
+    const groupPurchaseTrendingNow =
+      await this.groupPurchaseService.findAllUserOffer({
+        offerIds: offerIdsTrendingNow,
+      });
+    const trendingNow = trendingNowJson.map((offer) => {
+      const purchase = groupPurchaseTrendingNow.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer,
+        id: offer._id.toString(),
+        _id: offer._id.toString(),
+        buyBy,
+      };
+    });
+
+    // const sellingFastJson = await this.groupPurchaseService.findAllHome({});
+    // const idsSelingFastIds = sellingFastJson.data.map(
+    //   (purchase) => purchase.offerId,
+    // );
+    // const offerPurchases = await this.offerModel
+    //   .find({ _id: { $in: idsSelingFastIds } })
+    //   .sort({ createdAt: -1 })
+    //   .skip(skip)
+    //   .limit(limit)
+    //   .lean()
+    //   .exec();
+
+    // sellingFast: offerPurchases.map((offerPurchase) => {
+    //   const id = offerPurchase._id.toString();
+    //   return { ...offerPurchase, id, _id: id };
+    // }),
+
+    const now = new Date();
+    const in60Min = new Date(now.getTime() + 60 * 60 * 1000);
+
+    query = {
+      ...query,
+      status: OfferStatusEnum.ACTIVE,
+      expiresAt: {
+        $gte: now,
+        $lte: in60Min,
+      },
+    };
+    const offersJsonEndingSoon = await this.offerModel
+      .find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit)
-      .lean()
-      .exec();
-    // const sellingFast = sellingFastJson.data.map((purchase) => ({
-    //   ...purchase.offer,
-    //   _id: purchase._id.toString(),
-    //   id: purchase._id.toString(),
-    // }));
+      .limit(limit);
+
+    const offerIdsEndingSoon: string[] = offersJsonEndingSoon.map((o) =>
+      o._id.toString(),
+    );
+    const groupPurchaseEndingSoon =
+      await this.groupPurchaseService.findAllUserOffer({
+        offerIds: offerIdsEndingSoon,
+      });
+    const endingSoon = offersJsonEndingSoon.map((offer) => {
+      const purchase = groupPurchaseEndingSoon.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer.toJSON(),
+        buyBy,
+      };
+    });
+
+    const fiveDaysAgo = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000);
+
+    query = {
+      ...query,
+      status: OfferStatusEnum.ACTIVE,
+      expiresAt: {
+        $gte: now,
+        $lte: fiveDaysAgo,
+      },
+    };
+    const offersJsonNewIn = await this.offerModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const offerIdsNewIn: string[] = offersJsonNewIn.map((o) =>
+      o._id.toString(),
+    );
+    const groupPurchaseNewIn = await this.groupPurchaseService.findAllUserOffer(
+      {
+        offerIds: offerIdsNewIn,
+      },
+    );
+    const newIn = offersJsonNewIn.map((offer) => {
+      const purchase = groupPurchaseNewIn.data.filter(
+        (item) => item.offerId.toString() === offer._id.toString(),
+      );
+      const buyBy: any[] = [];
+      for (let j = 0; j < purchase.length; j++) {
+        purchase[j].user.id =
+          purchase[j].user.id || purchase[j].user._id.toString();
+        delete purchase[j].user._id;
+        buyBy.push(purchase[j].user);
+      }
+      return {
+        ...offer.toJSON(),
+        buyBy,
+      };
+    });
+
     return {
       data: {
         offers,
+        newIn,
         brands,
-        lastSizeLeft,
-        arrivingSoon,
-        sellingFast: offerPurchases.map((offerPurchase) => {
-          const id = offerPurchase._id.toString();
-          return { ...offerPurchase, id, _id: id };
-        }),
+        oneSizeLeft: lastSizeLeft,
+        arrivingSoon, // coming soon
+        endingSoon,
         itemsForYou,
+        trendingNow,
       },
     };
   }
 
   handleStripeWebhook(rawBody, sig: any) {
-    let event;
     try {
-      event = stripe.webhooks.constructEvent(
+      stripe.webhooks.constructEvent(
         rawBody,
         sig,
         'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
@@ -1470,13 +1614,13 @@ export class OffersService {
       throw new BadRequestException(`Webhook Error: ${err.message}`);
     }
 
-    // Handle PaymentIntent successful
-    if (event.type === 'payment_intent.succeeded') {
-      const intent = event.data.object as Stripe.PaymentIntent;
-      const offerId = intent.metadata.offerId;
-      // Update your Offer/Order status
-      // await this.offersService.markOfferAsPaid(offerId, intent.id);
-    }
+    // // Handle PaymentIntent successful
+    // if (event.type === 'payment_intent.succeeded') {
+    //   const intent = event.data.object as Stripe.PaymentIntent;
+    //   const offerId = intent.metadata.offerId;
+    //   // Update your Offer/Order status
+    //   // await this.offersService.markOfferAsPaid(offerId, intent.id);
+    // }
 
     return { data: { received: true } };
   }
