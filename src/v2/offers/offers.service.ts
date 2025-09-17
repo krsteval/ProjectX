@@ -1184,33 +1184,6 @@ export class OffersService {
       status: OfferStatusEnum.ACTIVE,
     };
 
-    const offersJson = await this.offerModel
-      .find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
-
-    const offerIds: string[] = offersJson.map((o) => o._id.toString());
-    const groupPurchase = await this.groupPurchaseService.findAllUserOffer({
-      offerIds,
-    });
-    const offers = offersJson.map((offer) => {
-      const purchase = groupPurchase.data.filter(
-        (item) => item.offerId.toString() === offer._id.toString(),
-      );
-      const buyBy: any[] = [];
-      for (let j = 0; j < purchase.length; j++) {
-        purchase[j].user.id =
-          purchase[j].user.id || purchase[j].user._id.toString();
-        delete purchase[j].user._id;
-        buyBy.push(purchase[j].user);
-      }
-      return {
-        ...offer.toJSON(),
-        buyBy,
-      };
-    });
-
     const lastSizeLeftJson = await this.offerModel
       .aggregate([
         {
@@ -1591,7 +1564,6 @@ export class OffersService {
 
     return {
       data: {
-        offers,
         newIn,
         brands,
         oneSizeLeft: lastSizeLeft,
