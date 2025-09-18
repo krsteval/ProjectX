@@ -1484,8 +1484,7 @@ export class OffersService {
     const in60Min = new Date(now.getTime() + 60 * 60 * 1000);
 
     query = {
-      ...query,
-      status: OfferStatusEnum.ACTIVE,
+      status: { $in: [OfferStatusEnum.ACTIVE, OfferStatusEnum.UPCOMING] },
       expiresAt: {
         $gte: now,
         $lte: in60Min,
@@ -1524,11 +1523,10 @@ export class OffersService {
     const fiveDaysAgo = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000);
 
     query = {
-      ...query,
-      status: OfferStatusEnum.ACTIVE,
-      expiresAt: {
-        $gte: now,
-        $lte: fiveDaysAgo,
+      status: { $in: [OfferStatusEnum.ACTIVE, OfferStatusEnum.UPCOMING] },
+      createdAt: {
+        $gte: fiveDaysAgo,
+        $lte: now,
       },
     };
     const offersJsonNewIn = await this.offerModel
