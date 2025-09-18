@@ -1119,7 +1119,7 @@ export class OffersService {
     });
   }
 
-  @Cron(CronExpression.EVERY_2_HOURS)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handleOfferStatusCron() {
     console.log('handleOfferStatusCron: Cron job started');
 
