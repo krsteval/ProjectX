@@ -62,11 +62,11 @@ export class Product extends Document {
   @Prop({ required: true, enum: SeasonEnum })
   season: SeasonEnum;
 
-  @Prop({ required: true, min: 1, max: 999999 })
+  @Prop({ required: true, min: 0, max: 999999 })
   @IsNumber()
   retailPrice: number;
 
-  @Prop({ required: true, min: 1, max: 999999 })
+  @Prop({ required: true, min: 0, max: 999999 })
   @IsNumber()
   price: number;
 
