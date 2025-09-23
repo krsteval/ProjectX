@@ -520,6 +520,14 @@ export class OffersService {
     return { data: offer };
   }
 
+  async deleteById(id: Types.ObjectId): Promise<void> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException(['product not found']);
+    }
+
+    await this.offerModel.deleteOne({ _id: id }).exec();
+  }
+
   async findAllBrandsWithActiveOffers({
     category,
     page = 1,

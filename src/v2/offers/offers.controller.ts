@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -26,6 +27,7 @@ import { Roles } from '../../roles/roles.decorator';
 import { JsonApiResponseInterceptor } from '../../utils/json-api-response.interceptor';
 import { RequestWithUser, RolesGuard } from '../../roles/roles.guard';
 import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
+import { Types } from 'mongoose';
 
 @Controller({ path: 'offers', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -89,5 +91,16 @@ export class OffersController {
     const role = user?.role?.id;
 
     return this.offersService.findOne({ id, role: role as RoleEnum });
+  }
+
+  @ApiParam({
+    name: 'id',
+    type: String,
+    required: true,
+    example: '67c87d4c6eee28ca61282e9a',
+  })
+  @Delete(':id')
+  deleteOne(@Param('id') id: Types.ObjectId) {
+    return this.offersService.deleteById(id);
   }
 }
