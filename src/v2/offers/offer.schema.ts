@@ -3,6 +3,7 @@ import { Product } from '../products/product.schema';
 import { OfferStatusEnum } from './types';
 import { IsDate, IsString } from 'class-validator';
 import { User } from '../../users/domain/user';
+import { toZonedTime } from 'date-fns-tz';
 
 @Schema({
   timestamps: true,
@@ -11,6 +12,12 @@ import { User } from '../../users/domain/user';
     versionKey: false,
     transform: (_, ret) => {
       ret.id = ret._id.toString();
+
+      // Convert stored UTC Dates to ET for API responses
+      if (ret.startsAt)
+        ret.startsAtETC = toZonedTime(ret.startsAt, 'America/New_York');
+      if (ret.expiresAt)
+        ret.expiresAtETC = toZonedTime(ret.expiresAt, 'America/New_York');
 
       // when using populate in group-purchases we might not select the availableSizes field
       if (ret.availableSizes) {

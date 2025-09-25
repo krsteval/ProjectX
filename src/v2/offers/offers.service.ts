@@ -45,6 +45,7 @@ import Stripe from 'stripe';
 import { countryCodes } from '../../utils/county-codes-config';
 import { User } from '../../users/domain/user';
 import { MailService } from '../../mail/mail.service';
+import moment from 'moment/moment';
 
 const stripe = new Stripe(
   'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
@@ -97,9 +98,9 @@ export class OffersService {
     }
 
     // Determine offer status based on start date
-    const now = new Date();
+    const now = moment().utc().toDate();
     const status =
-      new Date(offerData.startsAt) < now
+      moment(offerData.startsAt).utc().toDate() < now
         ? OfferStatusEnum.ACTIVE
         : OfferStatusEnum.UPCOMING;
 
@@ -212,7 +213,7 @@ export class OffersService {
         offer.status === OfferStatusEnum.UPCOMING &&
         updates.status === AdminAllowedOfferStatusEnum.ACTIVE
       ) {
-        offer.startsAt = new Date();
+        offer.startsAt = moment().utc().toDate();
       }
 
       offer.status = updates.status as unknown as OfferStatusEnum;
@@ -1488,7 +1489,7 @@ export class OffersService {
     //   return { ...offerPurchase, id, _id: id };
     // }),
 
-    const now = new Date();
+    const now = moment().utc().toDate();
     const in60Min = new Date(now.getTime() + 60 * 60 * 1000);
 
     query = {
