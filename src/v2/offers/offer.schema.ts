@@ -14,10 +14,14 @@ import { toZonedTime } from 'date-fns-tz';
       ret.id = ret._id.toString();
 
       // Convert stored UTC Dates to ET for API responses
-      if (ret.startsAt)
+      if (ret.startsAt) {
+        ret.startsAtUTC = ret.startsAt.toISOString();
         ret.startsAtETC = toZonedTime(ret.startsAt, 'America/New_York');
-      if (ret.expiresAt)
+      }
+      if (ret.expiresAt) {
+        ret.expiresAtUTC = ret.expiresAt.toISOString();
         ret.expiresAtETC = toZonedTime(ret.expiresAt, 'America/New_York');
+      }
 
       // when using populate in group-purchases we might not select the availableSizes field
       if (ret.availableSizes) {
