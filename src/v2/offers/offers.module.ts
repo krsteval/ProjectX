@@ -12,6 +12,7 @@ import { WishlistV2Module } from '../whishlist/wishlist.module';
 import { UsersModule } from '../../users/users.module';
 import { PurchasesMultipleController } from './purchases-multiple.controller';
 import { MailModule } from '../../mail/mail.module';
+import { OffersCronService } from './offer.cron.service';
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { MailModule } from '../../mail/mail.module';
     PurchasesController,
     PurchasesMultipleController,
   ],
-  providers: [OffersService, OffersFactory],
+  providers: [OffersService, OffersFactory, OffersCronService],
   exports: [OffersService],
 })
 export class OffersV2Module {}
