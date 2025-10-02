@@ -1128,11 +1128,13 @@ export class OffersService {
     });
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async handleOfferStatusCron() {
     console.log('handleOfferStatusCron: Cron job started');
 
     try {
+      // console.log(new Date().toISOString(), new Date());
+
       // Update offers that were upcoming to active
       const result1 = await this.offerModel
         .find(UPCOMING_TO_ACTIVE_OFFER_QUERY)
