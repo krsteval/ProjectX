@@ -11,6 +11,7 @@ import { SessionModule } from '../session/session.module';
 import { UsersModule } from '../users/users.module';
 import { ProfileController } from './profile/profile.controller';
 import { ProductModule } from '../products/product.module';
+import { BrandsV2Module } from '../v2/brands/brands.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ProductModule } from '../products/product.module';
     MailModule,
     JwtModule.register({}),
     ProductModule,
+    BrandsV2Module,
   ],
   controllers: [AuthController, ProfileController],
   providers: [AuthService, JwtStrategy, JwtRefreshStrategy, AnonymousStrategy],

@@ -41,7 +41,7 @@ export class HomeController {
     name: 'gender',
     type: String,
     required: true,
-    example: 'Male/Female/Unisex',
+    example: 'male/female/unisex',
   })
   @HttpCode(HttpStatus.OK)
   async topRecentItems(@Param('gender') gender: string) {
@@ -135,7 +135,7 @@ export class HomeController {
     name: 'gender',
     type: String,
     required: true,
-    example: 'Male/Female/Unisex',
+    example: 'male/female/unisex',
   })
   @ApiParam({
     name: 'value',

@@ -27,8 +27,8 @@ export class UserMapper {
     user.createdAt = raw.createdAt;
     user.updatedAt = raw.updatedAt;
     user.deletedAt = raw.deletedAt;
-    user.favProducts = raw.favProducts;
-    user.productBag = raw.productBag ? raw.productBag : [];
+    // user.favProducts = raw.favProducts;
+    // user.productBag = raw.productBag ? raw.productBag : [];
 
     user.address = raw.address ? raw.address : '';
     user.address2 = raw.address2 ? raw.address2 : '';
@@ -100,8 +100,8 @@ export class UserMapper {
     userEntity.createdAt = user.createdAt;
     userEntity.updatedAt = user.updatedAt;
     userEntity.deletedAt = user.deletedAt;
-    userEntity.favProducts = user.favProducts;
-    userEntity.productBag = user.productBag;
+    // userEntity.favProducts = user.favProducts;
+    // userEntity.productBag = user.productBag;
 
     userEntity.favoriteBrands = user.favoriteBrands;
     userEntity.preferredSizesTop = user.preferredSizesTop;

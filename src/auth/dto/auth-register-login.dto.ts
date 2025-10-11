@@ -27,7 +27,7 @@ export class AuthRegisterLoginDto {
   @IsNotEmpty()
   lastName: string;
 
-  @ApiProperty({ example: 'Male/Female/Unisex' })
+  @ApiProperty({ example: 'male/female/unisex' })
   @IsNotEmpty()
   gender: string;
 

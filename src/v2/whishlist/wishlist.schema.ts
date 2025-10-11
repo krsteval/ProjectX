@@ -1,6 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Product } from '../products/product.schema';
 import { IsBoolean, IsDate, IsString } from 'class-validator';
+import { OfferStatusEnum } from '../offers/types';
+import { Types } from 'mongoose';
 
 @Schema({
   timestamps: true,
@@ -8,11 +10,13 @@ import { IsBoolean, IsDate, IsString } from 'class-validator';
     virtuals: true,
     versionKey: false,
     transform: (_, ret) => {
-      ret.id = ret._id.toString();
+      ret.id = ret.offerId;
+      ret.wishlistId = ret._id.toString();
 
       // when using populate in group-purchases we might not select the availableSizes field
       if (ret.availableSizes) {
-        ret.availableSizesArray = Object.keys(ret.availableSizes).map((size) => ({
+        ret.availableSizesArray = Object.keys(ret.availableSizes).map(
+          (size) => ({
             size,
             quantity: ret.availableSizes[size],
           }),
@@ -36,11 +40,16 @@ export class Wishlist extends Product {
   @IsString()
   offerId: string;
 
+  @Prop({ required: false, enum: OfferStatusEnum })
+  offerStatus: OfferStatusEnum;
+
   @Prop({
     required: true,
   })
-  @IsString()
-  userId: string;
+  @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
+  userId: Types.ObjectId;
+  // Here we will populate user data from userId
+  user: any;
 
   @Prop({
     required: true,
@@ -68,6 +77,21 @@ export class Wishlist extends Product {
     },
   })
   availableSizes: Record<string, number>;
+
+  @Prop({
+    required: false,
+    type: Object,
+    validate: {
+      validator: function (obj: Record<string, any>) {
+        return Object.entries(obj).every(
+          ([key, value]) =>
+            typeof key === 'string' && typeof value === 'number',
+        );
+      },
+      message: 'available sizes must have string keys and number values',
+    },
+  })
+  selectedSizes: Record<string, number>;
 }
 
 export const WishlistSchema = SchemaFactory.createForClass(Wishlist);
@@ -85,3 +109,11 @@ WishlistSchema.index({ brandId: 1 });
 WishlistSchema.index({ status: 1 });
 WishlistSchema.index({ startsAt: 1 });
 WishlistSchema.index({ expiresAt: 1 });
+
+// Define virtual for offer population
+WishlistSchema.virtual('user', {
+  ref: 'UserSchemaClass',
+  localField: 'userId',
+  foreignField: '_id',
+  justOne: true,
+});

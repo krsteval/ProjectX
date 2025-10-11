@@ -15,6 +15,11 @@ import {
 } from './group-purchases.dto';
 import { RoleEnum } from '../../roles/roles.enum';
 import { Offer } from '../offers/offer.schema';
+import {
+  deliveryMethods,
+  DeliveryMethodStatusEnum,
+  OfferStatusEnum,
+} from '../offers/types';
 
 @Injectable()
 export class GroupPurchasesService {
@@ -42,12 +47,27 @@ export class GroupPurchasesService {
 
   async update(id, data: UpdateGroupPurchaseOfferDto) {
     try {
-      const purchase = this.__findById(id);
       const groupPurchase = await this.groupPurchaseModel
-        .findByIdAndUpdate(data)
+        .findByIdAndUpdate(id, data, { new: true })
         .exec();
 
-      if (!purchase) {
+      if (!groupPurchase) {
+        throw new NotFoundException('Purchase not found');
+      }
+      return { data: groupPurchase };
+    } catch (error) {
+      console.log('Error in update group purchase', error);
+      throw new BadRequestException(error);
+    }
+  }
+
+  async updateStatus(offerId, data: UpdateGroupPurchaseOfferDto) {
+    try {
+      const groupPurchase = await this.groupPurchaseModel
+        .updateMany({ offerId }, data)
+        .exec();
+
+      if (!groupPurchase) {
         throw new NotFoundException('Purchase not found');
       }
       return { data: groupPurchase };
@@ -64,6 +84,7 @@ export class GroupPurchasesService {
     page = 1,
     limit = 25,
     search,
+    status,
   }: FindAllGroupPurchasesDto) {
     const skip = (page - 1) * limit;
     let offerIds: string[] | undefined;
@@ -71,17 +92,24 @@ export class GroupPurchasesService {
     // 1. If searching, find relevant offer IDs
     if (search && search.length > 0) {
       const offers = await this.offerModel
-        .find({ name: { $regex: search, $options: 'i' } }, '_id')
+        .find(
+          {
+            name: { $regex: search, $options: 'i' },
+            status: OfferStatusEnum.ACTIVE,
+          },
+          '_id',
+        )
         .lean();
       offerIds = offers.map((o) => o._id.toString());
     }
-
     // 2. Build your groupPurchase query
     const query: any = {
       ...(userId && { userId }),
       ...(offerId && { offerId }),
     };
-
+    if (status) {
+      query.purchaseStatus = { $in: status };
+    }
     // 3. If searching offers, add offerId condition
     if (offerIds) {
       // Prevent querying with empty array (would yield no results)
@@ -96,13 +124,43 @@ export class GroupPurchasesService {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('offer', 'status name price retailPrice images')
+        .populate(
+          'offer',
+          'status name price retailPrice images description shortDescription availableSizes offersLeftToConfirmDeal expiresAt',
+        )
         .populate('user', 'firstName lastName')
         .exec(),
       this.groupPurchaseModel.countDocuments(query),
     ]);
 
-    return { data: groupPurchases, total, page, limit };
+    const transformedGroupPurchases: any = groupPurchases.map(
+      (groupPurchase) => {
+        const method = deliveryMethods.find(
+          (x) => x.type === groupPurchase.deliveryMethod,
+        );
+        const toJSON = groupPurchase.toJSON
+          ? groupPurchase.toJSON()
+          : groupPurchase;
+        if (method && method.price) {
+          return {
+            ...toJSON,
+            shippingPrice: method.price,
+            price: toJSON.price + method.price,
+            originalPrice: toJSON.price,
+          };
+        } else {
+          // fallback/default values
+          return {
+            ...toJSON,
+            shippingPrice: 25,
+            deliveryMethod: DeliveryMethodStatusEnum.STANDARD,
+            originalPrice: toJSON.price,
+          };
+        }
+      },
+    );
+
+    return { data: transformedGroupPurchases, total, page, limit };
   }
 
   async findAllUserOffer({ offerIds }: FindAllGroupPurchasesForOfferDto) {
@@ -124,11 +182,10 @@ export class GroupPurchasesService {
     const skip = (page - 1) * limit;
     const now = new Date();
     const twoWeeksAgo = new Date();
-    twoWeeksAgo.setDate(now.getDate() - 14);
+    twoWeeksAgo.setDate(now.getDate() - 30);
 
     const groupPurchases = await this.groupPurchaseModel
       .find({
-        // status: OfferStatusEnum.COMPLETED,
         createdAt: { $gte: twoWeeksAgo, $lte: now },
       })
       .sort({ createdAt: -1 })
@@ -141,7 +198,11 @@ export class GroupPurchasesService {
       .lean()
       .exec();
 
-    return { data: groupPurchases };
+    return {
+      data: groupPurchases.filter(
+        (x) => x.offer && x.offer.status === OfferStatusEnum.ACTIVE,
+      ),
+    };
   }
 
   async findOne({
@@ -169,7 +230,6 @@ export class GroupPurchasesService {
 
   async findAllByUserId({
     userId,
-    status,
     page = 1,
     limit = 25,
   }: FindAllGroupPurchasesByUserIdDto) {
@@ -191,7 +251,6 @@ export class GroupPurchasesService {
         },
       },
       { $unwind: '$offer' }, // Convert the offer array to a single object
-      { $match: status ? { 'offer.status': status } : {} }, // Only filter by status if provided
       { $sort: { createdAt: -1 } },
       {
         $facet: {

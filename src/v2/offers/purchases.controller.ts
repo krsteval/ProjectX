@@ -43,7 +43,8 @@ export class PurchasesController {
   "billingCity": "string",
   "billingState": "string",
   "billingCountry": "string",
-  "billingZip": "string"
+  "billingZip": "string",
+  "deliveryMethod": "priority",
 }
    */
   @ApiParam({

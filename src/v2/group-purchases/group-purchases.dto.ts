@@ -11,16 +11,12 @@ import { CreateOfferPurchaseDto } from '../offers/offers.dto';
 import { FindAllDto } from '../core/core.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  OfferPurchaseStatusEnum,
   ShippingCarrierStatusEnum,
+  DeliveryMethodStatusEnum,
+  PurchaseStatusEnum,
 } from '../offers/types';
 
 export class UpdateGroupPurchaseOfferDto {
-  @ApiProperty({ default: OfferPurchaseStatusEnum.UNFILLED })
-  @IsEnum(ShippingCarrierStatusEnum)
-  @IsOptional()
-  offerPurchaseStatus?: OfferPurchaseStatusEnum;
-
   @ApiProperty()
   @IsString()
   @IsOptional()
@@ -30,6 +26,11 @@ export class UpdateGroupPurchaseOfferDto {
   @IsEnum(ShippingCarrierStatusEnum)
   @IsOptional()
   shippingCarrier?: ShippingCarrierStatusEnum;
+
+  @ApiProperty()
+  @IsEnum(PurchaseStatusEnum)
+  @IsOptional()
+  purchaseStatus?: PurchaseStatusEnum;
 
   @IsString()
   @IsOptional()
@@ -46,6 +47,13 @@ export class CreateGroupPurchaseDto extends CreateOfferPurchaseDto {
   @IsNotEmpty()
   @IsNumber()
   price: number;
+
+  @IsString()
+  purchaseStatus?: string;
+
+  @IsEnum(DeliveryMethodStatusEnum)
+  @IsOptional()
+  deliveryMethod?: DeliveryMethodStatusEnum;
 }
 
 export class FindAllGroupPurchasesDto extends FindAllDto {
@@ -63,6 +71,10 @@ export class FindAllGroupPurchasesDto extends FindAllDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({ example: ['active', 'canceled'] })
+  @IsOptional()
+  status?: string[];
 }
 
 export class FindAllGroupPurchasesForOfferDto {

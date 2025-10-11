@@ -6,16 +6,20 @@ import {
 } from '@nestjs/common';
 
 function generateErrors(errors: ValidationError[]) {
-  return errors.reduce(
-    (accumulator, currentValue) => ({
-      ...accumulator,
-      [currentValue.property]:
-        (currentValue.children?.length ?? 0) > 0
-          ? generateErrors(currentValue.children ?? [])
-          : Object.values(currentValue.constraints ?? {}).join(', '),
-    }),
-    {},
-  );
+  const collectMessages = (errs: ValidationError[]): string[] => {
+    const messages: string[] = [];
+    for (const err of errs) {
+      if (err.children && err.children.length > 0) {
+        messages.push(...collectMessages(err.children));
+      }
+      if (err.constraints) {
+        messages.push(...Object.values(err.constraints));
+      }
+    }
+    return messages;
+  };
+
+  return collectMessages(errors).join(', ');
 }
 
 const validationOptions: ValidationPipeOptions = {
@@ -25,7 +29,7 @@ const validationOptions: ValidationPipeOptions = {
   exceptionFactory: (errors: ValidationError[]) => {
     return new UnprocessableEntityException({
       status: HttpStatus.UNPROCESSABLE_ENTITY,
-      errors: generateErrors(errors),
+      message: generateErrors(errors),
     });
   },
 };

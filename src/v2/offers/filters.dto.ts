@@ -1,7 +1,7 @@
 import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 import { Type } from 'class-transformer';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 class FindAllActiveOffersDto {
   @ApiPropertyOptional()
@@ -31,4 +31,14 @@ export class FindAllCategoriesWithActiveOffersDto extends FindAllActiveOffersDto
   @IsString()
   @IsOptional()
   brand?: string;
+}
+
+export class FindAllActiveOffersSearchDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  search?: string;
+  @ApiProperty()
+  @IsString()
+  gender: string;
 }

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { OffersService } from './offers.service';
 import {
+  FindAllActiveOffersSearchDto,
   FindAllBrandsWithActiveOffersDto,
   FindAllCategoriesWithActiveOffersDto,
 } from './filters.dto';
@@ -21,6 +22,9 @@ import { RolesGuard } from '../../roles/roles.guard';
 import { WishlistService } from '../whishlist/wishlist.service';
 import { FindAllWishlistDto } from '../whishlist/wishlist.dto';
 import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { GroupPurchasesService } from '../group-purchases/group-purchases.service';
+import { FindAllGroupPurchasesDto } from '../group-purchases/group-purchases.dto';
+import { deliveryMethods } from './types';
 
 @Controller({ path: 'offers/filters', version: '2' })
 @UsePipes(new ValidationPipe({ transform: true }))
@@ -28,8 +32,16 @@ import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 export class FiltersController {
   constructor(
     private readonly offersService: OffersService,
+    private readonly purchasesService: GroupPurchasesService,
     private readonly wishlistService: WishlistService,
   ) {}
+
+  @Get('search')
+  async findAllActiveOffersSearch(
+    @Query() query: FindAllActiveOffersSearchDto,
+  ) {
+    return this.offersService.findAllSearch(query);
+  }
 
   @Get('brands')
   async findAllBrandsWithActiveOffers(
@@ -75,9 +87,34 @@ export class FiltersController {
 
   @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(RoleEnum.admin, RoleEnum.user)
+  @Get('purchases')
+  async findAllPurchases(
+    @Request() request,
+    @Query() query: FindAllGroupPurchasesDto,
+  ) {
+    query.userId = request.user.id;
+    return this.purchasesService.findAll(query);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(RoleEnum.admin)
   @Get('adminWishlist')
   findWishlistAll(@Query() query: FindAllWishlistDto) {
     return this.wishlistService.findAll({ ...query, all: false });
+  }
+
+  @ApiQuery({ name: 'value', required: false, example: 250 })
+  @Get('/deliveryMethods')
+  getDeliveryMethods(@Query('value') value: number): any {
+    // Map each enum value to an object with the required info.
+    if (value && value > 0)
+      return {
+        data: deliveryMethods.filter((item) => item.minAmount <= value),
+      };
+    return {
+      data: deliveryMethods,
+    };
   }
 }

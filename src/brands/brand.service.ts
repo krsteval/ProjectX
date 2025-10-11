@@ -25,9 +25,9 @@ export class BrandService {
     genderPreference?: string,
   ): Promise<NullableType<Brand[]>> {
     if (
-      genderPreference === 'Male' ||
-      genderPreference === 'Female' ||
-      genderPreference === 'Unisex'
+      genderPreference?.toLowerCase() === 'male' ||
+      genderPreference?.toLowerCase() === 'female' ||
+      genderPreference?.toLowerCase() === 'unisex'
     ) {
       return this.brandRepository.findAllGenderPreference(genderPreference);
     }

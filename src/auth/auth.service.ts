@@ -29,9 +29,8 @@ import { SessionService } from '../session/session.service';
 import { StatusEnum } from '../statuses/statuses.enum';
 import { User } from '../users/domain/user';
 import { ProductItem } from '../products/domain/product-item.model';
-import { CreateProductBagDto } from './dto/create-product-bag.dto';
 import { ProductService } from '../products/product.service';
-import { Types } from 'mongoose';
+import { BrandsService } from '../v2/brands/brands.service';
 
 @Injectable()
 export class AuthService {
@@ -42,6 +41,7 @@ export class AuthService {
     private mailService: MailService,
     private configService: ConfigService<AllConfigType>,
     private readonly productService: ProductService,
+    private readonly brandsService: BrandsService,
   ) {}
 
   async validateLogin(loginDto: AuthEmailLoginDto): Promise<LoginResponseType> {
@@ -59,7 +59,7 @@ export class AuthService {
     if (user.provider !== AuthProvidersEnum.email) {
       throw new UnprocessableEntityException({
         status: HttpStatus.UNPROCESSABLE_ENTITY,
-        errors: `needLoginViaProvider:${user.provider}`,
+        message: `needLoginViaProvider:${user.provider}`,
       });
     }
 
@@ -96,6 +96,14 @@ export class AuthService {
     user.lastLogin = new Date();
     // update user
     await this.usersService.update(user.id, { ...user, photo: null });
+
+    const brandIds = user.favoriteBrands?.map((x) => x.brandId);
+    if (brandIds && brandIds.length > 0) {
+      const favoriteBrands = await this.brandsService.findAllByIds(brandIds);
+      user.favoriteBrands = favoriteBrands.data.map((b) => b.toJSON());
+    } else {
+      user.favoriteBrands = [];
+    }
 
     const { token, refreshToken, tokenExpires } = await this.getTokensData({
       id: user.id,
@@ -312,7 +320,7 @@ export class AuthService {
       .catch((err) => {
         throw new UnprocessableEntityException({
           status: HttpStatus.INTERNAL_SERVER_ERROR,
-          errors: err.toString(),
+          message: err.toString(),
         });
       });
   }
@@ -364,9 +372,19 @@ export class AuthService {
    * @param userJwtPayload token
    */
   async me(userJwtPayload: JwtPayloadType): Promise<NullableType<User>> {
-    return this.usersService.findOne({
+    const user = await this.usersService.findOne({
       id: userJwtPayload.id,
     });
+    if (user) {
+      const brandIds = user?.favoriteBrands?.map((x) => x.brandId);
+      if (brandIds && brandIds.length > 0) {
+        const favoriteBrands = await this.brandsService.findAllByIds(brandIds);
+        user.favoriteBrands = favoriteBrands.data.map((b) => b.toJSON());
+      } else {
+        user.favoriteBrands = [];
+      }
+    }
+    return user;
   }
 
   async getUserBag(
@@ -382,198 +400,6 @@ export class AuthService {
         message: 'User not found. Try with new one!',
       });
     }
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    return this.userBagsFormated(currentUser.productBag);
-  }
-
-  async addBagItem(
-    userJwtPayload: JwtPayloadType,
-    createProductBag: CreateProductBagDto,
-  ): Promise<NullableType<ProductItem[]>> {
-    const currentUser = await this.usersService.findOne({
-      id: userJwtPayload.id,
-    });
-
-    if (!currentUser) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'User not found. Try with new one!',
-      });
-    }
-    const currentProduct = await this.productService.findOne({
-      id: createProductBag.id,
-    });
-
-    // check if product ID exist
-    if (!currentProduct) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Product not found.',
-      });
-    }
-    // check required params
-    if (
-      !createProductBag ||
-      !createProductBag.id ||
-      !createProductBag.selectedSize ||
-      createProductBag.selectedSize.length === 0 ||
-      createProductBag.selectedSize.length > 1
-    ) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Required params are missing',
-      });
-    }
-    // check the expiration date
-    if (new Date(currentProduct.dateOfExpiration) < new Date()) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: `Date of Product expired! (${currentProduct.dateOfExpiration}) Try with new one!`,
-      });
-    }
-
-    // CUSTOM BUCKET ID
-    const customBucketId = new Types.ObjectId().toString();
-    createProductBag.selectedSize[0].bucketItemId = customBucketId;
-    currentProduct.bucketItemId = customBucketId;
-    if (!currentProduct.selectedSize) {
-      currentProduct.selectedSize = [];
-    }
-    currentProduct.selectedSize.push(createProductBag.selectedSize[0]);
-    // initiated empty array
-    if (!currentUser.productBag) {
-      currentUser.productBag = [];
-    }
-    currentUser.productBag.push(currentProduct);
-
-    await this.usersService.update(userJwtPayload.id, currentUser);
-
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    return this.userBagsFormated(currentUser.productBag);
-  }
-
-  async updateBagItem(
-    userJwtPayload: JwtPayloadType,
-    createProductBag: CreateProductBagDto,
-  ): Promise<NullableType<ProductItem[]>> {
-    if (
-      !createProductBag.bucketItemId ||
-      createProductBag.bucketItemId.length < 24
-    ) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Product bucketId not exist',
-      });
-    }
-    const currentUser = await this.usersService.findOne({
-      id: userJwtPayload.id,
-    });
-
-    if (!currentUser) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'User not found. Try with new one!',
-      });
-    }
-
-    const currentProduct = await this.productService.findOne({
-      id: createProductBag.id,
-    });
-    // check if product ID exist
-    if (!currentProduct) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Product not found.',
-      });
-    }
-
-    // check required params
-    if (
-      !createProductBag ||
-      !createProductBag.id ||
-      !createProductBag.selectedSize ||
-      createProductBag.selectedSize.length === 0 ||
-      createProductBag.selectedSize.length > 1
-    ) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Required params are missing',
-      });
-    }
-    if (currentUser.productBag) {
-      for (let i = 0; i < currentUser.productBag?.length; i++) {
-        if (
-          currentUser.productBag[i].bucketItemId ===
-            createProductBag.bucketItemId &&
-          !(
-            currentUser.productBag[i].selectedSize === null ||
-            currentUser.productBag[i].selectedSize === undefined
-          )
-        ) {
-          for (
-            let j = 0;
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-expect-error
-            j < currentUser.productBag[i].selectedSize?.length;
-            j++
-          ) {
-            if (
-              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-              // @ts-expect-error
-              currentUser.productBag[i].selectedSize[j].bucketItemId ===
-              createProductBag.bucketItemId
-            ) {
-              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-              // @ts-expect-error
-              currentUser.productBag[i].selectedSize[j].size =
-                createProductBag.selectedSize[0].size;
-              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-              // @ts-expect-error
-              currentUser.productBag[i].selectedSize[j].available =
-                createProductBag.selectedSize[0].available;
-              break;
-            }
-          }
-
-          break;
-        }
-      }
-    }
-    await this.usersService.update(userJwtPayload.id, currentUser);
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    return this.userBagsFormated(currentUser.productBag);
-  }
-
-  async removeBagItem(
-    userJwtPayload: JwtPayloadType,
-    bucketId: string,
-  ): Promise<NullableType<ProductItem[]>> {
-    const currentUser = await this.usersService.findOne({
-      id: userJwtPayload.id,
-    });
-    if (!bucketId || bucketId.length < 24) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'Product bucketId not exist',
-      });
-    }
-    if (!currentUser) {
-      throw new UnprocessableEntityException({
-        status: HttpStatus.UNPROCESSABLE_ENTITY,
-        message: 'User not found. Try with new one!',
-      });
-    }
-    // remove item from bucket
-    if (currentUser.productBag) {
-      // easy way to filter items
-      currentUser.productBag = currentUser.productBag.filter(
-        (item) => item?.bucketItemId !== bucketId,
-      );
-    }
-    await this.usersService.update(userJwtPayload.id, currentUser);
-
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
     return this.userBagsFormated(currentUser.productBag);
