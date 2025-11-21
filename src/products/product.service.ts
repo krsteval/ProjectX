@@ -19,9 +19,7 @@ import { User } from '../users/domain/user';
 import { countryCodes } from '../utils/county-codes-config';
 import { PurchasesProductService } from '../purchases/purchases-product.service';
 
-const stripe = new Stripe(
-  'sk_test_blabla',
-);
+const stripe = new Stripe('');
 
 @Injectable()
 export class ProductService {

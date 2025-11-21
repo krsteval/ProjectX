@@ -47,9 +47,7 @@ import { User } from '../../users/domain/user';
 import { MailService } from '../../mail/mail.service';
 import moment from 'moment/moment';
 
-const stripe = new Stripe(
-  'sk_test_blabla',
-);
+const stripe = new Stripe('');
 
 @Injectable()
 export class OffersService {
@@ -1586,11 +1584,7 @@ export class OffersService {
 
   handleStripeWebhook(rawBody, sig: any) {
     try {
-      stripe.webhooks.constructEvent(
-        rawBody,
-        sig,
-        'sk_test_blabla',
-      );
+      stripe.webhooks.constructEvent(rawBody, sig, '');
     } catch (err) {
       throw new BadRequestException(`Webhook Error: ${err.message}`);
     }
