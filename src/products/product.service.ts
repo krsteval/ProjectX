@@ -20,7 +20,7 @@ import { countryCodes } from '../utils/county-codes-config';
 import { PurchasesProductService } from '../purchases/purchases-product.service';
 
 const stripe = new Stripe(
-  'sk_test_51Pz922Jvyy6aJECQLPw6JS5dKvicSuKjcMzCFFFrO1YRaj7lskhlOU9w4B8Bp4wJpshvt48HaJ7SoNxhUlDM8BZq00Oq4zypuO',
+  'sk_test_blabla',
 );
 
 @Injectable()
