@@ -12,7 +12,7 @@ DATABASE_PORT=27017
 DATABASE_USERNAME=root
 DATABASE_PASSWORD=secret
 DATABASE_NAME=api
-DATABASE_URL=mongodb://mongo:27017
+DATABASE_URL=mongodb://root:secret@mongo:27017/?authSource=admin
 
 # Support "local", "s3", "s3-presigned"
 FILE_DRIVER=local

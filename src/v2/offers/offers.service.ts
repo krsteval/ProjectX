@@ -1128,48 +1128,48 @@ export class OffersService {
     });
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
-  async handleOfferStatusCron() {
-    console.log('handleOfferStatusCron: Cron job started');
-
-    try {
-      // console.log(new Date().toISOString(), new Date());
-
-      // Update offers that were upcoming to active
-      const result1 = await this.offerModel
-        .find(UPCOMING_TO_ACTIVE_OFFER_QUERY)
-        .updateMany({}, { $set: { status: OfferStatusEnum.ACTIVE } });
-
-      console.log(
-        'handleOfferStatusCron: UPCOMING_TO_ACTIVE_OFFER_QUERY',
-        result1,
-      );
-    } catch (error) {
-      console.error(
-        'handleOfferStatusCron: UPCOMING_TO_ACTIVE_OFFER_QUERY: Error',
-        error,
-      );
-    }
-
-    try {
-      // Update offers that were active to expired
-      const result2 = await this.offerModel
-        .find(ACTIVE_TO_EXPIRED_OFFER_QUERY)
-        .updateMany({}, { $set: { status: OfferStatusEnum.EXPIRED } });
-
-      console.log(
-        'handleOfferStatusCron: ACTIVE_TO_EXPIRED_OFFER_QUERY',
-        result2,
-      );
-    } catch (error) {
-      console.error(
-        'handleOfferStatusCron: ACTIVE_TO_EXPIRED_OFFER_QUERY: Error',
-        error,
-      );
-    }
-
-    console.log('handleOfferStatusCron: Cron job executed');
-  }
+  // @Cron(CronExpression.EVERY_MINUTE)
+  // async handleOfferStatusCron() {
+  //   console.log('handleOfferStatusCron: Cron job started');
+  //
+  //   try {
+  //     // console.log(new Date().toISOString(), new Date());
+  //
+  //     // Update offers that were upcoming to active
+  //     const result1 = await this.offerModel
+  //       .find(UPCOMING_TO_ACTIVE_OFFER_QUERY)
+  //       .updateMany({}, { $set: { status: OfferStatusEnum.ACTIVE } });
+  //
+  //     console.log(
+  //       'handleOfferStatusCron: UPCOMING_TO_ACTIVE_OFFER_QUERY',
+  //       result1,
+  //     );
+  //   } catch (error) {
+  //     console.error(
+  //       'handleOfferStatusCron: UPCOMING_TO_ACTIVE_OFFER_QUERY: Error',
+  //       error,
+  //     );
+  //   }
+  //
+  //   try {
+  //     // Update offers that were active to expired
+  //     const result2 = await this.offerModel
+  //       .find(ACTIVE_TO_EXPIRED_OFFER_QUERY)
+  //       .updateMany({}, { $set: { status: OfferStatusEnum.EXPIRED } });
+  //
+  //     console.log(
+  //       'handleOfferStatusCron: ACTIVE_TO_EXPIRED_OFFER_QUERY',
+  //       result2,
+  //     );
+  //   } catch (error) {
+  //     console.error(
+  //       'handleOfferStatusCron: ACTIVE_TO_EXPIRED_OFFER_QUERY: Error',
+  //       error,
+  //     );
+  //   }
+  //
+  //   console.log('handleOfferStatusCron: Cron job executed');
+  // }
 
   async findAllHome({
     userId,

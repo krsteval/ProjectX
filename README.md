@@ -42,6 +42,18 @@ Frontend (React, Next.js): <https://github.com/brocoders/extensive-react-boilerp
 - [x] Docker.
 - [x] CI (Github Actions).
 
+## Docker (local development)
+
+- Copy env-example-document to .env if you want to override defaults, or let the Dockerfile copy it automatically on build.
+- Start the stack (API, MongoDB, Maildev, Mongo Express):
+  - docker compose -f docker-compose.document.yaml up --build
+- Services:
+  - API: http://localhost:3000 (uses APP_PORT from env)
+  - Maildev UI: http://localhost:1080
+  - Mongo Express: http://localhost:8081
+
+Tip: Adjust APP_PORT, DATABASE_* and MAIL_* variables in env-example-document as needed.
+
 ## Contributors
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
